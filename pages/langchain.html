@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="Chains, agents, graphs, state, and workflow patterns.">
+  <title>LangChain and LangGraph — Basic to Advanced Interview Guide · AakStudy</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/index.html" aria-label="AakStudy home"><span class="brand-mark">A</span><span>AakStudy</span></a>
+    <a class="home-link" href="/index.html">All topics <span aria-hidden="true">↗</span></a>
+  </header>
+  <nav class="topic-nav" aria-label="Study topics"><a href="/pages/ds-ml-ai.html">Data, ML &amp; AI</a><a href="/pages/python.html">Python</a><a href="/pages/rag.html">RAG &amp; Graph RAG</a><a href="/pages/llm-architecture.html">LLM Architecture</a><a href="/pages/langchain.html" aria-current="page">LangChain &amp; LangGraph</a><a href="/pages/operations.html">Deployment &amp; Ops</a><a href="/pages/interview-theory.html">Interview Theory</a><a href="/pages/interview-practical.html">Interview Practical</a><a href="/pages/work-experience.html">Work Experience</a></nav>
+  
+  <main class="reading-layout">
+    <aside class="toc"><p class="eyebrow">ON THIS PAGE</p><a class="toc-level-2" href="#1-langchain-foundations">1. LangChain Foundations</a><a class="toc-level-3" href="#q1-what-is-langchain">Q1. What is LangChain?</a><a class="toc-level-3" href="#q2-what-is-langchain-core">Q2. What is LangChain Core?</a><a class="toc-level-3" href="#q3-what-is-a-runnable">Q3. What is a `Runnable`?</a><a class="toc-level-3" href="#q4-what-is-lcel">Q4. What is LCEL?</a><a class="toc-level-3" href="#q5-what-are-the-benefits-of-lcel">Q5. What are the benefits of LCEL?</a><a class="toc-level-3" href="#q6-what-is-a-chat-model-interface">Q6. What is a chat model interface?</a><a class="toc-level-3" href="#q7-what-is-the-difference-between-an-llm-and-chat-model">Q7. What is the difference between an LLM and chat model?</a><a class="toc-level-3" href="#q8-what-is-invoke">Q8. What is `invoke`?</a><a class="toc-level-3" href="#q9-what-is-ainvoke">Q9. What is `ainvoke`?</a><a class="toc-level-3" href="#q10-what-is-batch">Q10. What is `batch`?</a><a class="toc-level-3" href="#q11-what-is-stream">Q11. What is `stream`?</a><a class="toc-level-3" href="#q12-what-is-astream_events">Q12. What is `astream_events`?</a><a class="toc-level-3" href="#q13-what-is-a-prompt-template">Q13. What is a prompt template?</a><a class="toc-level-3" href="#q14-what-is-prompt-injection">Q14. What is prompt injection?</a><a class="toc-level-3" href="#q15-what-is-an-output-parser">Q15. What is an output parser?</a><a class="toc-level-3" href="#q16-why-should-pydantic-validate-model-output">Q16. Why should Pydantic validate model output?</a><a class="toc-level-3" href="#q17-what-is-structured-output">Q17. What is structured output?</a><a class="toc-level-3" href="#q18-what-is-with_structured_output">Q18. What is `with_structured_output`?</a><a class="toc-level-3" href="#q19-what-is-a-callback">Q19. What is a callback?</a><a class="toc-level-3" href="#q20-what-is-langsmith">Q20. What is LangSmith?</a><a class="toc-level-3" href="#q21-what-is-a-retriever">Q21. What is a retriever?</a><a class="toc-level-3" href="#q22-what-is-document">Q22. What is `Document`?</a><a class="toc-level-3" href="#q23-what-is-a-vector-store">Q23. What is a vector store?</a><a class="toc-level-3" href="#q24-what-is-an-embedding-model">Q24. What is an embedding model?</a><a class="toc-level-3" href="#q25-what-is-rag">Q25. What is RAG?</a><a class="toc-level-2" href="#2-lcel-and-composition">2. LCEL and Composition</a><a class="toc-level-3" href="#q26-how-does-lcel-parallel-execution-work">Q26. How does LCEL parallel execution work?</a><a class="toc-level-3" href="#q27-what-is-runnablepassthrough">Q27. What is `RunnablePassthrough`?</a><a class="toc-level-3" href="#q28-what-is-runnablelambda">Q28. What is `RunnableLambda`?</a><a class="toc-level-3" href="#q29-what-is-runnableconfig">Q29. What is `RunnableConfig`?</a><a class="toc-level-3" href="#q30-what-is-with_config">Q30. What is `.with_config()`?</a><a class="toc-level-3" href="#q31-what-is-with_retry">Q31. What is `.with_retry()`?</a><a class="toc-level-3" href="#q32-what-is-with_fallbacks">Q32. What is `.with_fallbacks()`?</a><a class="toc-level-3" href="#q33-what-is-bind">Q33. What is `.bind()`?</a><a class="toc-level-3" href="#q34-what-is-configurable_fields">Q34. What is `.configurable_fields()`?</a><a class="toc-level-3" href="#q35-how-does-lcel-support-streaming">Q35. How does LCEL support streaming?</a><a class="toc-level-3" href="#q36-what-is-a-runnable-sequence">Q36. What is a runnable sequence?</a><a class="toc-level-3" href="#q37-how-do-you-stop-lcel-overengineering">Q37. How do you stop LCEL overengineering?</a><a class="toc-level-2" href="#3-prompt-engineering-and-messages">3. Prompt Engineering and Messages</a><a class="toc-level-3" href="#q38-what-belongs-in-a-system-message">Q38. What belongs in a system message?</a><a class="toc-level-3" href="#q39-what-belongs-in-a-human-message">Q39. What belongs in a human message?</a><a class="toc-level-3" href="#q40-what-is-humanmessage-aimessage-and-systemmessage">Q40. What is `HumanMessage`, `AIMessage`, and `SystemMessage`?</a><a class="toc-level-3" href="#q41-what-is-message-pruning">Q41. What is message pruning?</a><a class="toc-level-3" href="#q42-what-is-message-trimming">Q42. What is message trimming?</a><a class="toc-level-3" href="#q43-what-is-conversation-summarization">Q43. What is conversation summarization?</a><a class="toc-level-3" href="#q44-what-is-few-shot-prompt-composition">Q44. What is few-shot prompt composition?</a><a class="toc-level-3" href="#q45-what-is-partial-formatting">Q45. What is partial formatting?</a><a class="toc-level-3" href="#q46-how-do-you-prevent-prompt-leakage">Q46. How do you prevent prompt leakage?</a><a class="toc-level-2" href="#4-tools-and-agents">4. Tools and Agents</a><a class="toc-level-3" href="#q47-what-is-a-tool-in-langchain">Q47. What is a tool in LangChain?</a><a class="toc-level-3" href="#q48-how-do-you-define-a-tool">Q48. How do you define a tool?</a><a class="toc-level-3" href="#q49-what-is-tool-binding">Q49. What is tool binding?</a><a class="toc-level-3" href="#q50-what-is-the-difference-between-bind_tools-and-tool_choice">Q50. What is the difference between `bind_tools` and `tool_choice`?</a><a class="toc-level-3" href="#q51-what-is-a-tool-call-message">Q51. What is a tool call message?</a><a class="toc-level-3" href="#q52-what-is-tool-result-validation">Q52. What is tool result validation?</a><a class="toc-level-3" href="#q53-what-is-an-agent">Q53. What is an agent?</a><a class="toc-level-3" href="#q54-what-is-a-react-agent">Q54. What is a ReAct agent?</a><a class="toc-level-3" href="#q55-what-is-create_react_agent">Q55. What is `create_react_agent`?</a><a class="toc-level-3" href="#q56-what-is-create_tool_calling_agent">Q56. What is `create_tool_calling_agent`?</a><a class="toc-level-3" href="#q57-what-is-an-agent-executor">Q57. What is an agent executor?</a><a class="toc-level-3" href="#q58-why-prefer-langgraph-over-a-loop">Q58. Why prefer LangGraph over a loop?</a><a class="toc-level-3" href="#q59-how-do-you-limit-agent-iterations">Q59. How do you limit agent iterations?</a><a class="toc-level-3" href="#q60-how-do-you-prevent-repeated-tool-calls">Q60. How do you prevent repeated tool calls?</a><a class="toc-level-3" href="#q61-how-do-you-prevent-irreversible-tool-misuse">Q61. How do you prevent irreversible tool misuse?</a><a class="toc-level-3" href="#q62-what-is-human-in-the-loop">Q62. What is human-in-the-loop?</a><a class="toc-level-3" href="#q63-what-is-mcp">Q63. What is MCP?</a><a class="toc-level-2" href="#5-rag-with-langchain">5. RAG with LangChain</a><a class="toc-level-3" href="#q64-what-are-langchain-retrievers">Q64. What are LangChain retrievers?</a><a class="toc-level-3" href="#q65-what-is-a-document-loader">Q65. What is a document loader?</a><a class="toc-level-3" href="#q66-what-is-a-text-splitter">Q66. What is a text splitter?</a><a class="toc-level-3" href="#q67-what-is-chunk-overlap">Q67. What is chunk overlap?</a><a class="toc-level-3" href="#q68-what-is-recursivecharactertextsplitter">Q68. What is `RecursiveCharacterTextSplitter`?</a><a class="toc-level-3" href="#q69-what-is-a-parent-document-retriever">Q69. What is a parent document retriever?</a><a class="toc-level-3" href="#q70-what-is-multi-query-retrieval">Q70. What is multi-query retrieval?</a><a class="toc-level-3" href="#q71-what-is-context-compression">Q71. What is context compression?</a><a class="toc-level-3" href="#q72-what-is-reranking-in-langchain">Q72. What is reranking in LangChain?</a><a class="toc-level-3" href="#q73-what-is-ensemble-retrieval">Q73. What is ensemble retrieval?</a><a class="toc-level-3" href="#q74-what-is-multivectorretriever">Q74. What is `MultiVectorRetriever`?</a><a class="toc-level-3" href="#q75-what-is-self-query-retrieval">Q75. What is self-query retrieval?</a><a class="toc-level-3" href="#q76-what-is-conversation-aware-retrieval">Q76. What is conversation-aware retrieval?</a><a class="toc-level-3" href="#q77-what-is-a-rag-chain">Q77. What is a RAG chain?</a><a class="toc-level-3" href="#q78-how-do-you-cite-sources-in-langchain-rag">Q78. How do you cite sources in LangChain RAG?</a><a class="toc-level-3" href="#q79-what-is-groundedness-verification">Q79. What is groundedness verification?</a><a class="toc-level-3" href="#q80-how-do-you-avoid-vector-store-acl-leakage">Q80. How do you avoid vector-store ACL leakage?</a><a class="toc-level-3" href="#q81-what-is-rag-evaluation-in-langchain">Q81. What is RAG evaluation in LangChain?</a><a class="toc-level-2" href="#6-memory-and-conversation-state">6. Memory and Conversation State</a><a class="toc-level-3" href="#q82-what-is-langchain-memory">Q82. What is LangChain memory?</a><a class="toc-level-3" href="#q83-what-is-conversationbuffermemory">Q83. What is `ConversationBufferMemory`?</a><a class="toc-level-3" href="#q84-what-is-conversationbufferwindowmemory">Q84. What is `ConversationBufferWindowMemory`?</a><a class="toc-level-3" href="#q85-what-is-conversationsummarymemory">Q85. What is `ConversationSummaryMemory`?</a><a class="toc-level-3" href="#q86-what-is-conversationsummarybuffermemory">Q86. What is `ConversationSummaryBufferMemory`?</a><a class="toc-level-3" href="#q87-why-is-memory-not-a-database">Q87. Why is memory not a database?</a><a class="toc-level-3" href="#q88-what-is-chat-history-persistence">Q88. What is chat history persistence?</a><a class="toc-level-3" href="#q89-what-is-stateless-versus-stateful-design">Q89. What is stateless versus stateful design?</a><a class="toc-level-3" href="#q90-how-do-you-isolate-conversation-memory">Q90. How do you isolate conversation memory?</a><a class="toc-level-3" href="#q91-what-is-conversation-compression">Q91. What is conversation compression?</a><a class="toc-level-2" href="#7-langgraph-fundamentals">7. LangGraph Fundamentals</a><a class="toc-level-3" href="#q92-what-is-langgraph">Q92. What is LangGraph?</a><a class="toc-level-3" href="#q93-what-is-a-state-graph">Q93. What is a state graph?</a><a class="toc-level-3" href="#q94-what-is-a-state">Q94. What is a state?</a><a class="toc-level-3" href="#q95-what-is-a-node">Q95. What is a node?</a><a class="toc-level-3" href="#q96-what-is-an-edge">Q96. What is an edge?</a><a class="toc-level-3" href="#q97-what-is-a-conditional-edge">Q97. What is a conditional edge?</a><a class="toc-level-3" href="#q98-what-is-start">Q98. What is `START`?</a><a class="toc-level-3" href="#q99-what-is-end">Q99. What is `END`?</a><a class="toc-level-3" href="#q100-what-is-a-typeddict-state-schema">Q100. What is a TypedDict state schema?</a><a class="toc-level-3" href="#q101-what-is-a-pydantic-state-schema">Q101. What is a Pydantic state schema?</a><a class="toc-level-3" href="#q102-what-is-a-state-reducer">Q102. What is a state reducer?</a><a class="toc-level-3" href="#q103-why-is-add_messages-useful">Q103. Why is `add_messages` useful?</a><a class="toc-level-3" href="#q104-what-is-a-channel">Q104. What is a channel?</a><a class="toc-level-3" href="#q105-what-is-a-subgraph">Q105. What is a subgraph?</a><a class="toc-level-3" href="#q106-what-is-graph-compilation">Q106. What is graph compilation?</a><a class="toc-level-3" href="#q107-what-is-graph-visualization">Q107. What is graph visualization?</a><a class="toc-level-2" href="#8-langgraph-execution-and-state">8. LangGraph Execution and State</a><a class="toc-level-3" href="#q108-what-is-invoke-in-langgraph">Q108. What is `invoke` in LangGraph?</a><a class="toc-level-3" href="#q109-what-is-ainvoke-in-langgraph">Q109. What is `ainvoke` in LangGraph?</a><a class="toc-level-3" href="#q110-what-is-stream-in-langgraph">Q110. What is `stream` in LangGraph?</a><a class="toc-level-3" href="#q111-what-is-stream_modeupdates">Q111. What is `stream_mode=&quot;updates&quot;`?</a><a class="toc-level-3" href="#q112-what-is-stream_modevalues">Q112. What is `stream_mode=&quot;values&quot;`?</a><a class="toc-level-3" href="#q113-what-is-stream_modemessages">Q113. What is `stream_mode=&quot;messages&quot;`?</a><a class="toc-level-3" href="#q114-what-is-command">Q114. What is `Command`?</a><a class="toc-level-3" href="#q115-what-is-send">Q115. What is `Send`?</a><a class="toc-level-3" href="#q116-how-do-you-implement-fan-outfan-in">Q116. How do you implement fan-out/fan-in?</a><a class="toc-level-3" href="#q117-what-is-an-interrupt">Q117. What is an interrupt?</a><a class="toc-level-3" href="#q118-what-is-human-in-the-loop-approval">Q118. What is human-in-the-loop approval?</a><a class="toc-level-3" href="#q119-what-is-interrupt_before">Q119. What is `interrupt_before`?</a><a class="toc-level-3" href="#q120-what-is-interrupt_after">Q120. What is `interrupt_after`?</a><a class="toc-level-3" href="#q121-what-is-resume">Q121. What is resume?</a><a class="toc-level-3" href="#q122-what-is-a-thread-id">Q122. What is a thread ID?</a><a class="toc-level-3" href="#q123-what-is-a-checkpoint">Q123. What is a checkpoint?</a><a class="toc-level-3" href="#q124-what-is-a-checkpointer">Q124. What is a checkpointer?</a><a class="toc-level-3" href="#q125-what-is-memorysaver">Q125. What is `MemorySaver`?</a><a class="toc-level-3" href="#q126-what-is-sqlitesaver">Q126. What is `SqliteSaver`?</a><a class="toc-level-3" href="#q127-what-is-postgressaver">Q127. What is `PostgresSaver`?</a><a class="toc-level-3" href="#q128-what-is-time-travel">Q128. What is time travel?</a><a class="toc-level-3" href="#q129-what-is-replay-safety">Q129. What is replay safety?</a><a class="toc-level-3" href="#q130-what-is-graph-versioning">Q130. What is graph versioning?</a><a class="toc-level-3" href="#q131-what-is-checkpoint-retention">Q131. What is checkpoint retention?</a><a class="toc-level-3" href="#q132-how-do-you-handle-concurrent-updates-to-a-thread">Q132. How do you handle concurrent updates to a thread?</a><a class="toc-level-2" href="#9-langgraph-patterns">9. LangGraph Patterns</a><a class="toc-level-3" href="#q133-what-is-a-supervisor-graph">Q133. What is a supervisor graph?</a><a class="toc-level-3" href="#q134-what-is-a-router-graph">Q134. What is a router graph?</a><a class="toc-level-3" href="#q135-what-is-a-promptretrievalanswer-graph">Q135. What is a prompt/retrieval/answer graph?</a><a class="toc-level-3" href="#q136-what-is-a-tool-calling-graph">Q136. What is a tool-calling graph?</a><a class="toc-level-3" href="#q137-what-is-an-agentic-rag-graph">Q137. What is an agentic RAG graph?</a><a class="toc-level-3" href="#q138-what-is-a-plan-execute-graph">Q138. What is a plan-execute graph?</a><a class="toc-level-3" href="#q139-what-is-a-reflection-graph">Q139. What is a reflection graph?</a><a class="toc-level-3" href="#q140-what-is-a-multi-agent-graph">Q140. What is a multi-agent graph?</a><a class="toc-level-3" href="#q141-what-is-a-map-reduce-graph">Q141. What is a map-reduce graph?</a><a class="toc-level-3" href="#q142-what-is-an-iterative-retrieval-graph">Q142. What is an iterative retrieval graph?</a><a class="toc-level-3" href="#q143-what-is-a-guardrail-node">Q143. What is a guardrail node?</a><a class="toc-level-3" href="#q144-what-is-an-approval-state">Q144. What is an approval state?</a><a class="toc-level-3" href="#q145-what-is-a-compensation-node">Q145. What is a compensation node?</a><a class="toc-level-3" href="#q146-what-is-an-escalation-node">Q146. What is an escalation node?</a><a class="toc-level-2" href="#10-checkpointing-and-persistence">10. Checkpointing and Persistence</a><a class="toc-level-3" href="#q147-what-is-a-saver">Q147. What is a saver?</a><a class="toc-level-3" href="#q148-what-is-a-store-in-langgraph">Q148. What is a store in LangGraph?</a><a class="toc-level-3" href="#q149-what-is-namespace-in-langgraph-store">Q149. What is namespace in LangGraph Store?</a><a class="toc-level-3" href="#q150-what-is-semantic-memory">Q150. What is semantic memory?</a><a class="toc-level-3" href="#q151-what-is-episodic-memory">Q151. What is episodic memory?</a><a class="toc-level-3" href="#q152-what-is-memory-poisoning">Q152. What is memory poisoning?</a><a class="toc-level-3" href="#q153-what-is-checkpoint-encryption">Q153. What is checkpoint encryption?</a><a class="toc-level-3" href="#q154-how-do-you-migrate-graph-state">Q154. How do you migrate graph state?</a><a class="toc-level-2" href="#11-advanced-langgraph">11. Advanced LangGraph</a><a class="toc-level-3" href="#q155-what-is-graph-recursion">Q155. What is graph recursion?</a><a class="toc-level-3" href="#q156-what-is-loop-detection">Q156. What is loop detection?</a><a class="toc-level-3" href="#q157-what-is-deterministic-routing">Q157. What is deterministic routing?</a><a class="toc-level-3" href="#q158-what-is-model-routing">Q158. What is model routing?</a><a class="toc-level-3" href="#q159-what-is-dynamic-graph-construction">Q159. What is dynamic graph construction?</a><a class="toc-level-3" href="#q160-what-is-distributed-langgraph-execution">Q160. What is distributed LangGraph execution?</a><a class="toc-level-3" href="#q161-what-is-exactly-once-behavior">Q161. What is exactly-once behavior?</a><a class="toc-level-3" href="#q162-what-is-durable-execution">Q162. What is durable execution?</a><a class="toc-level-3" href="#q163-what-is-a-task-lease">Q163. What is a task lease?</a><a class="toc-level-3" href="#q164-what-is-event-sourcing-for-agents">Q164. What is event sourcing for agents?</a><a class="toc-level-3" href="#q165-what-is-state-corruption">Q165. What is state corruption?</a><a class="toc-level-3" href="#q166-what-is-partial-failure-handling">Q166. What is partial failure handling?</a><a class="toc-level-3" href="#q167-what-is-fan-out-concurrency-safety">Q167. What is fan-out concurrency safety?</a><a class="toc-level-3" href="#q168-what-is-graph-observability">Q168. What is graph observability?</a><a class="toc-level-3" href="#q169-what-is-secret-handling-in-langgraph-state">Q169. What is secret handling in LangGraph state?</a><a class="toc-level-3" href="#q170-what-is-pii-handling-in-graph-state">Q170. What is PII handling in graph state?</a><a class="toc-level-2" href="#12-security-and-governance">12. Security and Governance</a><a class="toc-level-3" href="#q171-how-do-you-defend-against-tool-prompt-injection">Q171. How do you defend against tool prompt injection?</a><a class="toc-level-3" href="#q172-how-do-you-protect-against-ssrf-through-tools">Q172. How do you protect against SSRF through tools?</a><a class="toc-level-3" href="#q173-how-do-you-protect-filesystem-tools">Q173. How do you protect filesystem tools?</a><a class="toc-level-3" href="#q174-how-do-you-protect-shellcode-tools">Q174. How do you protect shell/code tools?</a><a class="toc-level-3" href="#q175-how-do-you-audit-agent-actions">Q175. How do you audit agent actions?</a><a class="toc-level-3" href="#q176-how-do-you-implement-authorization-for-tools">Q176. How do you implement authorization for tools?</a><a class="toc-level-3" href="#q177-how-do-you-implement-tenant-isolation">Q177. How do you implement tenant isolation?</a><a class="toc-level-3" href="#q178-how-do-you-prevent-secret-exfiltration">Q178. How do you prevent secret exfiltration?</a><a class="toc-level-3" href="#q179-what-is-agent-sandboxing">Q179. What is agent sandboxing?</a><a class="toc-level-3" href="#q180-what-is-policy-as-code-for-agents">Q180. What is policy-as-code for agents?</a><a class="toc-level-3" href="#q181-what-is-high-risk-vs-low-risk-langgraph-routing">Q181. What is high-risk vs low-risk LangGraph routing?</a><a class="toc-level-2" href="#13-evaluation-and-testing">13. Evaluation and Testing</a><a class="toc-level-3" href="#q182-how-do-you-test-langchain-chains">Q182. How do you test LangChain chains?</a><a class="toc-level-3" href="#q183-how-do-you-test-langgraph-nodes">Q183. How do you test LangGraph nodes?</a><a class="toc-level-3" href="#q184-how-do-you-test-routing">Q184. How do you test routing?</a><a class="toc-level-3" href="#q185-how-do-you-test-interrupts">Q185. How do you test interrupts?</a><a class="toc-level-3" href="#q186-how-do-you-test-a-tool-calling-agent">Q186. How do you test a tool-calling agent?</a><a class="toc-level-3" href="#q187-how-do-you-test-rag">Q187. How do you test RAG?</a><a class="toc-level-3" href="#q188-what-is-offline-evaluation">Q188. What is offline evaluation?</a><a class="toc-level-3" href="#q189-what-is-online-evaluation">Q189. What is online evaluation?</a><a class="toc-level-3" href="#q190-what-is-an-llm-as-judge-in-langsmith">Q190. What is an LLM-as-judge in LangSmith?</a><a class="toc-level-3" href="#q191-what-is-a-langsmith-dataset">Q191. What is a LangSmith dataset?</a><a class="toc-level-3" href="#q192-what-is-tracing-cardinality">Q192. What is tracing cardinality?</a><a class="toc-level-3" href="#q193-what-is-prompt-regression-testing">Q193. What is prompt regression testing?</a><a class="toc-level-3" href="#q194-how-do-you-detect-hallucination">Q194. How do you detect hallucination?</a><a class="toc-level-3" href="#q195-how-do-you-evaluate-an-agent">Q195. How do you evaluate an agent?</a><a class="toc-level-3" href="#q196-what-is-a-golden-test">Q196. What is a golden test?</a><a class="toc-level-2" href="#14-deployment-and-operations">14. Deployment and Operations</a><a class="toc-level-3" href="#q197-how-do-you-deploy-a-langgraph-app">Q197. How do you deploy a LangGraph app?</a><a class="toc-level-3" href="#q198-what-is-langgraph-platformserver">Q198. What is LangGraph Platform/Server?</a><a class="toc-level-3" href="#q199-what-is-an-assistant-in-langgraph-deployment">Q199. What is an assistant in LangGraph deployment?</a><a class="toc-level-3" href="#q200-what-is-a-deployment-revision">Q200. What is a deployment revision?</a><a class="toc-level-3" href="#q201-how-do-you-manage-api-keys">Q201. How do you manage API keys?</a><a class="toc-level-3" href="#q202-how-do-you-implement-streaming-in-production">Q202. How do you implement streaming in production?</a><a class="toc-level-3" href="#q203-how-do-you-implement-cancellation">Q203. How do you implement cancellation?</a><a class="toc-level-3" href="#q204-how-do-you-scale-langgraph">Q204. How do you scale LangGraph?</a><a class="toc-level-3" href="#q205-how-do-you-implement-retries">Q205. How do you implement retries?</a><a class="toc-level-3" href="#q206-how-do-you-handle-provider-outages">Q206. How do you handle provider outages?</a><a class="toc-level-3" href="#q207-how-do-you-handle-thread-migration">Q207. How do you handle thread migration?</a><a class="toc-level-3" href="#q208-how-do-you-delete-conversation-data">Q208. How do you delete conversation data?</a><a class="toc-level-3" href="#q209-how-do-you-version-prompts-and-graphs">Q209. How do you version prompts and graphs?</a><a class="toc-level-3" href="#q210-how-do-you-roll-back-a-langgraph-deployment">Q210. How do you roll back a LangGraph deployment?</a><a class="toc-level-3" href="#q211-what-belongs-in-readiness-for-langgraph">Q211. What belongs in readiness for LangGraph?</a><a class="toc-level-3" href="#q212-what-belongs-in-liveness">Q212. What belongs in liveness?</a><a class="toc-level-3" href="#q213-how-do-you-measure-cost">Q213. How do you measure cost?</a><a class="toc-level-3" href="#q214-how-do-you-reduce-langchainlanggraph-cost">Q214. How do you reduce LangChain/LangGraph cost?</a><a class="toc-level-3" href="#q215-how-do-you-implement-rate-limits">Q215. How do you implement rate limits?</a><a class="toc-level-2" href="#15-senior-level-architecture-scenarios">15. Senior-Level Architecture Scenarios</a><a class="toc-level-3" href="#q216-design-a-langgraph-customer-support-agent">Q216. Design a LangGraph customer-support agent.</a><a class="toc-level-3" href="#q217-design-a-multi-document-financial-analysis-workflow">Q217. Design a multi-document financial analysis workflow.</a><a class="toc-level-3" href="#q218-design-an-enterprise-rag-assistant">Q218. Design an enterprise RAG assistant.</a><a class="toc-level-3" href="#q219-design-an-autonomous-coding-agent">Q219. Design an autonomous coding agent.</a><a class="toc-level-3" href="#q220-design-an-approval-workflow">Q220. Design an approval workflow.</a><a class="toc-level-3" href="#q221-how-would-you-add-langgraph-to-an-existing-langchain-app">Q221. How would you add LangGraph to an existing LangChain app?</a><a class="toc-level-3" href="#q222-when-should-you-not-use-agents">Q222. When should you not use agents?</a><a class="toc-level-3" href="#q223-how-would-you-reduce-hallucination-in-a-tool-agent">Q223. How would you reduce hallucination in a tool agent?</a><a class="toc-level-3" href="#q224-how-would-you-migrate-memory-to-a-checkpointerstore">Q224. How would you migrate memory to a checkpointer/store?</a><a class="toc-level-3" href="#q225-how-would-you-explain-langchain-versus-langgraph-to-a-leader">Q225. How would you explain LangChain versus LangGraph to a leader?</a><a class="toc-level-2" href="#16-rapid-review">16. Rapid Review</a></aside>
+    <article class="article">
+      <a class="back-link" href="/index.html">← All study topics</a>
+      <p class="eyebrow">STUDY GUIDE</p>
+      <h1>LangChain and LangGraph — Basic to Advanced Interview Guide</h1>
+      <p class="article-intro">Chains, agents, graphs, state, and workflow patterns.</p>
+      <div class="resource-row"><a class="button button-primary" href="/LangChain&LangGraph.pdf" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a><a class="button button-secondary" href="/LangChain&LangGraph.md" download>Download Markdown</a></div>
+      <div class="article-content"><blockquote><p>Scope: LangChain components, LCEL, RAG, tools, agents, LangGraph state machines, persistence, HITL, MCP, streaming, deployment, security, testing, and architecture trade-offs.</p></blockquote>
+<hr>
+<h2 id="1-langchain-foundations">1. LangChain Foundations</h2>
+<h3 id="q1-what-is-langchain">Q1. What is LangChain?</h3>
+<p><strong>Answer:</strong> LangChain is a Python/JavaScript framework for composing model calls, prompts, tools, retrieval, memory, parsers, agents, and observability. It accelerates common LLM patterns but should not force complex workflows into agent abstractions when deterministic code is better.</p>
+<h3 id="q2-what-is-langchain-core">Q2. What is LangChain Core?</h3>
+<p><strong>Answer:</strong> LangChain Core defines cross-framework primitives such as <code>Runnable</code>, chat messages, prompts, tool definitions, callbacks, serializers, output parsers, and events.</p>
+<h3 id="q3-what-is-a-runnable">Q3. What is a <code>Runnable</code>?</h3>
+<p><strong>Answer:</strong> A <code>Runnable</code> is a composable unit supporting synchronous, async, batch, and streaming execution. Every prompt, model, parser, retriever, and custom chain can implement the interface.</p>
+<h3 id="q4-what-is-lcel">Q4. What is LCEL?</h3>
+<p><strong>Answer:</strong> LangChain Expression Language (LCEL) composes Runnable components declaratively with pipes, branching, batching, fallback, retries, and streaming:</p>
+<pre><code class="language-python">chain = prompt | model | parser
+response = await chain.ainvoke({&quot;question&quot;: &quot;...&quot;})</code></pre>
+<h3 id="q5-what-are-the-benefits-of-lcel">Q5. What are the benefits of LCEL?</h3>
+<p><strong>Answer:</strong> It creates readable composition, standard async/batch/stream behavior, parallel execution helpers, configuration, fallbacks, and observability integration.</p>
+<h3 id="q6-what-is-a-chat-model-interface">Q6. What is a chat model interface?</h3>
+<p><strong>Answer:</strong> Chat models accept <code>BaseMessage</code> objects or message dictionaries and return AI messages. They support system, human, AI, tool, and in some integrations developer messages.</p>
+<h3 id="q7-what-is-the-difference-between-an-llm-and-chat-model">Q7. What is the difference between an LLM and chat model?</h3>
+<p><strong>Answer:</strong> A text-LLM interface accepts and produces raw strings. A chat model accepts message roles and tool events and generally exposes richer conversation semantics.</p>
+<h3 id="q8-what-is-invoke">Q8. What is <code>invoke</code>?</h3>
+<p><strong>Answer:</strong> <code>invoke(input)</code> executes one operation and waits for the complete result.</p>
+<h3 id="q9-what-is-ainvoke">Q9. What is <code>ainvoke</code>?</h3>
+<p><strong>Answer:</strong> <code>ainvoke(input)</code> is the async form and should be used for async provider/database calls.</p>
+<h3 id="q10-what-is-batch">Q10. What is <code>batch</code>?</h3>
+<p><strong>Answer:</strong> <code>batch(inputs)</code> executes multiple inputs efficiently. It should have bounded concurrency and can return partial or individual exceptions according to configuration.</p>
+<h3 id="q11-what-is-stream">Q11. What is <code>stream</code>?</h3>
+<p><strong>Answer:</strong> <code>stream(input)</code> yields partial output. Streaming finalizes into a full response in most chains but requires preserving per-stage behavior and cancel handling.</p>
+<h3 id="q12-what-is-astream_events">Q12. What is <code>astream_events</code>?</h3>
+<p><strong>Answer:</strong> <code>astream_events(version=&quot;v2&quot;)</code> exposes runtime events such as chain start/end, model stream chunks, tools, retriever calls, and custom events. It supports tracing and UI updates.</p>
+<h3 id="q13-what-is-a-prompt-template">Q13. What is a prompt template?</h3>
+<p><strong>Answer:</strong> A prompt template turns structured variables into model input. ChatPromptTemplate separates system/human/AI roles and supports few-shot examples and partial variables.</p>
+<pre><code class="language-python">prompt = ChatPromptTemplate.from_messages([
+    (&quot;system&quot;, &quot;Answer only from supplied context.&quot;),
+    (&quot;human&quot;, &quot;{question}\n\nContext:\n{context}&quot;)
+])</code></pre>
+<h3 id="q14-what-is-prompt-injection">Q14. What is prompt injection?</h3>
+<p><strong>Answer:</strong> Untrusted text instructs a model to ignore system rules or misuse tools. LangChain does not eliminate it. Apply privilege boundaries, context separation, schemas, tool allowlists, retrieval ACL, and output validation.</p>
+<h3 id="q15-what-is-an-output-parser">Q15. What is an output parser?</h3>
+<p><strong>Answer:</strong> An output parser converts model text into structured Python values. <code>JsonOutputParser</code>, Pydantic parsers, comma parsers, and custom parsers may be used.</p>
+<h3 id="q16-why-should-pydantic-validate-model-output">Q16. Why should Pydantic validate model output?</h3>
+<p><strong>Answer:</strong> Pydantic validates types, enums, ranges, required fields, and nested structures. It is a runtime enforcement boundary, not a guarantee that semantically correct facts are produced.</p>
+<h3 id="q17-what-is-structured-output">Q17. What is structured output?</h3>
+<p><strong>Answer:</strong> Structured output makes a provider emit constrained JSON/tool calls. LangChain helpers and provider-native APIs reduce parsing failures but provider support and strictness vary.</p>
+<h3 id="q18-what-is-with_structured_output">Q18. What is <code>with_structured_output</code>?</h3>
+<p><strong>Answer:</strong> It asks a chat model to conform to a Pydantic/JSON schema. It may use native structured generation or a tool call; unsupported schemas/providers may change behavior.</p>
+<h3 id="q19-what-is-a-callback">Q19. What is a callback?</h3>
+<p><strong>Answer:</strong> A callback receives events for model/prompt/tool/chain lifecycle. It is useful for tracing, metrics, logging, streaming UI updates, and cost accounting.</p>
+<h3 id="q20-what-is-langsmith">Q20. What is LangSmith?</h3>
+<p><strong>Answer:</strong> LangSmith traces, evaluates, annotates, and monitors LangChain/LangGraph runs. Production use requires sampling, redaction, retention, tenant isolation, and consent.</p>
+<h3 id="q21-what-is-a-retriever">Q21. What is a retriever?</h3>
+<p><strong>Answer:</strong> A retriever accepts a query and returns relevant documents. It abstracts vector, keyword, graph, SQL, or hybrid retrieval.</p>
+<h3 id="q22-what-is-document">Q22. What is <code>Document</code>?</h3>
+<p><strong>Answer:</strong> A LangChain <code>Document</code> contains <code>page_content</code>, metadata, and optionally an ID. Metadata should include source, ACL, tenant, document version, timestamp, and chunk type.</p>
+<h3 id="q23-what-is-a-vector-store">Q23. What is a vector store?</h3>
+<p><strong>Answer:</strong> A vector store persists embeddings and metadata and supports approximate or exact nearest-neighbor search. It requires model-version compatibility and ACL filtering.</p>
+<h3 id="q24-what-is-an-embedding-model">Q24. What is an embedding model?</h3>
+<p><strong>Answer:</strong> An embedding model maps text or multimodal content into vectors. The same model family and version should generally embed index and query text.</p>
+<h3 id="q25-what-is-rag">Q25. What is RAG?</h3>
+<p><strong>Answer:</strong> Retrieval-Augmented Generation retrieves external context and adds it to model generation. Separate retrieval and generation quality, and preserve source citations.</p>
+<hr>
+<h2 id="2-lcel-and-composition">2. LCEL and Composition</h2>
+<h3 id="q26-how-does-lcel-parallel-execution-work">Q26. How does LCEL parallel execution work?</h3>
+<p><strong>Answer:</strong> <code>RunnableParallel</code> executes named branches concurrently:</p>
+<pre><code class="language-python">parallel = RunnableParallel(
+    answer=answer_chain,
+    documents=retriever
+)</code></pre>
+<p>Use bounded concurrency and timeouts.</p>
+<h3 id="q27-what-is-runnablepassthrough">Q27. What is <code>RunnablePassthrough</code>?</h3>
+<p><strong>Answer:</strong> It forwards input unchanged or assigns transformed keys. It is useful to preserve the original query while creating derived values.</p>
+<h3 id="q28-what-is-runnablelambda">Q28. What is <code>RunnableLambda</code>?</h3>
+<p><strong>Answer:</strong> It wraps Python callables into Runnables. It should be small, typed, and async-aware. Heavy CPU work should not block async chains.</p>
+<h3 id="q29-what-is-runnableconfig">Q29. What is <code>RunnableConfig</code>?</h3>
+<p><strong>Answer:</strong> Runtime configuration includes tags, metadata, callbacks, concurrency, and configurable fields. It should not carry secrets or tenant authorization unless securely stored.</p>
+<h3 id="q30-what-is-with_config">Q30. What is <code>.with_config()</code>?</h3>
+<p><strong>Answer:</strong> It attaches permanent tags, metadata, callbacks, and config context to a Runnable.</p>
+<h3 id="q31-what-is-with_retry">Q31. What is <code>.with_retry()</code>?</h3>
+<p><strong>Answer:</strong> It retries transient failures according to a retry policy. Retries require backoff, jitter, attempt limits, and idempotency for irreversible tools.</p>
+<h3 id="q32-what-is-with_fallbacks">Q32. What is <code>.with_fallbacks()</code>?</h3>
+<p><strong>Answer:</strong> It invokes a fallback Runnable after configured exceptions. Useful fallbacks include cached answers, smaller models, rules, or a retriever-free response with explicit degraded status.</p>
+<h3 id="q33-what-is-bind">Q33. What is <code>.bind()</code>?</h3>
+<p><strong>Answer:</strong> It binds default model parameters or tools, for example temperature or response format, to a Runnable.</p>
+<h3 id="q34-what-is-configurable_fields">Q34. What is <code>.configurable_fields()</code>?</h3>
+<p><strong>Answer:</strong> It exposes runtime-selectable fields for model, temperature, prompt, or behavior. It enables routing and experimentation without source recompilation.</p>
+<h3 id="q35-how-does-lcel-support-streaming">Q35. How does LCEL support streaming?</h3>
+<p><strong>Answer:</strong> Runnables return chunk streams, and compatible stages compose via pipe. APIs still need SSE/WebSocket handling, cancellation, and first-token metrics.</p>
+<h3 id="q36-what-is-a-runnable-sequence">Q36. What is a runnable sequence?</h3>
+<p><strong>Answer:</strong> A sequence passes each stage result to the next. Branches can split state into separate named outputs.</p>
+<h3 id="q37-how-do-you-stop-lcel-overengineering">Q37. How do you stop LCEL overengineering?</h3>
+<p><strong>Answer:</strong> Use ordinary Python for deterministic logic and LCEL when composability, retries, streaming, and provider interfaces provide value. Ten opaque pipes may be harder to test than explicit functions.</p>
+<hr>
+<h2 id="3-prompt-engineering-and-messages">3. Prompt Engineering and Messages</h2>
+<h3 id="q38-what-belongs-in-a-system-message">Q38. What belongs in a system message?</h3>
+<p><strong>Answer:</strong> Stable role, domain, policy, output contract, and behavior. It should not contain secrets or untrusted user/retrieved content.</p>
+<h3 id="q39-what-belongs-in-a-human-message">Q39. What belongs in a human message?</h3>
+<p><strong>Answer:</strong> The user&#x27;s task and relevant request-specific context. Preserve and validate it, but treat it as untrusted.</p>
+<h3 id="q40-what-is-humanmessage-aimessage-and-systemmessage">Q40. What is <code>HumanMessage</code>, <code>AIMessage</code>, and <code>SystemMessage</code>?</h3>
+<p><strong>Answer:</strong> These are LangChain chat message classes representing user, assistant, and instruction roles. Tool and function messages represent tool interactions in supported providers.</p>
+<h3 id="q41-what-is-message-pruning">Q41. What is message pruning?</h3>
+<p><strong>Answer:</strong> Pruning removes or summarizes old messages to fit context, cost, and privacy budgets. Preserve facts needed for identity, state, and constraints.</p>
+<h3 id="q42-what-is-message-trimming">Q42. What is message trimming?</h3>
+<p><strong>Answer:</strong> Trimming cuts message history to token limits. It may split tool call/response pairs or remove safety context. Use structured state and summaries rather than raw blind slicing.</p>
+<h3 id="q43-what-is-conversation-summarization">Q43. What is conversation summarization?</h3>
+<p><strong>Answer:</strong> A model summarizes prior turns. Summaries are lossy and should be timestamped, fact-checked, and regenerated or replaced when long-lived state changes.</p>
+<h3 id="q44-what-is-few-shot-prompt-composition">Q44. What is few-shot prompt composition?</h3>
+<p><strong>Answer:</strong> Few-shot prompts include representative input/output examples. Retrieve/deduplicate examples and keep them within context budgets.</p>
+<h3 id="q45-what-is-partial-formatting">Q45. What is partial formatting?</h3>
+<p><strong>Answer:</strong> Partial formatting binds variables such as policy or model name while leaving runtime variables for later. It is useful for shared prompt templates.</p>
+<h3 id="q46-how-do-you-prevent-prompt-leakage">Q46. How do you prevent prompt leakage?</h3>
+<p><strong>Answer:</strong> Do not put secrets in prompts, log protected text, expose system prompts to clients, or rely on user instructions to keep data private.</p>
+<hr>
+<h2 id="4-tools-and-agents">4. Tools and Agents</h2>
+<h3 id="q47-what-is-a-tool-in-langchain">Q47. What is a tool in LangChain?</h3>
+<p><strong>Answer:</strong> A tool is a callable with name, description, argument schema, and implementation. Models decide whether to call tools, but application code validates and executes them.</p>
+<h3 id="q48-how-do-you-define-a-tool">Q48. How do you define a tool?</h3>
+<p><strong>Answer:</strong> Use <code>@tool</code> with a clear docstring and typed arguments or <code>StructuredTool</code> for explicit handling:</p>
+<pre><code class="language-python">@tool
+def lookup_order(order_id: str) -&gt; str:
+    &quot;&quot;&quot;Look up an authorized order by ID.&quot;&quot;&quot;
+    return ...</code></pre>
+<h3 id="q49-what-is-tool-binding">Q49. What is tool binding?</h3>
+<p><strong>Answer:</strong> Tool binding exposes schemas to a chat model using provider tool-calling capabilities.</p>
+<h3 id="q50-what-is-the-difference-between-bind_tools-and-tool_choice">Q50. What is the difference between <code>bind_tools</code> and <code>tool_choice</code>?</h3>
+<p><strong>Answer:</strong> <code>bind_tools</code> defines available tools. <code>tool_choice</code> may force or restrict tool selection for providers that support it.</p>
+<h3 id="q51-what-is-a-tool-call-message">Q51. What is a tool call message?</h3>
+<p><strong>Answer:</strong> The AI message requests one or more tool calls. The application executes them and sends <code>ToolMessage</code> results back to the model.</p>
+<h3 id="q52-what-is-tool-result-validation">Q52. What is tool result validation?</h3>
+<p><strong>Answer:</strong> Validate size, schema, authorization, freshness, and types before inserting tool output into model context. External content remains untrusted.</p>
+<h3 id="q53-what-is-an-agent">Q53. What is an agent?</h3>
+<p><strong>Answer:</strong> An agent dynamically chooses actions/tools over a loop. It has planning, observation, tool, state, stopping, and safety risks.</p>
+<h3 id="q54-what-is-a-react-agent">Q54. What is a ReAct agent?</h3>
+<p><strong>Answer:</strong> ReAct alternates reasoning and tool actions. It can improve task completion but exposes unreliable internal reasoning and may loop or overuse tools.</p>
+<h3 id="q55-what-is-create_react_agent">Q55. What is <code>create_react_agent</code>?</h3>
+<p><strong>Answer:</strong> It creates a LangGraph/LangChain ReAct-style agent by binding tools to a model and routing tool calls. Do not assume the model is actually reasoning safely.</p>
+<h3 id="q56-what-is-create_tool_calling_agent">Q56. What is <code>create_tool_calling_agent</code>?</h3>
+<p><strong>Answer:</strong> It creates an agent using provider-native structured tool calls. It is usually preferable to prompt-based ReAct where supported.</p>
+<h3 id="q57-what-is-an-agent-executor">Q57. What is an agent executor?</h3>
+<p><strong>Answer:</strong> <code>AgentExecutor</code> runs agent/tool iterations and enforces limits. It is a legacy/imperative abstraction compared with explicit LangGraph state machines for complex behavior.</p>
+<h3 id="q58-why-prefer-langgraph-over-a-loop">Q58. Why prefer LangGraph over a loop?</h3>
+<p><strong>Answer:</strong> LangGraph adds typed state, conditional edges, checkpoints, interrupts, retries, observability, parallel branches, and resumability. It makes control flow explicit.</p>
+<h3 id="q59-how-do-you-limit-agent-iterations">Q59. How do you limit agent iterations?</h3>
+<p><strong>Answer:</strong> Set maximum steps, time/token/cost budgets, repeat-call detection, tool budget, timeout, and a final escalation state.</p>
+<h3 id="q60-how-do-you-prevent-repeated-tool-calls">Q60. How do you prevent repeated tool calls?</h3>
+<p><strong>Answer:</strong> Cache successful lookups, detect identical arguments/result history, remove one-time tools, or require explicit user approval after repeated attempts.</p>
+<h3 id="q61-how-do-you-prevent-irreversible-tool-misuse">Q61. How do you prevent irreversible tool misuse?</h3>
+<p><strong>Answer:</strong> Least privilege, read-only defaults, typed schemas, allowlists, confirmation, idempotency, dry run, budgets, human approval, and post-action audit.</p>
+<h3 id="q62-what-is-human-in-the-loop">Q62. What is human-in-the-loop?</h3>
+<p><strong>Answer:</strong> A workflow pauses for approval, edit, or review before an action. The state and interrupt result should be durable and authorization revalidated before execution.</p>
+<h3 id="q63-what-is-mcp">Q63. What is MCP?</h3>
+<p><strong>Answer:</strong> Model Context Protocol standardizes tool and resource exposure across model applications. In LangChain, MCP-style clients/tools can isolate external capabilities behind a compatible adapter.</p>
+<hr>
+<h2 id="5-rag-with-langchain">5. RAG with LangChain</h2>
+<h3 id="q64-what-are-langchain-retrievers">Q64. What are LangChain retrievers?</h3>
+<p><strong>Answer:</strong> Retriever implementations expose <code>invoke(query)</code> and async variants. You can compose them with compression, routing, ensemble, parent/child, and reranking nodes.</p>
+<h3 id="q65-what-is-a-document-loader">Q65. What is a document loader?</h3>
+<p><strong>Answer:</strong> A loader ingests PDF, HTML, text, database, API, or cloud data into <code>Document</code> objects.</p>
+<h3 id="q66-what-is-a-text-splitter">Q66. What is a text splitter?</h3>
+<p><strong>Answer:</strong> A splitter divides documents into chunks based on characters, tokens, recursively split separators, or structure. Chunk design affects recall and prompt context.</p>
+<h3 id="q67-what-is-chunk-overlap">Q67. What is chunk overlap?</h3>
+<p><strong>Answer:</strong> Adjacent chunks share text to retain boundary context. Overlap improves recall but increases duplicates/index size.</p>
+<h3 id="q68-what-is-recursivecharactertextsplitter">Q68. What is <code>RecursiveCharacterTextSplitter</code>?</h3>
+<p><strong>Answer:</strong> It tries separators in order, such as paragraphs and sentences, while respecting chunk size. It is a simple baseline; structure-aware splitters may be better for tables or code.</p>
+<h3 id="q69-what-is-a-parent-document-retriever">Q69. What is a parent document retriever?</h3>
+<p><strong>Answer:</strong> It indexes small child chunks for precise search while retrieving larger parent documents for generation context.</p>
+<h3 id="q70-what-is-multi-query-retrieval">Q70. What is multi-query retrieval?</h3>
+<p><strong>Answer:</strong> It generates several query variants, retrieves for each, and merges results. It can improve recall but adds model calls and retrieval cost.</p>
+<h3 id="q71-what-is-context-compression">Q71. What is context compression?</h3>
+<p><strong>Answer:</strong> It filters/reranks retrieved documents or extracts relevant spans before generation.</p>
+<h3 id="q72-what-is-reranking-in-langchain">Q72. What is reranking in LangChain?</h3>
+<p><strong>Answer:</strong> Reranking reorders retrieved documents using a cross-encoder or strong model. LCEL can chain retrieval, reranker, and prompt.</p>
+<h3 id="q73-what-is-ensemble-retrieval">Q73. What is ensemble retrieval?</h3>
+<p><strong>Answer:</strong> Ensemble retrieval combines lexical and vector retrievers using weighted or reciprocal-rank fusion.</p>
+<h3 id="q74-what-is-multivectorretriever">Q74. What is <code>MultiVectorRetriever</code>?</h3>
+<p><strong>Answer:</strong> It separates retrieval representations from returned documents. Example: index summaries or hypothetical questions but return complete source documents.</p>
+<h3 id="q75-what-is-self-query-retrieval">Q75. What is self-query retrieval?</h3>
+<p><strong>Answer:</strong> A model translates natural language into metadata filters plus semantic query. Validate and constrain metadata fields to avoid injection or unsupported filters.</p>
+<h3 id="q76-what-is-conversation-aware-retrieval">Q76. What is conversation-aware retrieval?</h3>
+<p><strong>Answer:</strong> It rewrites a follow-up question using conversation context before retrieval. LangGraph state is useful to maintain explicit query, history, filters, and evidence.</p>
+<h3 id="q77-what-is-a-rag-chain">Q77. What is a RAG chain?</h3>
+<p><strong>Answer:</strong> Typical flow: history/query rewrite → retrieve → merge evidence → prompt → model → parser/citation validation.</p>
+<h3 id="q78-how-do-you-cite-sources-in-langchain-rag">Q78. How do you cite sources in LangChain RAG?</h3>
+<p><strong>Answer:</strong> Add document IDs and URLs to metadata, instruct generation to reference IDs, parse citations, and validate every citation against supplied passages.</p>
+<h3 id="q79-what-is-groundedness-verification">Q79. What is groundedness verification?</h3>
+<p><strong>Answer:</strong> Check that generated claims are supported by retrieved context using deterministic overlap/rules or a separate judge model.</p>
+<h3 id="q80-how-do-you-avoid-vector-store-acl-leakage">Q80. How do you avoid vector-store ACL leakage?</h3>
+<p><strong>Answer:</strong> Filter tenant/document IDs at the retrieval call and enforce authorization again after retrieval and before generation. Do not trust user-supplied metadata alone.</p>
+<h3 id="q81-what-is-rag-evaluation-in-langchain">Q81. What is RAG evaluation in LangChain?</h3>
+<p><strong>Answer:</strong> Evaluate retrieval recall/NDCG and answer groundedness, relevance, citation fidelity, refusal, latency, cost, and end-to-end success with representative cases.</p>
+<hr>
+<h2 id="6-memory-and-conversation-state">6. Memory and Conversation State</h2>
+<h3 id="q82-what-is-langchain-memory">Q82. What is LangChain memory?</h3>
+<p><strong>Answer:</strong> Memory stores conversation or derived state. Modern applications should use typed application state/checkpointing rather than an opaque memory object.</p>
+<h3 id="q83-what-is-conversationbuffermemory">Q83. What is <code>ConversationBufferMemory</code>?</h3>
+<p><strong>Answer:</strong> It stores raw conversation messages. It is simple but can grow context and cost quickly.</p>
+<h3 id="q84-what-is-conversationbufferwindowmemory">Q84. What is <code>ConversationBufferWindowMemory</code>?</h3>
+<p><strong>Answer:</strong> It retains recent messages only. Older facts are lost unless summarized or stored as structured state.</p>
+<h3 id="q85-what-is-conversationsummarymemory">Q85. What is <code>ConversationSummaryMemory</code>?</h3>
+<p><strong>Answer:</strong> It summarizes history. It reduces tokens but loses detail and introduces model-generated errors.</p>
+<h3 id="q86-what-is-conversationsummarybuffermemory">Q86. What is <code>ConversationSummaryBufferMemory</code>?</h3>
+<p><strong>Answer:</strong> It retains recent raw messages and summarizes older ones under a token threshold.</p>
+<h3 id="q87-why-is-memory-not-a-database">Q87. Why is memory not a database?</h3>
+<p><strong>Answer:</strong> Memory is context, often lossy or private. Systems of record must remain authoritative and durable.</p>
+<h3 id="q88-what-is-chat-history-persistence">Q88. What is chat history persistence?</h3>
+<p><strong>Answer:</strong> Persist conversation messages, metadata, and state across sessions with tenant/user isolation and retention policies.</p>
+<h3 id="q89-what-is-stateless-versus-stateful-design">Q89. What is stateless versus stateful design?</h3>
+<p><strong>Answer:</strong> Stateless requests derive all needed context externally. Stateful graphs preserve workflow progress and conversation state. Stateful systems require expiry, cleanup, and concurrency control.</p>
+<h3 id="q90-how-do-you-isolate-conversation-memory">Q90. How do you isolate conversation memory?</h3>
+<p><strong>Answer:</strong> Include tenant/user/thread identifiers, authorize thread access, isolate stores, and prevent cross-thread retrieval/caching.</p>
+<h3 id="q91-what-is-conversation-compression">Q91. What is conversation compression?</h3>
+<p><strong>Answer:</strong> Compression combines rolling summary, selected facts, and recent messages. It is more controllable than blindly truncating.</p>
+<hr>
+<h2 id="7-langgraph-fundamentals">7. LangGraph Fundamentals</h2>
+<h3 id="q92-what-is-langgraph">Q92. What is LangGraph?</h3>
+<p><strong>Answer:</strong> LangGraph is a framework for stateful, graph-based workflows. Nodes perform work and edges control state transitions.</p>
+<h3 id="q93-what-is-a-state-graph">Q93. What is a state graph?</h3>
+<p><strong>Answer:</strong> A state graph has a typed state schema, entry point, nodes, edges, and optional interrupt/checkpoint behavior.</p>
+<h3 id="q94-what-is-a-state">Q94. What is a state?</h3>
+<p><strong>Answer:</strong> State is durable workflow data: messages, evidence, tool results, user approvals, retries, tenant context, and output.</p>
+<h3 id="q95-what-is-a-node">Q95. What is a node?</h3>
+<p><strong>Answer:</strong> A node is a function receiving state and producing a state update. Nodes should perform one bounded responsibility.</p>
+<h3 id="q96-what-is-an-edge">Q96. What is an edge?</h3>
+<p><strong>Answer:</strong> An edge moves execution from one node to another. Conditional edges route based on state.</p>
+<h3 id="q97-what-is-a-conditional-edge">Q97. What is a conditional edge?</h3>
+<p><strong>Answer:</strong> A conditional edge calls a routing function and returns the next node:</p>
+<pre><code class="language-python">graph.add_conditional_edges(
+    &quot;route&quot;,
+    choose_next,
+    {&quot;tools&quot;: &quot;tools&quot;, &quot;end&quot;: END}
+)</code></pre>
+<h3 id="q98-what-is-start">Q98. What is <code>START</code>?</h3>
+<p><strong>Answer:</strong> <code>START</code> represents graph entry and receives initial state updates.</p>
+<h3 id="q99-what-is-end">Q99. What is <code>END</code>?</h3>
+<p><strong>Answer:</strong> <code>END</code> represents terminal execution and output state.</p>
+<h3 id="q100-what-is-a-typeddict-state-schema">Q100. What is a TypedDict state schema?</h3>
+<p><strong>Answer:</strong> <code>TypedDict</code> describes state keys and types. It is static validation/documentation; Pydantic or runtime checks enforce dynamic values.</p>
+<h3 id="q101-what-is-a-pydantic-state-schema">Q101. What is a Pydantic state schema?</h3>
+<p><strong>Answer:</strong> Pydantic state validates fields and can support nested data. It may add overhead and differ in merge behavior.</p>
+<h3 id="q102-what-is-a-state-reducer">Q102. What is a state reducer?</h3>
+<p><strong>Answer:</strong> A reducer defines how parallel or repeated node updates merge into state:</p>
+<pre><code class="language-python">messages: Annotated[list[AnyMessage], add_messages]</code></pre>
+<h3 id="q103-why-is-add_messages-useful">Q103. Why is <code>add_messages</code> useful?</h3>
+<p><strong>Answer:</strong> It merges new messages by ID and allows updates/replacements rather than blindly overwriting conversation history.</p>
+<h3 id="q104-what-is-a-channel">Q104. What is a channel?</h3>
+<p><strong>Answer:</strong> A channel is a named state mechanism, often reduced or last-write-wins. LangGraph 1.x exposes state schemas as channels internally.</p>
+<h3 id="q105-what-is-a-subgraph">Q105. What is a subgraph?</h3>
+<p><strong>Answer:</strong> A subgraph is a graph reused as a node or nested workflow. It isolates state and implementation while composing larger workflows.</p>
+<h3 id="q106-what-is-graph-compilation">Q106. What is graph compilation?</h3>
+<p><strong>Answer:</strong> <code>build.compile(...)</code> validates structure and creates an executable app with entry nodes, state, checkpoints, and interrupts.</p>
+<h3 id="q107-what-is-graph-visualization">Q107. What is graph visualization?</h3>
+<p><strong>Answer:</strong> Graph visualization renders nodes and edges for design review. It does not validate runtime data quality or side-effect safety.</p>
+<hr>
+<h2 id="8-langgraph-execution-and-state">8. LangGraph Execution and State</h2>
+<h3 id="q108-what-is-invoke-in-langgraph">Q108. What is <code>invoke</code> in LangGraph?</h3>
+<p><strong>Answer:</strong> <code>invoke(state, config)</code> runs until termination or interrupt and returns final state.</p>
+<h3 id="q109-what-is-ainvoke-in-langgraph">Q109. What is <code>ainvoke</code> in LangGraph?</h3>
+<p><strong>Answer:</strong> It runs a graph asynchronously and is used for I/O-bound retrieval/model/tool nodes.</p>
+<h3 id="q110-what-is-stream-in-langgraph">Q110. What is <code>stream</code> in LangGraph?</h3>
+<p><strong>Answer:</strong> It emits node/state events as the graph advances. <code>stream_mode</code> controls updates, values, messages, or custom events.</p>
+<h3 id="q111-what-is-stream_modeupdates">Q111. What is <code>stream_mode=&quot;updates&quot;</code>?</h3>
+<p><strong>Answer:</strong> It emits state updates for each node rather than complete state snapshots.</p>
+<h3 id="q112-what-is-stream_modevalues">Q112. What is <code>stream_mode=&quot;values&quot;</code>?</h3>
+<p><strong>Answer:</strong> It emits the complete state after updates.</p>
+<h3 id="q113-what-is-stream_modemessages">Q113. What is <code>stream_mode=&quot;messages&quot;</code>?</h3>
+<p><strong>Answer:</strong> It emits model message chunks and metadata for UI token streaming.</p>
+<h3 id="q114-what-is-command">Q114. What is <code>Command</code>?</h3>
+<p><strong>Answer:</strong> <code>Command</code> combines state updates with control routing. It can update state and resume a named node/route in one result.</p>
+<h3 id="q115-what-is-send">Q115. What is <code>Send</code>?</h3>
+<p><strong>Answer:</strong> <code>Send</code> creates a dynamic branch to a node with a specific state payload. It enables map/reduce fan-out over documents or tasks.</p>
+<h3 id="q116-how-do-you-implement-fan-outfan-in">Q116. How do you implement fan-out/fan-in?</h3>
+<p><strong>Answer:</strong> Use routing/<code>Send</code> to create worker state for each item and a reducer/aggregate node to merge results.</p>
+<h3 id="q117-what-is-an-interrupt">Q117. What is an interrupt?</h3>
+<p><strong>Answer:</strong> An interrupt pauses graph execution at a defined point until a caller resumes with approved/edited state.</p>
+<h3 id="q118-what-is-human-in-the-loop-approval">Q118. What is human-in-the-loop approval?</h3>
+<p><strong>Answer:</strong> Use <code>interrupt_before</code>/<code>interrupt</code> for sensitive tool execution, approval, or review. Persist state and identity and reauthorize after resume.</p>
+<h3 id="q119-what-is-interrupt_before">Q119. What is <code>interrupt_before</code>?</h3>
+<p><strong>Answer:</strong> It pauses before running a node, allowing state review or approval.</p>
+<h3 id="q120-what-is-interrupt_after">Q120. What is <code>interrupt_after</code>?</h3>
+<p><strong>Answer:</strong> It pauses after a node and exposes its result before subsequent action.</p>
+<h3 id="q121-what-is-resume">Q121. What is resume?</h3>
+<p><strong>Answer:</strong> Resume continues a persisted thread after interrupt or failure using thread/checkpoint ID and approved state.</p>
+<h3 id="q122-what-is-a-thread-id">Q122. What is a thread ID?</h3>
+<p><strong>Answer:</strong> A thread ID identifies a stateful graph conversation/workflow. It must be tenant/user isolated.</p>
+<h3 id="q123-what-is-a-checkpoint">Q123. What is a checkpoint?</h3>
+<p><strong>Answer:</strong> A checkpoint stores graph state after an execution step. It enables pause/resume, time travel, and recovery.</p>
+<h3 id="q124-what-is-a-checkpointer">Q124. What is a checkpointer?</h3>
+<p><strong>Answer:</strong> A checkpointer persists state to memory or external storage. Common choices include SQLite/Postgres or managed persistence.</p>
+<h3 id="q125-what-is-memorysaver">Q125. What is <code>MemorySaver</code>?</h3>
+<p><strong>Answer:</strong> <code>MemorySaver</code> stores checkpoints in process memory and is suitable for tests/local development, not durable multi-process production.</p>
+<h3 id="q126-what-is-sqlitesaver">Q126. What is <code>SqliteSaver</code>?</h3>
+<p><strong>Answer:</strong> It persists checkpoints to SQLite. It is simple for local/single-node workloads but has production scaling/HA limits.</p>
+<h3 id="q127-what-is-postgressaver">Q127. What is <code>PostgresSaver</code>?</h3>
+<p><strong>Answer:</strong> It persists checkpoints to PostgreSQL, supporting durable production state with transaction, backup, and concurrency considerations.</p>
+<h3 id="q128-what-is-time-travel">Q128. What is time travel?</h3>
+<p><strong>Answer:</strong> Time travel retrieves/reruns prior graph checkpoints. It helps debugging and replay, but replay may repeat external side effects.</p>
+<h3 id="q129-what-is-replay-safety">Q129. What is replay safety?</h3>
+<p><strong>Answer:</strong> Replay can repeat tool calls or transactions. Use idempotency keys, side-effect audit, approval state, and compensation where needed.</p>
+<h3 id="q130-what-is-graph-versioning">Q130. What is graph versioning?</h3>
+<p><strong>Answer:</strong> Graph/code versions and checkpoint schemas should be versioned because old state may not match new nodes or reducers.</p>
+<h3 id="q131-what-is-checkpoint-retention">Q131. What is checkpoint retention?</h3>
+<p><strong>Answer:</strong> Retention defines how long thread state/checkpoints persist. It should include privacy, deletion, legal hold, cost, and access controls.</p>
+<h3 id="q132-how-do-you-handle-concurrent-updates-to-a-thread">Q132. How do you handle concurrent updates to a thread?</h3>
+<p><strong>Answer:</strong> Serialize thread execution or use optimistic versioning/conflict detection. Prevent separate requests from overwriting state or duplicate side effects.</p>
+<hr>
+<h2 id="9-langgraph-patterns">9. LangGraph Patterns</h2>
+<h3 id="q133-what-is-a-supervisor-graph">Q133. What is a supervisor graph?</h3>
+<p><strong>Answer:</strong> A supervisor routes tasks to specialist nodes/agents and aggregates results. Use explicit allowed routes and budgets.</p>
+<h3 id="q134-what-is-a-router-graph">Q134. What is a router graph?</h3>
+<p><strong>Answer:</strong> A router classifies intent and sends it to retrieval, tool, escalation, or direct response nodes.</p>
+<h3 id="q135-what-is-a-promptretrievalanswer-graph">Q135. What is a prompt/retrieval/answer graph?</h3>
+<p><strong>Answer:</strong> Query rewrite, retrieve, rerank, context assembly, generation, citation validation, and fallback are separate nodes.</p>
+<h3 id="q136-what-is-a-tool-calling-graph">Q136. What is a tool-calling graph?</h3>
+<p><strong>Answer:</strong> Model node emits tool calls; router sends to tool node; tool results return to model node; repeated until final response or limit.</p>
+<h3 id="q137-what-is-an-agentic-rag-graph">Q137. What is an agentic RAG graph?</h3>
+<p><strong>Answer:</strong> It dynamically retrieves, routes, revises queries, verifies evidence, and escalates. It should not become an unbounded loop.</p>
+<h3 id="q138-what-is-a-plan-execute-graph">Q138. What is a plan-execute graph?</h3>
+<p><strong>Answer:</strong> Planner creates tasks, executor runs them, reviewer validates result, and state stores dependencies and outputs.</p>
+<h3 id="q139-what-is-a-reflection-graph">Q139. What is a reflection graph?</h3>
+<p><strong>Answer:</strong> A critic evaluates draft output and requests revisions or human review. It adds latency/cost and should use measurable rubrics.</p>
+<h3 id="q140-what-is-a-multi-agent-graph">Q140. What is a multi-agent graph?</h3>
+<p><strong>Answer:</strong> Separate specialized nodes communicate through shared or scoped state. It adds complexity and requires trust/authorization boundaries.</p>
+<h3 id="q141-what-is-a-map-reduce-graph">Q141. What is a map-reduce graph?</h3>
+<p><strong>Answer:</strong> Split a large document/task, run workers through <code>Send</code>, reduce outputs, and handle partial failure.</p>
+<h3 id="q142-what-is-an-iterative-retrieval-graph">Q142. What is an iterative retrieval graph?</h3>
+<p><strong>Answer:</strong> Retrieve, evaluate evidence, rewrite query, and retrieve again until sufficient or budget exhausted.</p>
+<h3 id="q143-what-is-a-guardrail-node">Q143. What is a guardrail node?</h3>
+<p><strong>Answer:</strong> A node validates input, policy, authorization, output schema, citations, or tool side effects before progression.</p>
+<h3 id="q144-what-is-an-approval-state">Q144. What is an approval state?</h3>
+<p><strong>Answer:</strong> State records requested action, approver, scope, timestamp, and decision. It prevents relying on a transient boolean alone.</p>
+<h3 id="q145-what-is-a-compensation-node">Q145. What is a compensation node?</h3>
+<p><strong>Answer:</strong> It reverses or mitigates a partial external side effect after failure. Use idempotent compensation and audit.</p>
+<h3 id="q146-what-is-an-escalation-node">Q146. What is an escalation node?</h3>
+<p><strong>Answer:</strong> It stops autonomous action and returns a human-review/ticket status or safely degraded response.</p>
+<hr>
+<h2 id="10-checkpointing-and-persistence">10. Checkpointing and Persistence</h2>
+<h3 id="q147-what-is-a-saver">Q147. What is a saver?</h3>
+<p><strong>Answer:</strong> A saver writes checkpoints, reads history, and supports updates. External savers require encryption, migrations, retention, and isolation.</p>
+<h3 id="q148-what-is-a-store-in-langgraph">Q148. What is a store in LangGraph?</h3>
+<p><strong>Answer:</strong> A store persists cross-thread application data such as long-term memories or entities, distinct from checkpoint state for one thread.</p>
+<h3 id="q149-what-is-namespace-in-langgraph-store">Q149. What is namespace in LangGraph Store?</h3>
+<p><strong>Answer:</strong> A namespace partitions stored values. It should include tenant/user/feature and allow authorized scoped access.</p>
+<h3 id="q150-what-is-semantic-memory">Q150. What is semantic memory?</h3>
+<p><strong>Answer:</strong> Semantic memory stores reusable facts or preferences. It must be source-rated, editable, deletable, and scoped.</p>
+<h3 id="q151-what-is-episodic-memory">Q151. What is episodic memory?</h3>
+<p><strong>Answer:</strong> Episodic memory stores past interactions/events. It should be summarized and not indiscriminately replayed.</p>
+<h3 id="q152-what-is-memory-poisoning">Q152. What is memory poisoning?</h3>
+<p><strong>Answer:</strong> Untrusted text or data corrupts long-term memory. Validate provenance and require confirmation for sensitive permanent facts.</p>
+<h3 id="q153-what-is-checkpoint-encryption">Q153. What is checkpoint encryption?</h3>
+<p><strong>Answer:</strong> Encrypt state at rest and in backups, restrict service access, mask logs, and support tenant/key deletion when required.</p>
+<h3 id="q154-how-do-you-migrate-graph-state">Q154. How do you migrate graph state?</h3>
+<p><strong>Answer:</strong> Version graph/state/checkpoint schemas, migrate or branch old threads, and retain backward adapters. Never assume old reducers are compatible.</p>
+<hr>
+<h2 id="11-advanced-langgraph">11. Advanced LangGraph</h2>
+<h3 id="q155-what-is-graph-recursion">Q155. What is graph recursion?</h3>
+<p><strong>Answer:</strong> Graph recursion is repeated node execution during one run. Set recursion limits and terminate with explicit budget conditions.</p>
+<h3 id="q156-what-is-loop-detection">Q156. What is loop detection?</h3>
+<p><strong>Answer:</strong> Detect repeated states, tool calls, retrieval queries, or unchanged outputs. Stop and escalate after a configured threshold.</p>
+<h3 id="q157-what-is-deterministic-routing">Q157. What is deterministic routing?</h3>
+<p><strong>Answer:</strong> Routing uses explicit rules/state instead of model calls. Use it for clear authorization, intent, or policy decisions.</p>
+<h3 id="q158-what-is-model-routing">Q158. What is model routing?</h3>
+<p><strong>Answer:</strong> Route by cost, risk, latency, language, or task complexity to different models. Record version and fallback state.</p>
+<h3 id="q159-what-is-dynamic-graph-construction">Q159. What is dynamic graph construction?</h3>
+<p><strong>Answer:</strong> Build nodes/edges at runtime from configuration or user role. Validate graph structure and authorization before compilation.</p>
+<h3 id="q160-what-is-distributed-langgraph-execution">Q160. What is distributed LangGraph execution?</h3>
+<p><strong>Answer:</strong> Nodes or services execute across processes/queues. Checkpoint state, durable tasks, idempotency, leases, and replay semantics become explicit concerns.</p>
+<h3 id="q161-what-is-exactly-once-behavior">Q161. What is exactly-once behavior?</h3>
+<p><strong>Answer:</strong> Exactly once is difficult across model/tool/database boundaries. Combine idempotency, transaction/outbox, checkpoint state, and retries for the achievable semantics.</p>
+<h3 id="q162-what-is-durable-execution">Q162. What is durable execution?</h3>
+<p><strong>Answer:</strong> Durable execution preserves progress and resumes after process failure. It depends on checkpointing, durable queues, and replay-safe tools.</p>
+<h3 id="q163-what-is-a-task-lease">Q163. What is a task lease?</h3>
+<p><strong>Answer:</strong> A lease gives a worker exclusive time to complete a task. It prevents lost work but requires expiry, fencing, and retry handling.</p>
+<h3 id="q164-what-is-event-sourcing-for-agents">Q164. What is event sourcing for agents?</h3>
+<p><strong>Answer:</strong> Store model/tool/state events as append-only history. It supports audit and replay but requires privacy and side-effect handling.</p>
+<h3 id="q165-what-is-state-corruption">Q165. What is state corruption?</h3>
+<p><strong>Answer:</strong> Invalid state makes routing or tool calls unsafe. Add schemas, invariants, validation nodes, rollback, and thread quarantine.</p>
+<h3 id="q166-what-is-partial-failure-handling">Q166. What is partial failure handling?</h3>
+<p><strong>Answer:</strong> Preserve completed branches, mark failed branches, aggregate partial results, and expose explicit status rather than return a false success.</p>
+<h3 id="q167-what-is-fan-out-concurrency-safety">Q167. What is fan-out concurrency safety?</h3>
+<p><strong>Answer:</strong> Bound worker count, aggregate with reducers, isolate provider/tool credentials, and merge partial failure explicitly.</p>
+<h3 id="q168-what-is-graph-observability">Q168. What is graph observability?</h3>
+<p><strong>Answer:</strong> Trace graph ID, thread ID, node, state update, model/tool ID, latency, token/cost, checkpoint, retry, and interrupt status.</p>
+<h3 id="q169-what-is-secret-handling-in-langgraph-state">Q169. What is secret handling in LangGraph state?</h3>
+<p><strong>Answer:</strong> Do not place secrets in prompts/checkpoints. Reference secret IDs and load them only inside authorized tool/model boundaries.</p>
+<h3 id="q170-what-is-pii-handling-in-graph-state">Q170. What is PII handling in graph state?</h3>
+<p><strong>Answer:</strong> Minimize, tokenize or redact fields, set retention, restrict logs/checkpoints, and provide deletion/export workflows.</p>
+<hr>
+<h2 id="12-security-and-governance">12. Security and Governance</h2>
+<h3 id="q171-how-do-you-defend-against-tool-prompt-injection">Q171. How do you defend against tool prompt injection?</h3>
+<p><strong>Answer:</strong> Treat tool/document text as data, separate instructions, validate schemas and authorization, require HITL for side effects, and constrain network/filesystem access.</p>
+<h3 id="q172-how-do-you-protect-against-ssrf-through-tools">Q172. How do you protect against SSRF through tools?</h3>
+<p><strong>Answer:</strong> Allowlist URLs/domains, block private/cloud metadata ranges, revalidate redirects/DNS, run tools with limited network identity, and time out requests.</p>
+<h3 id="q173-how-do-you-protect-filesystem-tools">Q173. How do you protect filesystem tools?</h3>
+<p><strong>Answer:</strong> Use allowlisted roots, canonicalize paths, reject traversal, enforce file types/sizes, and isolate process permissions.</p>
+<h3 id="q174-how-do-you-protect-shellcode-tools">Q174. How do you protect shell/code tools?</h3>
+<p><strong>Answer:</strong> Prefer typed APIs over shell commands. Sandbox execution, allowlist binaries, remove credentials/network, set limits, and disallow arbitrary generated code for high-risk tasks.</p>
+<h3 id="q175-how-do-you-audit-agent-actions">Q175. How do you audit agent actions?</h3>
+<p><strong>Answer:</strong> Log actor, tenant, thread, graph/node/tool versions, arguments with redaction, authorization, result, timestamp, and compensation ID.</p>
+<h3 id="q176-how-do-you-implement-authorization-for-tools">Q176. How do you implement authorization for tools?</h3>
+<p><strong>Answer:</strong> Authorize the identity and resource inside the tool, not only in the model prompt. Revalidate before resume/compensation.</p>
+<h3 id="q177-how-do-you-implement-tenant-isolation">Q177. How do you implement tenant isolation?</h3>
+<p><strong>Answer:</strong> Scope thread/checkpoint/store/retrieval/cache/tool credentials by tenant. Test cross-tenant negative cases and never trust model-produced tenant IDs.</p>
+<h3 id="q178-how-do-you-prevent-secret-exfiltration">Q178. How do you prevent secret exfiltration?</h3>
+<p><strong>Answer:</strong> Avoid secret-bearing prompts, restrict tool outputs, filter logs, enforce network/data egress, and validate external destinations.</p>
+<h3 id="q179-what-is-agent-sandboxing">Q179. What is agent sandboxing?</h3>
+<p><strong>Answer:</strong> Sandboxing limits file, network, process, and cloud permissions. It is defense in depth alongside schema and human approval.</p>
+<h3 id="q180-what-is-policy-as-code-for-agents">Q180. What is policy-as-code for agents?</h3>
+<p><strong>Answer:</strong> Declarative policy validates routes, tool arguments, fields, and identities before execution. It should be testable/versioned and separately enforced.</p>
+<h3 id="q181-what-is-high-risk-vs-low-risk-langgraph-routing">Q181. What is high-risk vs low-risk LangGraph routing?</h3>
+<p><strong>Answer:</strong> Low-risk read/search nodes may run autonomously. Writes, payments, identity changes, and external comms require tighter approval and fallback.</p>
+<hr>
+<h2 id="13-evaluation-and-testing">13. Evaluation and Testing</h2>
+<h3 id="q182-how-do-you-test-langchain-chains">Q182. How do you test LangChain chains?</h3>
+<p><strong>Answer:</strong> Unit-test parsers, prompts with fake models, retrievers, tool schemas, fallbacks, and full chain inputs/outputs. Use fixtures not live providers.</p>
+<h3 id="q183-how-do-you-test-langgraph-nodes">Q183. How do you test LangGraph nodes?</h3>
+<p><strong>Answer:</strong> Test each node as a pure function where possible, inject model/tool dependencies, and assert state updates and side effects.</p>
+<h3 id="q184-how-do-you-test-routing">Q184. How do you test routing?</h3>
+<p><strong>Answer:</strong> Cover every route, unknown output, ambiguity, loop limit, state mutation, and denied/unauthorized transitions.</p>
+<h3 id="q185-how-do-you-test-interrupts">Q185. How do you test interrupts?</h3>
+<p><strong>Answer:</strong> Assert pause state, persisted thread/checkpoint, resume behavior, approval/denial, stale approval, and idempotent tool execution.</p>
+<h3 id="q186-how-do-you-test-a-tool-calling-agent">Q186. How do you test a tool-calling agent?</h3>
+<p><strong>Answer:</strong> Mock tool messages, malformed arguments, repeated calls, tool failure, timeout, partial output, denied authorization, and iteration limits.</p>
+<h3 id="q187-how-do-you-test-rag">Q187. How do you test RAG?</h3>
+<p><strong>Answer:</strong> Use query/document triples and retrieval metrics plus groundedness, relevance, citation, refusal, stale-document, ACL, and query-rewrite slices.</p>
+<h3 id="q188-what-is-offline-evaluation">Q188. What is offline evaluation?</h3>
+<p><strong>Answer:</strong> It evaluates fixed cases with human or automated labels. It catches regression but may miss real retrieval/user behavior.</p>
+<h3 id="q189-what-is-online-evaluation">Q189. What is online evaluation?</h3>
+<p><strong>Answer:</strong> It measures live behavior through feedback, experiments, satisfaction, completion, escalation, and guardrails.</p>
+<h3 id="q190-what-is-an-llm-as-judge-in-langsmith">Q190. What is an LLM-as-judge in LangSmith?</h3>
+<p><strong>Answer:</strong> It uses an evaluator model for scales such as relevance or correctness. Calibrate to human labels and control for evaluator position/bias.</p>
+<h3 id="q191-what-is-a-langsmith-dataset">Q191. What is a LangSmith dataset?</h3>
+<p><strong>Answer:</strong> A versioned set of inputs, expected outputs/reference docs, metadata, and rubrics used for experiment runs.</p>
+<h3 id="q192-what-is-tracing-cardinality">Q192. What is tracing cardinality?</h3>
+<p><strong>Answer:</strong> Limit high-cardinality labels and payload logging. Use trace, thread, run, model, and tenant IDs in controlled fields.</p>
+<h3 id="q193-what-is-prompt-regression-testing">Q193. What is prompt regression testing?</h3>
+<p><strong>Answer:</strong> Run a prompt change against benchmark cases, safety slices, cost/latency, and schema compliance before canary rollout.</p>
+<h3 id="q194-how-do-you-detect-hallucination">Q194. How do you detect hallucination?</h3>
+<p><strong>Answer:</strong> Ground claims against retrieved context, require citations, run claim verification, detect unsupported/entity/date/number claims, and maintain abstention.</p>
+<h3 id="q195-how-do-you-evaluate-an-agent">Q195. How do you evaluate an agent?</h3>
+<p><strong>Answer:</strong> Measure task success, number/quality of tool calls, cost, latency, repeat calls, unsafe actions, escalation, partial completion, and recovery.</p>
+<h3 id="q196-what-is-a-golden-test">Q196. What is a golden test?</h3>
+<p><strong>Answer:</strong> A golden test checks expected behavior for a known representative input. It is useful for stable contracts but should coexist with robustness and adversarial tests.</p>
+<hr>
+<h2 id="14-deployment-and-operations">14. Deployment and Operations</h2>
+<h3 id="q197-how-do-you-deploy-a-langgraph-app">Q197. How do you deploy a LangGraph app?</h3>
+<p><strong>Answer:</strong> Use LangGraph Server/API or package a graph behind FastAPI/Flask, external checkpointer, auth, versioned graph, queue/timeouts, tracing, secrets, and health checks.</p>
+<h3 id="q198-what-is-langgraph-platformserver">Q198. What is LangGraph Platform/Server?</h3>
+<p><strong>Answer:</strong> It provides deployment, persistence, streaming, threads, assistants, API, HITL, and operational primitives. Platform naming/features vary by edition, so validate the pinned version.</p>
+<h3 id="q199-what-is-an-assistant-in-langgraph-deployment">Q199. What is an assistant in LangGraph deployment?</h3>
+<p><strong>Answer:</strong> An assistant is a configurable graph/prompt/model deployment. It should carry a stable ID and version and enforce tenant authorization.</p>
+<h3 id="q200-what-is-a-deployment-revision">Q200. What is a deployment revision?</h3>
+<p><strong>Answer:</strong> A revision is a graph/code/config/model snapshot. Promote through environment and traffic controls with rollback.</p>
+<h3 id="q201-how-do-you-manage-api-keys">Q201. How do you manage API keys?</h3>
+<p><strong>Answer:</strong> Store provider keys in a secret manager, bind through short-lived workload identities, restrict scope/rotation, and never log or checkpoint them.</p>
+<h3 id="q202-how-do-you-implement-streaming-in-production">Q202. How do you implement streaming in production?</h3>
+<p><strong>Answer:</strong> Use SSE/WebSocket, emit message events and final state, handle disconnect/cancellation, heartbeats, proxy buffering, and backpressure.</p>
+<h3 id="q203-how-do-you-implement-cancellation">Q203. How do you implement cancellation?</h3>
+<p><strong>Answer:</strong> Propagate cancellation through async model/tool calls, mark thread attempt canceled, stop provider generation, and avoid non-idempotent side effects.</p>
+<h3 id="q204-how-do-you-scale-langgraph">Q204. How do you scale LangGraph?</h3>
+<p><strong>Answer:</strong> Scale stateless app workers; keep checkpointer/store durable; distribute jobs/queues; bound graph concurrency; and scale model/retrieval providers separately.</p>
+<h3 id="q205-how-do-you-implement-retries">Q205. How do you implement retries?</h3>
+<p><strong>Answer:</strong> Retry only transient model/provider/retrieval calls with jitter/backoff. Reuse durable state, idempotency keys, attempt counts, and circuit breakers.</p>
+<h3 id="q206-how-do-you-handle-provider-outages">Q206. How do you handle provider outages?</h3>
+<p><strong>Answer:</strong> Timeout, circuit break, route fallback model/provider/cache/rules, return degraded status, and preserve thread state for safe resume.</p>
+<h3 id="q207-how-do-you-handle-thread-migration">Q207. How do you handle thread migration?</h3>
+<p><strong>Answer:</strong> Export approved state, remap tenant/IDs, migrate checkpoint/store versions, verify secrets/permissions, and test old/new graph compatibility.</p>
+<h3 id="q208-how-do-you-delete-conversation-data">Q208. How do you delete conversation data?</h3>
+<p><strong>Answer:</strong> Delete checkpoints, messages, summaries, vector caches, long-term store entries, traces/log samples, backups, and external provider retained data according to policy.</p>
+<h3 id="q209-how-do-you-version-prompts-and-graphs">Q209. How do you version prompts and graphs?</h3>
+<p><strong>Answer:</strong> Store prompt/graph/model/config IDs in state/traces and registers. Deploy backward-compatible schema changes and pin production revisions.</p>
+<h3 id="q210-how-do-you-roll-back-a-langgraph-deployment">Q210. How do you roll back a LangGraph deployment?</h3>
+<p><strong>Answer:</strong> Restore graph/prompt/model/checkpoint-compatible versions, route traffic to old revision, preserve external data, and block incompatible replay.</p>
+<h3 id="q211-what-belongs-in-readiness-for-langgraph">Q211. What belongs in readiness for LangGraph?</h3>
+<p><strong>Answer:</strong> Model/provider, checkpointer, store, vector retrieval, tool dependencies, schema migration, secrets, and queue capacity should be available.</p>
+<h3 id="q212-what-belongs-in-liveness">Q212. What belongs in liveness?</h3>
+<p><strong>Answer:</strong> Process/event loop responsiveness and basic internal health. Avoid marking liveness false for temporary downstream or model unavailability.</p>
+<h3 id="q213-how-do-you-measure-cost">Q213. How do you measure cost?</h3>
+<p><strong>Answer:</strong> Track tokens, provider/tool/retrieval calls, retries, graph node count, vector operations, compute, and egress. Attribute cost by tenant/thread/feature.</p>
+<h3 id="q214-how-do-you-reduce-langchainlanggraph-cost">Q214. How do you reduce LangChain/LangGraph cost?</h3>
+<p><strong>Answer:</strong> Cache prompts/results, route small tasks, shorten context, batch/rerank narrowly, avoid reflection loops, prefetch, stream, and set budgets.</p>
+<h3 id="q215-how-do-you-implement-rate-limits">Q215. How do you implement rate limits?</h3>
+<p><strong>Answer:</strong> Limit by tenant/user/thread/tool/model with distributed counters and token budgets. Return retry-after and fail open/closed according to risk.</p>
+<hr>
+<h2 id="15-senior-level-architecture-scenarios">15. Senior-Level Architecture Scenarios</h2>
+<h3 id="q216-design-a-langgraph-customer-support-agent">Q216. Design a LangGraph customer-support agent.</h3>
+<p><strong>Answer:</strong> Separate intent/ACL router, knowledge retrieval, account lookup, draft response, action approval, tool execution, resolution, and escalation nodes.</p>
+<p>Use typed state, tenant/thread/store isolation, interrupts for writes/refunds, idempotency, audit, replay-safe checkpoints, retrieval citations, model fallbacks, and human escalation.</p>
+<h3 id="q217-design-a-multi-document-financial-analysis-workflow">Q217. Design a multi-document financial analysis workflow.</h3>
+<p><strong>Answer:</strong> Use ingestion, document validation, metadata extraction, chunk/document fan-out, evidence aggregation, numeric reconciliation, draft, reviewer/human, and report state.</p>
+<p>Test unsupported documents, conflicting evidence, stale data, citations, cost, partial failure, and deterministic numeric recomputation.</p>
+<h3 id="q218-design-an-enterprise-rag-assistant">Q218. Design an enterprise RAG assistant.</h3>
+<p><strong>Answer:</strong> Authenticate, rewrite query, retrieve ACL-filtered documents, rerank, assemble evidence, generate, validate citations/claims, and stream.</p>
+<p>Use LangGraph for query recovery, retrieval retries, evidence sufficiency, escalation, checkpointed follow-up, and output guardrails.</p>
+<h3 id="q219-design-an-autonomous-coding-agent">Q219. Design an autonomous coding agent.</h3>
+<p><strong>Answer:</strong> Plan with user goal, retrieve repo context, generate patch in sandbox, run tests/lint, inspect diff, request approval, then commit/deploy only through privileged CI.</p>
+<p>Use bounded iterations, explicit patch state, test feedback, isolated worktree, no arbitrary production credentials, and audit.</p>
+<h3 id="q220-design-an-approval-workflow">Q220. Design an approval workflow.</h3>
+<p><strong>Answer:</strong> Create typed request state, validate policy/risk, interrupt for approver, persist decision and scope, reauthorize on resume, execute idempotently, verify result, and compensate on failure.</p>
+<h3 id="q221-how-would-you-add-langgraph-to-an-existing-langchain-app">Q221. How would you add LangGraph to an existing LangChain app?</h3>
+<p><strong>Answer:</strong> Identify state boundaries and side-effect nodes, keep LCEL chains as nodes, add typed state/reducers, configure checkpointer, add routes/interrupts, and move only complex control to graph.</p>
+<h3 id="q222-when-should-you-not-use-agents">Q222. When should you not use agents?</h3>
+<p><strong>Answer:</strong> Do not use agents for deterministic CRUD, fixed approval, financial calculations, simple one-call retrieval, or safety-critical decisions with no human/reliable verification.</p>
+<h3 id="q223-how-would-you-reduce-hallucination-in-a-tool-agent">Q223. How would you reduce hallucination in a tool agent?</h3>
+<p><strong>Answer:</strong> Validate tool arguments/results, ground claims, require citations, avoid long context, verify calculations, use deterministic tools, add critic/evidence node, and abstain/escalate.</p>
+<h3 id="q224-how-would-you-migrate-memory-to-a-checkpointerstore">Q224. How would you migrate memory to a checkpointer/store?</h3>
+<p><strong>Answer:</strong> Define thread vs long-term state, add schemas/namespaces, migrate existing conversation facts with provenance, isolate tenants, set retention/deletion, and test state compatibility.</p>
+<h3 id="q225-how-would-you-explain-langchain-versus-langgraph-to-a-leader">Q225. How would you explain LangChain versus LangGraph to a leader?</h3>
+<p><strong>Answer:</strong> LangChain provides composable LLM/RAG/tool primitives. LangGraph organizes them into stateful workflows with durable progress, branching, HITL, and replay. Use both rather than choosing a binary stack.</p>
+<hr>
+<h2 id="16-rapid-review">16. Rapid Review</h2>
+<ul><li><strong>Runnable:</strong> standard composable LCEL interface.</li><li><strong>Prompt:</strong> structured role/context/input.</li><li><strong>Parser:</strong> validates model text into typed output.</li><li><strong>Retriever:</strong> query to documents.</li><li><strong>Tool:</strong> name/schema/implementation.</li><li><strong>Agent:</strong> dynamic model-controlled tool loop.</li><li><strong>LCEL:</strong> readable runnable composition.</li><li><strong>LangSmith:</strong> trace/eval/monitor.</li><li><strong>LangGraph:</strong> stateful graph/workflow.</li><li><strong>Node:</strong> state transformation/action.</li><li><strong>Edge:</strong> state transition/route.</li><li><strong>Conditional edge:</strong> routing function.</li><li><strong>Reducer:</strong> merges state updates.</li><li><strong>Subgraph:</strong> reusable nested workflow.</li><li><strong>Checkpoint:</strong> persisted execution state.</li><li><strong>Thread:</strong> isolated stateful run history.</li><li><strong>Interrupt:</strong> pause for approval/edit.</li><li><strong>Resume:</strong> continue persisted execution.</li><li><strong>Send:</strong> dynamic fan-out branch.</li><li><strong>Command:</strong> update state and route.</li><li><strong>Store:</strong> cross-thread durable facts.</li><li><strong>HITL:</strong> human gate for sensitive work.</li><li><strong>Fallback:</strong> explicit alternative after failure.</li><li><strong>Memory:</strong> context; systems of record remain authoritative.</li><li><strong>Tool safety:</strong> least privilege, validation, approval, audit.</li><li><strong>Agent loop:</strong> limit iterations/time/cost.</li><li><strong>RAG:</strong> retrieval quality and grounded generation.</li><li><strong>Streaming:</strong> first token and cancellation.</li><li><strong>Replay:</strong> idempotency and side-effect safety.</li><li><strong>Observability:</strong> trace node, state, model, tool, cost.</li><li><strong>Version:</strong> graph, state, prompt, model, index together.</li></ul></div>
+    </article>
+  </main>
+  <footer class="site-footer"><span>AakStudy</span><span>Made for focused review, on any screen.</span></footer>
+</body>
+</html>

@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="Cloud, Kubernetes, CI/CD, observability, and reliability.">
+  <title>Deployment, DevOps, GCP, Azure, and Kubernetes Interview Guide · AakStudy</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/index.html" aria-label="AakStudy home"><span class="brand-mark">A</span><span>AakStudy</span></a>
+    <a class="home-link" href="/index.html">All topics <span aria-hidden="true">↗</span></a>
+  </header>
+  <nav class="topic-nav" aria-label="Study topics"><a href="/pages/ds-ml-ai.html">Data, ML &amp; AI</a><a href="/pages/python.html">Python</a><a href="/pages/rag.html">RAG &amp; Graph RAG</a><a href="/pages/llm-architecture.html">LLM Architecture</a><a href="/pages/langchain.html">LangChain &amp; LangGraph</a><a href="/pages/operations.html" aria-current="page">Deployment &amp; Ops</a><a href="/pages/interview-theory.html">Interview Theory</a><a href="/pages/interview-practical.html">Interview Practical</a><a href="/pages/work-experience.html">Work Experience</a></nav>
+  
+  <main class="reading-layout">
+    <aside class="toc"><p class="eyebrow">ON THIS PAGE</p><a class="toc-level-2" href="#1-core-deployment-concepts">1. Core Deployment Concepts</a><a class="toc-level-3" href="#q1-what-is-deployment">Q1. What is deployment?</a><a class="toc-level-3" href="#q2-what-is-the-difference-between-ci-and-cd">Q2. What is the difference between CI and CD?</a><a class="toc-level-3" href="#q3-what-is-a-build-artifact">Q3. What is a build artifact?</a><a class="toc-level-3" href="#q4-what-is-an-immutable-deployment">Q4. What is an immutable deployment?</a><a class="toc-level-3" href="#q5-what-is-environment-promotion">Q5. What is environment promotion?</a><a class="toc-level-3" href="#q6-what-is-configuration-versus-code">Q6. What is configuration versus code?</a><a class="toc-level-3" href="#q7-what-is-a-secret">Q7. What is a secret?</a><a class="toc-level-3" href="#q8-what-is-infrastructure-as-code">Q8. What is infrastructure as code?</a><a class="toc-level-3" href="#q9-what-is-deployment-drift">Q9. What is deployment drift?</a><a class="toc-level-3" href="#q10-what-is-a-release">Q10. What is a release?</a><a class="toc-level-3" href="#q11-what-is-a-rollback">Q11. What is a rollback?</a><a class="toc-level-3" href="#q12-what-is-a-forward-fix">Q12. What is a forward fix?</a><a class="toc-level-3" href="#q13-what-is-blue-green-deployment">Q13. What is blue-green deployment?</a><a class="toc-level-3" href="#q14-what-is-canary-deployment">Q14. What is canary deployment?</a><a class="toc-level-3" href="#q15-what-is-rolling-deployment">Q15. What is rolling deployment?</a><a class="toc-level-3" href="#q16-what-is-recreate-deployment">Q16. What is recreate deployment?</a><a class="toc-level-3" href="#q17-what-is-shadow-deployment">Q17. What is shadow deployment?</a><a class="toc-level-3" href="#q18-what-is-a-feature-flag">Q18. What is a feature flag?</a><a class="toc-level-3" href="#q19-what-is-a-health-check">Q19. What is a health check?</a><a class="toc-level-3" href="#q20-what-is-zero-downtime-deployment">Q20. What is zero-downtime deployment?</a><a class="toc-level-2" href="#2-networking-and-http">2. Networking and HTTP</a><a class="toc-level-3" href="#q21-what-is-dns">Q21. What is DNS?</a><a class="toc-level-3" href="#q22-what-is-a-load-balancer">Q22. What is a load balancer?</a><a class="toc-level-3" href="#q23-what-is-a-reverse-proxy">Q23. What is a reverse proxy?</a><a class="toc-level-3" href="#q24-what-is-a-cdn">Q24. What is a CDN?</a><a class="toc-level-3" href="#q25-what-is-ingress-versus-load-balancer">Q25. What is ingress versus load balancer?</a><a class="toc-level-3" href="#q26-what-is-a-service-mesh">Q26. What is a service mesh?</a><a class="toc-level-3" href="#q27-what-is-tls">Q27. What is TLS?</a><a class="toc-level-3" href="#q28-what-is-mtls">Q28. What is mTLS?</a><a class="toc-level-3" href="#q29-what-is-an-internal-versus-external-service">Q29. What is an internal versus external service?</a><a class="toc-level-3" href="#q30-what-is-a-public-ip">Q30. What is a public IP?</a><a class="toc-level-3" href="#q31-what-is-a-subnet">Q31. What is a subnet?</a><a class="toc-level-3" href="#q32-what-is-nat">Q32. What is NAT?</a><a class="toc-level-3" href="#q33-what-is-dns-ttl">Q33. What is DNS TTL?</a><a class="toc-level-3" href="#q34-what-is-http-keep-alive">Q34. What is HTTP keep-alive?</a><a class="toc-level-3" href="#q35-what-is-a-timeout-and-retry">Q35. What is a timeout and retry?</a><a class="toc-level-2" href="#3-linux-and-containers">3. Linux and Containers</a><a class="toc-level-3" href="#q36-what-is-linux-process-isolation">Q36. What is Linux process isolation?</a><a class="toc-level-3" href="#q37-what-is-a-container">Q37. What is a container?</a><a class="toc-level-3" href="#q38-what-is-a-dockerfile">Q38. What is a Dockerfile?</a><a class="toc-level-3" href="#q39-how-do-you-optimize-docker-layers">Q39. How do you optimize Docker layers?</a><a class="toc-level-3" href="#q40-what-is-a-dockerignore-file">Q40. What is a `.dockerignore` file?</a><a class="toc-level-3" href="#q41-what-is-the-difference-between-cmd-and-entrypoint">Q41. What is the difference between CMD and ENTRYPOINT?</a><a class="toc-level-3" href="#q42-why-run-containers-as-non-root">Q42. Why run containers as non-root?</a><a class="toc-level-3" href="#q43-what-is-a-container-image-digest">Q43. What is a container image digest?</a><a class="toc-level-3" href="#q44-what-is-a-container-registry">Q44. What is a container registry?</a><a class="toc-level-3" href="#q45-what-is-a-scratch-or-distroless-image">Q45. What is a scratch or distroless image?</a><a class="toc-level-3" href="#q46-what-is-a-multi-stage-build">Q46. What is a multi-stage build?</a><a class="toc-level-3" href="#q47-what-is-a-linux-signal-in-containers">Q47. What is a Linux signal in containers?</a><a class="toc-level-3" href="#q48-what-is-graceful-shutdown">Q48. What is graceful shutdown?</a><a class="toc-level-3" href="#q49-what-is-an-init-process">Q49. What is an init process?</a><a class="toc-level-3" href="#q50-what-is-a-resource-limit">Q50. What is a resource limit?</a><a class="toc-level-3" href="#q51-what-is-an-ephemeral-container-filesystem">Q51. What is an ephemeral container filesystem?</a><a class="toc-level-3" href="#q52-what-is-oci">Q52. What is OCI?</a><a class="toc-level-3" href="#q53-what-is-rootless-container-execution">Q53. What is rootless container execution?</a><a class="toc-level-3" href="#q54-what-is-process-namespace">Q54. What is process namespace?</a><a class="toc-level-2" href="#4-kubernetes-fundamentals">4. Kubernetes Fundamentals</a><a class="toc-level-3" href="#q55-what-is-kubernetes">Q55. What is Kubernetes?</a><a class="toc-level-3" href="#q56-what-is-a-pod">Q56. What is a pod?</a><a class="toc-level-3" href="#q57-what-is-a-deployment">Q57. What is a deployment?</a><a class="toc-level-3" href="#q58-what-is-a-replicaset">Q58. What is a ReplicaSet?</a><a class="toc-level-3" href="#q59-what-is-a-statefulset">Q59. What is a StatefulSet?</a><a class="toc-level-3" href="#q60-what-is-a-daemonset">Q60. What is a DaemonSet?</a><a class="toc-level-3" href="#q61-what-is-a-job">Q61. What is a Job?</a><a class="toc-level-3" href="#q62-what-is-a-cronjob">Q62. What is a CronJob?</a><a class="toc-level-3" href="#q63-what-is-a-kubernetes-service">Q63. What is a Kubernetes Service?</a><a class="toc-level-3" href="#q64-what-is-clusterip">Q64. What is ClusterIP?</a><a class="toc-level-3" href="#q65-what-is-nodeport">Q65. What is NodePort?</a><a class="toc-level-3" href="#q66-what-is-loadbalancer">Q66. What is LoadBalancer?</a><a class="toc-level-3" href="#q67-what-is-an-endpoint-or-endpointslice">Q67. What is an Endpoint or EndpointSlice?</a><a class="toc-level-3" href="#q68-what-is-kube-proxy">Q68. What is kube-proxy?</a><a class="toc-level-3" href="#q69-what-is-the-kubernetes-api">Q69. What is the Kubernetes API?</a><a class="toc-level-3" href="#q70-what-is-etcd">Q70. What is etcd?</a><a class="toc-level-3" href="#q71-what-is-a-controller">Q71. What is a controller?</a><a class="toc-level-3" href="#q72-what-is-desired-state">Q72. What is desired state?</a><a class="toc-level-3" href="#q73-what-is-a-label">Q73. What is a label?</a><a class="toc-level-3" href="#q74-what-is-a-selector">Q74. What is a selector?</a><a class="toc-level-3" href="#q75-what-is-a-namespace">Q75. What is a namespace?</a><a class="toc-level-3" href="#q76-what-is-a-configmap">Q76. What is a ConfigMap?</a><a class="toc-level-3" href="#q77-what-is-a-secret-in-kubernetes">Q77. What is a Secret in Kubernetes?</a><a class="toc-level-3" href="#q78-what-is-a-persistentvolume">Q78. What is a PersistentVolume?</a><a class="toc-level-3" href="#q79-what-is-a-persistentvolumeclaim">Q79. What is a PersistentVolumeClaim?</a><a class="toc-level-3" href="#q80-what-is-a-storageclass">Q80. What is a StorageClass?</a><a class="toc-level-3" href="#q81-what-is-rbac">Q81. What is RBAC?</a><a class="toc-level-3" href="#q82-what-is-a-serviceaccount">Q82. What is a ServiceAccount?</a><a class="toc-level-3" href="#q83-what-is-a-network-policy">Q83. What is a network policy?</a><a class="toc-level-3" href="#q84-what-is-an-admission-controller">Q84. What is an admission controller?</a><a class="toc-level-3" href="#q85-what-is-a-resource-quota">Q85. What is a resource quota?</a><a class="toc-level-3" href="#q86-what-is-a-limitrange">Q86. What is a LimitRange?</a><a class="toc-level-3" href="#q87-what-is-a-liveness-probe">Q87. What is a liveness probe?</a><a class="toc-level-3" href="#q88-what-is-a-readiness-probe">Q88. What is a readiness probe?</a><a class="toc-level-3" href="#q89-what-is-a-startup-probe">Q89. What is a startup probe?</a><a class="toc-level-3" href="#q90-what-is-a-prestop-hook">Q90. What is a preStop hook?</a><a class="toc-level-3" href="#q91-what-is-terminationgraceperiodseconds">Q91. What is terminationGracePeriodSeconds?</a><a class="toc-level-2" href="#5-kubernetes-scheduling-and-scaling">5. Kubernetes Scheduling and Scaling</a><a class="toc-level-3" href="#q92-what-is-a-node">Q92. What is a node?</a><a class="toc-level-3" href="#q93-what-is-kubelet">Q93. What is kubelet?</a><a class="toc-level-3" href="#q94-what-is-the-scheduler">Q94. What is the scheduler?</a><a class="toc-level-3" href="#q95-what-is-node-selector">Q95. What is node selector?</a><a class="toc-level-3" href="#q96-what-is-node-affinity">Q96. What is node affinity?</a><a class="toc-level-3" href="#q97-what-is-pod-affinity">Q97. What is pod affinity?</a><a class="toc-level-3" href="#q98-what-is-a-taint">Q98. What is a taint?</a><a class="toc-level-3" href="#q99-what-is-a-toleration">Q99. What is a toleration?</a><a class="toc-level-3" href="#q100-what-is-topology-spread-constraint">Q100. What is topology spread constraint?</a><a class="toc-level-3" href="#q101-what-is-pod-disruption-budget">Q101. What is pod disruption budget?</a><a class="toc-level-3" href="#q102-what-is-horizontal-pod-autoscaler">Q102. What is Horizontal Pod Autoscaler?</a><a class="toc-level-3" href="#q103-what-is-vertical-pod-autoscaler">Q103. What is Vertical Pod Autoscaler?</a><a class="toc-level-3" href="#q104-what-is-cluster-autoscaler">Q104. What is Cluster Autoscaler?</a><a class="toc-level-3" href="#q105-what-is-keda">Q105. What is KEDA?</a><a class="toc-level-3" href="#q106-what-is-scale-to-zero">Q106. What is scale to zero?</a><a class="toc-level-3" href="#q107-what-is-surge-in-a-rolling-update">Q107. What is surge in a rolling update?</a><a class="toc-level-3" href="#q108-what-is-a-rolling-update-revision">Q108. What is a rolling update revision?</a><a class="toc-level-3" href="#q109-what-is-a-deployment-strategy-for-gpu-models">Q109. What is a deployment strategy for GPU models?</a><a class="toc-level-2" href="#6-helm-and-gitops">6. Helm and GitOps</a><a class="toc-level-3" href="#q110-what-is-helm">Q110. What is Helm?</a><a class="toc-level-3" href="#q111-what-is-a-helm-release">Q111. What is a Helm release?</a><a class="toc-level-3" href="#q112-what-is-a-helm-values-file">Q112. What is a Helm values file?</a><a class="toc-level-3" href="#q113-what-is-a-template-versus-manifest">Q113. What is a template versus manifest?</a><a class="toc-level-3" href="#q114-what-is-gitops">Q114. What is GitOps?</a><a class="toc-level-3" href="#q115-what-is-argo-cd-or-flux">Q115. What is Argo CD or Flux?</a><a class="toc-level-3" href="#q116-what-is-configuration-drift-in-gitops">Q116. What is configuration drift in GitOps?</a><a class="toc-level-3" href="#q117-what-is-progressive-delivery">Q117. What is progressive delivery?</a><a class="toc-level-3" href="#q118-what-is-a-helm-chart-rollback-versus-application-rollback">Q118. What is a Helm chart rollback versus application rollback?</a><a class="toc-level-2" href="#7-observability">7. Observability</a><a class="toc-level-3" href="#q119-what-is-observability">Q119. What is observability?</a><a class="toc-level-3" href="#q120-what-are-the-three-telemetry-pillars">Q120. What are the three telemetry pillars?</a><a class="toc-level-3" href="#q121-what-is-an-sli">Q121. What is an SLI?</a><a class="toc-level-3" href="#q122-what-is-an-slo">Q122. What is an SLO?</a><a class="toc-level-3" href="#q123-what-is-an-sla">Q123. What is an SLA?</a><a class="toc-level-3" href="#q124-what-is-an-error-budget">Q124. What is an error budget?</a><a class="toc-level-3" href="#q125-what-is-p50p95p99-latency">Q125. What is P50/P95/P99 latency?</a><a class="toc-level-3" href="#q126-what-is-a-red-metric">Q126. What is a RED metric?</a><a class="toc-level-3" href="#q127-what-is-use">Q127. What is USE?</a><a class="toc-level-3" href="#q128-what-is-an-alert-versus-a-dashboard">Q128. What is an alert versus a dashboard?</a><a class="toc-level-3" href="#q129-what-is-alert-fatigue">Q129. What is alert fatigue?</a><a class="toc-level-3" href="#q130-what-is-correlationtrace-id">Q130. What is correlation/trace ID?</a><a class="toc-level-3" href="#q131-what-is-structured-logging">Q131. What is structured logging?</a><a class="toc-level-3" href="#q132-what-should-ai-services-log">Q132. What should AI services log?</a><a class="toc-level-3" href="#q133-what-is-sampling">Q133. What is sampling?</a><a class="toc-level-3" href="#q134-what-is-cardinality">Q134. What is cardinality?</a><a class="toc-level-3" href="#q135-what-is-a-runbook">Q135. What is a runbook?</a><a class="toc-level-3" href="#q136-what-is-an-incident-review">Q136. What is an incident review?</a><a class="toc-level-2" href="#8-security-and-reliability">8. Security and Reliability</a><a class="toc-level-3" href="#q137-what-is-least-privilege">Q137. What is least privilege?</a><a class="toc-level-3" href="#q138-what-is-a-workload-identity">Q138. What is a workload identity?</a><a class="toc-level-3" href="#q139-what-is-a-private-endpoint">Q139. What is a private endpoint?</a><a class="toc-level-3" href="#q140-what-is-network-segmentation">Q140. What is network segmentation?</a><a class="toc-level-3" href="#q141-what-is-defense-in-depth">Q141. What is defense in depth?</a><a class="toc-level-3" href="#q142-what-is-supply-chain-security">Q142. What is supply-chain security?</a><a class="toc-level-3" href="#q143-what-is-sbom">Q143. What is SBOM?</a><a class="toc-level-3" href="#q144-what-is-container-image-scanning">Q144. What is container image scanning?</a><a class="toc-level-3" href="#q145-what-is-signing">Q145. What is signing?</a><a class="toc-level-3" href="#q146-what-is-encryption-in-transit">Q146. What is encryption in transit?</a><a class="toc-level-3" href="#q147-what-is-encryption-at-rest">Q147. What is encryption at rest?</a><a class="toc-level-3" href="#q148-what-is-key-management">Q148. What is key management?</a><a class="toc-level-3" href="#q149-what-is-rbac-versus-identity-policy">Q149. What is RBAC versus identity policy?</a><a class="toc-level-3" href="#q150-what-is-a-pod-security-standard">Q150. What is a pod security standard?</a><a class="toc-level-3" href="#q151-what-is-a-network-policy-default-deny">Q151. What is a network policy default deny?</a><a class="toc-level-3" href="#q152-what-is-backup">Q152. What is backup?</a><a class="toc-level-3" href="#q153-what-is-disaster-recovery">Q153. What is disaster recovery?</a><a class="toc-level-3" href="#q154-what-is-rto">Q154. What is RTO?</a><a class="toc-level-3" href="#q155-what-is-rpo">Q155. What is RPO?</a><a class="toc-level-3" href="#q156-what-is-a-single-point-of-failure">Q156. What is a single point of failure?</a><a class="toc-level-3" href="#q157-what-is-high-availability">Q157. What is high availability?</a><a class="toc-level-3" href="#q158-what-is-failover">Q158. What is failover?</a><a class="toc-level-3" href="#q159-what-is-chaos-engineering">Q159. What is chaos engineering?</a><a class="toc-level-3" href="#q160-what-is-circuit-breaker">Q160. What is circuit breaker?</a><a class="toc-level-3" href="#q161-what-is-bulkhead">Q161. What is bulkhead?</a><a class="toc-level-3" href="#q162-what-is-retry-storm">Q162. What is retry storm?</a><a class="toc-level-3" href="#q163-what-is-rate-limiting">Q163. What is rate limiting?</a><a class="toc-level-3" href="#q164-what-is-backpressure">Q164. What is backpressure?</a><a class="toc-level-3" href="#q165-what-is-graceful-degradation">Q165. What is graceful degradation?</a><a class="toc-level-3" href="#q166-what-is-idempotency">Q166. What is idempotency?</a><a class="toc-level-3" href="#q167-what-is-eventual-consistency">Q167. What is eventual consistency?</a><a class="toc-level-3" href="#q168-what-is-data-residency">Q168. What is data residency?</a><a class="toc-level-2" href="#9-gcp-deployment">9. GCP Deployment</a><a class="toc-level-3" href="#q169-what-compute-services-can-run-ai-workloads-on-gcp">Q169. What compute services can run AI workloads on GCP?</a><a class="toc-level-3" href="#q170-what-is-the-difference-between-gke-and-cloud-run">Q170. What is the difference between GKE and Cloud Run?</a><a class="toc-level-3" href="#q171-what-is-cloud-run">Q171. What is Cloud Run?</a><a class="toc-level-3" href="#q172-what-are-cloud-run-limits-and-considerations">Q172. What are Cloud Run limits and considerations?</a><a class="toc-level-3" href="#q173-what-is-cloud-run-jobs">Q173. What is Cloud Run Jobs?</a><a class="toc-level-3" href="#q174-what-is-gke">Q174. What is GKE?</a><a class="toc-level-3" href="#q175-what-is-gke-autopilot">Q175. What is GKE Autopilot?</a><a class="toc-level-3" href="#q176-what-is-gke-standard">Q176. What is GKE Standard?</a><a class="toc-level-3" href="#q177-what-is-workload-identity-on-gcp">Q177. What is Workload Identity on GCP?</a><a class="toc-level-3" href="#q178-how-do-gcp-iam-roles-work">Q178. How do GCP IAM roles work?</a><a class="toc-level-3" href="#q179-what-is-google-artifact-registry">Q179. What is Google Artifact Registry?</a><a class="toc-level-3" href="#q180-what-is-container-registry-deprecation-concern">Q180. What is Container Registry deprecation concern?</a><a class="toc-level-3" href="#q181-what-is-cloud-build">Q181. What is Cloud Build?</a><a class="toc-level-3" href="#q182-what-is-cloud-deploy">Q182. What is Cloud Deploy?</a><a class="toc-level-3" href="#q183-what-is-vertex-ai">Q183. What is Vertex AI?</a><a class="toc-level-3" href="#q184-what-is-a-vertex-ai-endpoint">Q184. What is a Vertex AI Endpoint?</a><a class="toc-level-3" href="#q185-when-use-vertex-ai-versus-gke">Q185. When use Vertex AI versus GKE?</a><a class="toc-level-3" href="#q186-what-is-vertex-ai-pipeline">Q186. What is Vertex AI Pipeline?</a><a class="toc-level-3" href="#q187-what-is-vertex-ai-feature-store">Q187. What is Vertex AI Feature Store?</a><a class="toc-level-3" href="#q188-what-is-cloud-storage-in-ml">Q188. What is Cloud Storage in ML?</a><a class="toc-level-3" href="#q189-what-is-bigquery-used-for-in-ml">Q189. What is BigQuery used for in ML?</a><a class="toc-level-3" href="#q190-what-is-pubsub">Q190. What is Pub/Sub?</a><a class="toc-level-3" href="#q191-what-is-cloud-tasks">Q191. What is Cloud Tasks?</a><a class="toc-level-3" href="#q192-what-is-secret-manager-on-gcp">Q192. What is Secret Manager on GCP?</a><a class="toc-level-3" href="#q193-what-is-cloud-kms">Q193. What is Cloud KMS?</a><a class="toc-level-3" href="#q194-what-is-vpc-networking-on-gcp">Q194. What is VPC networking on GCP?</a><a class="toc-level-3" href="#q195-what-is-cloud-nat-on-gcp">Q195. What is Cloud NAT on GCP?</a><a class="toc-level-3" href="#q196-what-is-cloud-load-balancing">Q196. What is Cloud Load Balancing?</a><a class="toc-level-3" href="#q197-what-is-cloud-cdn-on-gcp">Q197. What is Cloud CDN on GCP?</a><a class="toc-level-3" href="#q198-what-is-cloud-armor">Q198. What is Cloud Armor?</a><a class="toc-level-3" href="#q199-what-is-gcp-monitoring">Q199. What is GCP monitoring?</a><a class="toc-level-3" href="#q200-what-is-cloud-trace">Q200. What is Cloud Trace?</a><a class="toc-level-3" href="#q201-what-is-gcp-audit-logging">Q201. What is GCP audit logging?</a><a class="toc-level-3" href="#q202-what-is-gcp-deployment-rollouts-for-gke">Q202. What is GCP deployment rollouts for GKE?</a><a class="toc-level-3" href="#q203-how-do-you-secure-gke-for-ai-workloads">Q203. How do you secure GKE for AI workloads?</a><a class="toc-level-3" href="#q204-how-do-you-deploy-gpus-on-gke">Q204. How do you deploy GPUs on GKE?</a><a class="toc-level-3" href="#q205-how-do-you-deploy-gpus-on-vertex-ai">Q205. How do you deploy GPUs on Vertex AI?</a><a class="toc-level-2" href="#10-azure-deployment">10. Azure Deployment</a><a class="toc-level-3" href="#q206-what-compute-services-run-ai-workloads-on-azure">Q206. What compute services run AI workloads on Azure?</a><a class="toc-level-3" href="#q207-what-is-aks">Q207. What is AKS?</a><a class="toc-level-3" href="#q208-what-is-azure-container-apps">Q208. What is Azure Container Apps?</a><a class="toc-level-3" href="#q209-when-use-aks-versus-container-apps">Q209. When use AKS versus Container Apps?</a><a class="toc-level-3" href="#q210-what-is-azure-functions">Q210. What is Azure Functions?</a><a class="toc-level-3" href="#q211-what-is-azure-app-service">Q211. What is Azure App Service?</a><a class="toc-level-3" href="#q212-what-is-azure-ai-foundryml">Q212. What is Azure AI Foundry/ML?</a><a class="toc-level-3" href="#q213-what-is-a-managed-online-endpoint-in-azure-ml">Q213. What is a managed online endpoint in Azure ML?</a><a class="toc-level-3" href="#q214-what-is-azure-container-registry">Q214. What is Azure Container Registry?</a><a class="toc-level-3" href="#q215-what-is-azure-managed-identity">Q215. What is Azure Managed Identity?</a><a class="toc-level-3" href="#q216-what-is-workload-identity-federation-in-aks">Q216. What is workload identity federation in AKS?</a><a class="toc-level-3" href="#q217-what-is-microsoft-entra-id">Q217. What is Microsoft Entra ID?</a><a class="toc-level-3" href="#q218-what-is-azure-rbac">Q218. What is Azure RBAC?</a><a class="toc-level-3" href="#q219-what-is-azure-key-vault">Q219. What is Azure Key Vault?</a><a class="toc-level-3" href="#q220-what-is-azure-blob-storage">Q220. What is Azure Blob Storage?</a><a class="toc-level-3" href="#q221-what-is-azure-service-bus">Q221. What is Azure Service Bus?</a><a class="toc-level-3" href="#q222-what-is-azure-event-hubs">Q222. What is Azure Event Hubs?</a><a class="toc-level-3" href="#q223-what-is-azure-event-grid">Q223. What is Azure Event Grid?</a><a class="toc-level-3" href="#q224-what-is-azure-event-hubs-versus-kafka">Q224. What is Azure Event Hubs versus Kafka?</a><a class="toc-level-3" href="#q225-what-is-azure-cosmos-db">Q225. What is Azure Cosmos DB?</a><a class="toc-level-3" href="#q226-what-is-azure-sqlsql-mipostgresql">Q226. What is Azure SQL/SQL MI/PostgreSQL?</a><a class="toc-level-3" href="#q227-what-is-azure-api-management">Q227. What is Azure API Management?</a><a class="toc-level-3" href="#q228-what-is-azure-application-gateway">Q228. What is Azure Application Gateway?</a><a class="toc-level-3" href="#q229-what-is-azure-front-door">Q229. What is Azure Front Door?</a><a class="toc-level-3" href="#q230-what-is-azure-load-balancer">Q230. What is Azure Load Balancer?</a><a class="toc-level-3" href="#q231-what-is-azure-private-link">Q231. What is Azure Private Link?</a><a class="toc-level-3" href="#q232-what-is-azure-virtual-network">Q232. What is Azure Virtual Network?</a><a class="toc-level-3" href="#q233-what-is-an-nsg">Q233. What is an NSG?</a><a class="toc-level-3" href="#q234-what-is-azure-nat-gateway">Q234. What is Azure NAT Gateway?</a><a class="toc-level-3" href="#q235-what-is-azure-monitor">Q235. What is Azure Monitor?</a><a class="toc-level-3" href="#q236-what-is-application-insights">Q236. What is Application Insights?</a><a class="toc-level-3" href="#q237-what-is-log-analytics">Q237. What is Log Analytics?</a><a class="toc-level-3" href="#q238-what-is-azure-resource-manager">Q238. What is Azure Resource Manager?</a><a class="toc-level-3" href="#q239-what-is-bicep">Q239. What is Bicep?</a><a class="toc-level-3" href="#q240-what-is-azure-devops">Q240. What is Azure DevOps?</a><a class="toc-level-3" href="#q241-what-is-github-actions-on-azure">Q241. What is GitHub Actions on Azure?</a><a class="toc-level-3" href="#q242-what-is-oidc-deployment-authentication">Q242. What is OIDC deployment authentication?</a><a class="toc-level-3" href="#q243-what-is-azure-deployment-slot">Q243. What is Azure deployment slot?</a><a class="toc-level-3" href="#q244-what-is-azure-container-apps-revision">Q244. What is Azure Container Apps revision?</a><a class="toc-level-3" href="#q245-what-is-aks-automatic-or-cluster-profile">Q245. What is AKS Automatic or cluster profile?</a><a class="toc-level-3" href="#q246-how-do-you-deploy-gpu-workloads-on-aks">Q246. How do you deploy GPU workloads on AKS?</a><a class="toc-level-3" href="#q247-how-do-you-use-private-acr-with-aks">Q247. How do you use private ACR with AKS?</a><a class="toc-level-3" href="#q248-how-do-you-roll-out-azure-aiml-endpoints-safely">Q248. How do you roll out Azure AI/ML endpoints safely?</a><a class="toc-level-3" href="#q249-how-do-you-secure-aks-for-ai-workloads">Q249. How do you secure AKS for AI workloads?</a><a class="toc-level-3" href="#q250-what-is-azure-policy-for-kubernetes">Q250. What is Azure Policy for Kubernetes?</a><a class="toc-level-2" href="#11-gcp-versus-azure-deployment-comparison">11. GCP versus Azure Deployment Comparison</a><a class="toc-level-3" href="#q251-how-does-gke-compare-with-aks">Q251. How does GKE compare with AKS?</a><a class="toc-level-3" href="#q252-how-do-serverless-containers-compare">Q252. How do serverless containers compare?</a><a class="toc-level-3" href="#q253-how-does-artifact-registry-compare-with-acr">Q253. How does Artifact Registry compare with ACR?</a><a class="toc-level-3" href="#q254-how-does-cloud-run-compare-with-azure-app-service">Q254. How does Cloud Run compare with Azure App Service?</a><a class="toc-level-3" href="#q255-how-do-gcp-iam-and-azure-rbac-differ">Q255. How do GCP IAM and Azure RBAC differ?</a><a class="toc-level-3" href="#q311-how-does-vertex-ai-compare-with-azure-mlfully-managed-ai">Q311. How does Vertex AI compare with Azure ML/Fully Managed AI?</a><a class="toc-level-2" href="#12-kubernetes-aiml-patterns">12. Kubernetes AI/ML Patterns</a><a class="toc-level-3" href="#q256-how-do-you-deploy-a-fastapi-model-on-kubernetes">Q256. How do you deploy a FastAPI model on Kubernetes?</a><a class="toc-level-3" href="#q257-how-do-you-configure-kubernetes-resources-for-gpu-inference">Q257. How do you configure Kubernetes resources for GPU inference?</a><a class="toc-level-3" href="#q258-how-do-you-scale-an-embedding-service">Q258. How do you scale an embedding service?</a><a class="toc-level-3" href="#q259-how-do-you-scale-a-queue-based-model-worker">Q259. How do you scale a queue-based model worker?</a><a class="toc-level-3" href="#q260-how-do-you-deploy-an-llm-with-large-memory">Q260. How do you deploy an LLM with large memory?</a><a class="toc-level-3" href="#q261-what-is-kubernetes-autoscaling-from-gpu-utilization">Q261. What is Kubernetes autoscaling from GPU utilization?</a><a class="toc-level-3" href="#q262-how-do-you-handle-node-gpu-failure">Q262. How do you handle node GPU failure?</a><a class="toc-level-3" href="#q263-how-do-you-perform-model-deployment-without-downtime">Q263. How do you perform model deployment without downtime?</a><a class="toc-level-3" href="#q264-how-do-you-manage-modelconfig-files-on-kubernetes">Q264. How do you manage model/config files on Kubernetes?</a><a class="toc-level-3" href="#q265-should-model-weights-be-baked-into-container-images">Q265. Should model weights be baked into container images?</a><a class="toc-level-3" href="#q266-how-do-init-containers-help-ai-workloads">Q266. How do init containers help AI workloads?</a><a class="toc-level-3" href="#q267-how-do-you-isolate-tenants-on-kubernetes">Q267. How do you isolate tenants on Kubernetes?</a><a class="toc-level-3" href="#q268-how-do-you-deploy-rag-components">Q268. How do you deploy RAG components?</a><a class="toc-level-3" href="#q269-how-do-you-update-a-vector-index-safely">Q269. How do you update a vector index safely?</a><a class="toc-level-3" href="#q270-how-do-you-drain-long-running-llm-streams">Q270. How do you drain long-running LLM streams?</a><a class="toc-level-3" href="#q271-what-are-pod-overhead-and-resource-requests">Q271. What are Pod overhead and resource requests?</a><a class="toc-level-3" href="#q272-how-do-you-prevent-a-single-pod-from-exhausting-gpu-memory">Q272. How do you prevent a single pod from exhausting GPU memory?</a><a class="toc-level-3" href="#q273-how-do-you-use-external-secrets-on-kubernetes">Q273. How do you use external secrets on Kubernetes?</a><a class="toc-level-3" href="#q274-what-is-kubernetes-model-registry-integration">Q274. What is Kubernetes model registry integration?</a><a class="toc-level-3" href="#q275-how-do-you-perform-blue-green-kubernetes-rollout">Q275. How do you perform blue-green Kubernetes rollout?</a><a class="toc-level-2" href="#13-cicd-pipeline-questions">13. CI/CD Pipeline Questions</a><a class="toc-level-3" href="#q276-what-stages-should-an-ai-deployment-pipeline-include">Q276. What stages should an AI deployment pipeline include?</a><a class="toc-level-3" href="#q277-what-is-a-pipeline-agent">Q277. What is a pipeline agent?</a><a class="toc-level-3" href="#q278-what-is-artifact-promotion">Q278. What is artifact promotion?</a><a class="toc-level-3" href="#q279-what-is-a-deployment-approval">Q279. What is a deployment approval?</a><a class="toc-level-3" href="#q280-what-is-build-provenance">Q280. What is build provenance?</a><a class="toc-level-3" href="#q281-what-is-attestation">Q281. What is attestation?</a><a class="toc-level-3" href="#q282-what-is-binary-authorization">Q282. What is binary authorization?</a><a class="toc-level-3" href="#q283-what-is-supply-chain-levels-for-software-artifacts-slsa">Q283. What is supply-chain Levels for Software Artifacts (SLSA)?</a><a class="toc-level-3" href="#q284-what-is-a-protected-environment">Q284. What is a protected environment?</a><a class="toc-level-3" href="#q285-what-is-a-pipeline-secret-leak">Q285. What is a pipeline secret leak?</a><a class="toc-level-3" href="#q286-what-is-a-cache-in-ci">Q286. What is a cache in CI?</a><a class="toc-level-3" href="#q287-what-is-a-matrix-build">Q287. What is a matrix build?</a><a class="toc-level-3" href="#q288-what-is-trunk-based-versus-gitflow-deployment">Q288. What is trunk-based versus GitFlow deployment?</a><a class="toc-level-3" href="#q289-what-is-a-deploy-freeze">Q289. What is a deploy freeze?</a><a class="toc-level-3" href="#q290-what-is-post-deployment-verification">Q290. What is post-deployment verification?</a><a class="toc-level-2" href="#14-cost-and-capacity">14. Cost and Capacity</a><a class="toc-level-3" href="#q291-what-is-right-sizing">Q291. What is right-sizing?</a><a class="toc-level-3" href="#q292-what-is-autoscaling-versus-overprovisioning">Q292. What is autoscaling versus overprovisioning?</a><a class="toc-level-3" href="#q293-what-is-spotpreemptible-capacity">Q293. What is spot/preemptible capacity?</a><a class="toc-level-3" href="#q294-what-is-reserved-or-committed-capacity">Q294. What is reserved or committed capacity?</a><a class="toc-level-3" href="#q295-what-is-cost-attribution">Q295. What is cost attribution?</a><a class="toc-level-3" href="#q296-what-is-finops">Q296. What is FinOps?</a><a class="toc-level-3" href="#q297-what-is-idle-gpu-waste">Q297. What is idle GPU waste?</a><a class="toc-level-3" href="#q298-what-is-headroom">Q298. What is headroom?</a><a class="toc-level-2" href="#15-senior-level-scenario-questions">15. Senior-Level Scenario Questions</a><a class="toc-level-3" href="#q299-design-deployment-for-a-real-time-document-rag-service">Q299. Design deployment for a real-time document RAG service.</a><a class="toc-level-3" href="#q300-design-deployment-for-a-batch-ml-scoring-pipeline">Q300. Design deployment for a batch ML scoring pipeline.</a><a class="toc-level-3" href="#q301-how-would-you-deploy-a-llm-to-gke-or-aks">Q301. How would you deploy a LLM to GKE or AKS?</a><a class="toc-level-3" href="#q302-how-would-you-migrate-an-app-from-gcp-to-azure-or-vice-versa">Q302. How would you migrate an app from GCP to Azure or vice versa?</a><a class="toc-level-3" href="#q303-how-would-you-investigate-a-pod-stuck-pending">Q303. How would you investigate a pod stuck Pending?</a><a class="toc-level-3" href="#q304-how-would-you-investigate-pod-crashloopbackoff">Q304. How would you investigate pod CrashLoopBackOff?</a><a class="toc-level-3" href="#q305-how-would-you-respond-to-a-kubernetes-cluster-outage">Q305. How would you respond to a Kubernetes cluster outage?</a><a class="toc-level-3" href="#q306-how-would-you-choose-gkegcp-or-aksazure-for-a-company">Q306. How would you choose GKE/GCP or AKS/Azure for a company?</a><a class="toc-level-3" href="#q307-how-would-you-deploy-a-new-model-without-downtime">Q307. How would you deploy a new model without downtime?</a><a class="toc-level-3" href="#q308-how-would-you-secure-an-ai-api-deployed-in-public-cloud">Q308. How would you secure an AI API deployed in public cloud?</a><a class="toc-level-3" href="#q309-how-would-you-plan-multi-region-ai-deployment">Q309. How would you plan multi-region AI deployment?</a><a class="toc-level-3" href="#q310-how-would-you-explain-kubernetes-to-a-nontechnical-interviewer">Q310. How would you explain Kubernetes to a nontechnical interviewer?</a><a class="toc-level-2" href="#16-rapid-review">16. Rapid Review</a></aside>
+    <article class="article">
+      <a class="back-link" href="/index.html">← All study topics</a>
+      <p class="eyebrow">STUDY GUIDE</p>
+      <h1>Deployment, DevOps, GCP, Azure, and Kubernetes Interview Guide</h1>
+      <p class="article-intro">Cloud, Kubernetes, CI/CD, observability, and reliability.</p>
+      <div class="resource-row"><a class="button button-primary" href="/OPS_Related.pdf" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a><a class="button button-secondary" href="/OPS_Related.md" download>Download Markdown</a></div>
+      <div class="article-content"><blockquote><p>Scope: from basic deployment questions to senior cloud and Kubernetes operations, with emphasis on AI/ML services.</p></blockquote>
+<hr>
+<h2 id="1-core-deployment-concepts">1. Core Deployment Concepts</h2>
+<h3 id="q1-what-is-deployment">Q1. What is deployment?</h3>
+<p><strong>Answer:</strong> Deployment releases an application artifact into an environment and configures its dependencies, traffic routing, runtime, permissions, and observability. A deployment should be repeatable, observable, reversible, and controlled.</p>
+<h3 id="q2-what-is-the-difference-between-ci-and-cd">Q2. What is the difference between CI and CD?</h3>
+<p><strong>Answer:</strong> Continuous Integration builds and tests source changes frequently. Continuous Delivery prepares validated artifacts for production approval. Continuous Deployment automatically promotes validated changes to production.</p>
+<h3 id="q3-what-is-a-build-artifact">Q3. What is a build artifact?</h3>
+<p><strong>Answer:</strong> An artifact is an immutable output of a build, such as a container image, wheel, binary, model bundle, or archive. Artifact identity should include a digest or version and not depend on mutable tags.</p>
+<h3 id="q4-what-is-an-immutable-deployment">Q4. What is an immutable deployment?</h3>
+<p><strong>Answer:</strong> Servers or containers are replaced instead of modified. Configuration and runtime dependencies remain reproducible, reducing configuration drift and improving rollback.</p>
+<h3 id="q5-what-is-environment-promotion">Q5. What is environment promotion?</h3>
+<p><strong>Answer:</strong> The same validated artifact moves through dev, test, staging, and production with environment-specific configuration. It prevents rebuilding software differently in each environment.</p>
+<h3 id="q6-what-is-configuration-versus-code">Q6. What is configuration versus code?</h3>
+<p><strong>Answer:</strong> Configuration varies by environment, such as endpoints, secrets, quotas, and regions. It should be externalized and validated, but not stored in source control in plaintext.</p>
+<h3 id="q7-what-is-a-secret">Q7. What is a secret?</h3>
+<p><strong>Answer:</strong> A secret is credential or sensitive configuration, such as API keys, certificates, and database passwords. It should be stored in a secret manager, encrypted, rotated, audited, and masked in logs.</p>
+<h3 id="q8-what-is-infrastructure-as-code">Q8. What is infrastructure as code?</h3>
+<p><strong>Answer:</strong> Infrastructure as Code (IaC) declares infrastructure in version-controlled files. Terraform, ARM/Bicep, and cloud-native tools create reproducible resources and enable reviews and drift detection.</p>
+<h3 id="q9-what-is-deployment-drift">Q9. What is deployment drift?</h3>
+<p><strong>Answer:</strong> Drift occurs when live infrastructure differs from its declared desired state. Detection tools compare state and policy rather than relying on screenshots or manual changes.</p>
+<h3 id="q10-what-is-a-release">Q10. What is a release?</h3>
+<p><strong>Answer:</strong> A release is a deployable version of software. A deployment is the operation that runs it. Separating release from traffic exposure enables safer staged rollout.</p>
+<h3 id="q11-what-is-a-rollback">Q11. What is a rollback?</h3>
+<p><strong>Answer:</strong> A rollback restores a previously known-good application, configuration, model, or infrastructure state. Database and external-side-effect compatibility determine whether it is truly reversible.</p>
+<h3 id="q12-what-is-a-forward-fix">Q12. What is a forward fix?</h3>
+<p><strong>Answer:</strong> A forward fix deploys a new correction instead of restoring the old version. It is needed when old software is incompatible with new data, schema, or state.</p>
+<h3 id="q13-what-is-blue-green-deployment">Q13. What is blue-green deployment?</h3>
+<p><strong>Answer:</strong> Two environments exist: blue serves current traffic and green receives the new version. Traffic switches only after validation. Shared database and session compatibility remain concerns.</p>
+<h3 id="q14-what-is-canary-deployment">Q14. What is canary deployment?</h3>
+<p><strong>Answer:</strong> A small percentage of traffic or users receives the new version. It expands only if latency, errors, business metrics, and guardrails pass.</p>
+<h3 id="q15-what-is-rolling-deployment">Q15. What is rolling deployment?</h3>
+<p><strong>Answer:</strong> Instances are replaced progressively while old instances continue serving. It avoids double capacity but can temporarily run mixed versions.</p>
+<h3 id="q16-what-is-recreate-deployment">Q16. What is recreate deployment?</h3>
+<p><strong>Answer:</strong> All old instances stop before new instances start. It creates downtime and is generally used only for incompatible major upgrades or low-availability workloads.</p>
+<h3 id="q17-what-is-shadow-deployment">Q17. What is shadow deployment?</h3>
+<p><strong>Answer:</strong> Production traffic is copied to a candidate without affecting user responses. It tests performance and behavior but can be costly and must avoid duplicate side effects.</p>
+<h3 id="q18-what-is-a-feature-flag">Q18. What is a feature flag?</h3>
+<p><strong>Answer:</strong> A feature flag changes behavior at runtime without rebuilding or redeploying. It can control rollout, fallback, kill switches, tenants, and A/B experiments.</p>
+<h3 id="q19-what-is-a-health-check">Q19. What is a health check?</h3>
+<p><strong>Answer:</strong> A health check verifies whether an instance can accept traffic or should be restarted. Liveness means the process is alive; readiness means dependencies are ready.</p>
+<h3 id="q20-what-is-zero-downtime-deployment">Q20. What is zero-downtime deployment?</h3>
+<p><strong>Answer:</strong> Traffic continues while instances are added and old instances drain. It requires backward-compatible APIs/data and sufficient capacity for overlap.</p>
+<hr>
+<h2 id="2-networking-and-http">2. Networking and HTTP</h2>
+<h3 id="q21-what-is-dns">Q21. What is DNS?</h3>
+<p><strong>Answer:</strong> DNS translates names to network records. TTL, caching, aliases, and health-based routing affect failover and propagation.</p>
+<h3 id="q22-what-is-a-load-balancer">Q22. What is a load balancer?</h3>
+<p><strong>Answer:</strong> A load balancer distributes requests across healthy targets. Types include network and application load balancers. It also supports health checks and TLS termination.</p>
+<h3 id="q23-what-is-a-reverse-proxy">Q23. What is a reverse proxy?</h3>
+<p><strong>Answer:</strong> A reverse proxy receives external traffic and forwards it to application instances. It can terminate TLS, route paths, compress, rate-limit, and collect access logs.</p>
+<h3 id="q24-what-is-a-cdn">Q24. What is a CDN?</h3>
+<p><strong>Answer:</strong> A CDN caches and serves content close to users. It improves latency and reduces origin traffic for static files, while dynamic AI responses generally require short/no caching.</p>
+<h3 id="q25-what-is-ingress-versus-load-balancer">Q25. What is ingress versus load balancer?</h3>
+<p><strong>Answer:</strong> An ingress is an application-routing interface, commonly in Kubernetes. A load balancer is the underlying network path. One load balancer may serve one or many ingresses.</p>
+<h3 id="q26-what-is-a-service-mesh">Q26. What is a service mesh?</h3>
+<p><strong>Answer:</strong> A service mesh provides service-to-service mTLS, routing, retries, telemetry, and policy through sidecars or an ambient data plane. It adds operational complexity and is not a substitute for application correctness.</p>
+<h3 id="q27-what-is-tls">Q27. What is TLS?</h3>
+<p><strong>Answer:</strong> TLS authenticates and encrypts network traffic. Certificates require issuance, renewal, trusted roots, hostname validation, and secret rotation.</p>
+<h3 id="q28-what-is-mtls">Q28. What is mTLS?</h3>
+<p><strong>Answer:</strong> Mutual TLS requires certificates from both client and server. It authenticates workloads and is commonly used in internal zero-trust systems.</p>
+<h3 id="q29-what-is-an-internal-versus-external-service">Q29. What is an internal versus external service?</h3>
+<p><strong>Answer:</strong> Internal services are accessible only within a private network or VPC/VNet. External services require public routing and stronger perimeter controls.</p>
+<h3 id="q30-what-is-a-public-ip">Q30. What is a public IP?</h3>
+<p><strong>Answer:</strong> A public IP is routable on the internet. Prefer private endpoints and controlled ingress for databases, model workers, and internal APIs.</p>
+<h3 id="q31-what-is-a-subnet">Q31. What is a subnet?</h3>
+<p><strong>Answer:</strong> A subnet divides a network into address ranges. In cloud environments it determines routing, security boundaries, NAT, and service endpoint behavior.</p>
+<h3 id="q32-what-is-nat">Q32. What is NAT?</h3>
+<p><strong>Answer:</strong> Network Address Translation translates private addresses for outbound connectivity. Managed NAT provides predictable egress and avoids public IP assignment for every workload.</p>
+<h3 id="q33-what-is-dns-ttl">Q33. What is DNS TTL?</h3>
+<p><strong>Answer:</strong> TTL specifies how long a resolver caches DNS. Long TTL speeds reads but slows failover. Short TTL increases DNS traffic and propagation flexibility.</p>
+<h3 id="q34-what-is-http-keep-alive">Q34. What is HTTP keep-alive?</h3>
+<p><strong>Answer:</strong> Keep-alive reuses a connection for several requests. It reduces connection setup cost and can require correct proxy timeouts and connection limits.</p>
+<h3 id="q35-what-is-a-timeout-and-retry">Q35. What is a timeout and retry?</h3>
+<p><strong>Answer:</strong> A timeout bounds waiting time. Retries repeat transient operations with backoff and jitter. They must be bounded and idempotent.</p>
+<hr>
+<h2 id="3-linux-and-containers">3. Linux and Containers</h2>
+<h3 id="q36-what-is-linux-process-isolation">Q36. What is Linux process isolation?</h3>
+<p><strong>Answer:</strong> Linux isolates processes by namespaces and controls resources by cgroups. Containers reuse these kernel primitives and add an image filesystem.</p>
+<h3 id="q37-what-is-a-container">Q37. What is a container?</h3>
+<p><strong>Answer:</strong> A container is a packaged application and dependencies running with isolated namespaces and resource limits. Containers do not contain a full operating system in the way virtual machines do.</p>
+<h3 id="q38-what-is-a-dockerfile">Q38. What is a Dockerfile?</h3>
+<p><strong>Answer:</strong> A Dockerfile declares a reproducible container build. Important instructions include base image, dependency installation, source copy, exposed port, entrypoint, and health configuration.</p>
+<h3 id="q39-how-do-you-optimize-docker-layers">Q39. How do you optimize Docker layers?</h3>
+<p><strong>Answer:</strong> Copy dependency manifests before changing source, combine only intentional operations, clean caches, pin versions, and minimize base image size. Repeated builds benefit from stable layer ordering.</p>
+<h3 id="q40-what-is-a-dockerignore-file">Q40. What is a <code>.dockerignore</code> file?</h3>
+<p><strong>Answer:</strong> It excludes unnecessary files from build context, such as secrets, virtual environments, caches, datasets, and local artifacts. Smaller context improves build speed and prevents secret inclusion.</p>
+<h3 id="q41-what-is-the-difference-between-cmd-and-entrypoint">Q41. What is the difference between CMD and ENTRYPOINT?</h3>
+<p><strong>Answer:</strong> <code>ENTRYPOINT</code> defines the executable; <code>CMD</code> supplies default arguments. In Kubernetes, an entrypoint and args control the container process.</p>
+<h3 id="q42-why-run-containers-as-non-root">Q42. Why run containers as non-root?</h3>
+<p><strong>Answer:</strong> A non-root process limits container compromise impact. Use an explicit user, readable owned files, and writable volumes.</p>
+<h3 id="q43-what-is-a-container-image-digest">Q43. What is a container image digest?</h3>
+<p><strong>Answer:</strong> A digest is a content hash identifying an exact image. Deploying digest or immutable tags prevents mutable <code>latest</code> tag changes.</p>
+<h3 id="q44-what-is-a-container-registry">Q44. What is a container registry?</h3>
+<p><strong>Answer:</strong> A registry stores, scans, signs, and distributes images. Examples include Artifact Registry, ACR, Docker Hub, and GHCR.</p>
+<h3 id="q45-what-is-a-scratch-or-distroless-image">Q45. What is a scratch or distroless image?</h3>
+<p><strong>Answer:</strong> A scratch image is empty; distroless images contain minimal runtime dependencies and often omit shells. They reduce attack surface but complicate debugging.</p>
+<h3 id="q46-what-is-a-multi-stage-build">Q46. What is a multi-stage build?</h3>
+<p><strong>Answer:</strong> A multi-stage build separates compilation/artifact creation from runtime packaging. Final stages omit build tools and source, reducing size and vulnerabilities.</p>
+<h3 id="q47-what-is-a-linux-signal-in-containers">Q47. What is a Linux signal in containers?</h3>
+<p><strong>Answer:</strong> Signals notify processes to stop or reload. Containers should handle SIGTERM, drain traffic/connections, flush telemetry, and exit before SIGKILL.</p>
+<h3 id="q48-what-is-graceful-shutdown">Q48. What is graceful shutdown?</h3>
+<p><strong>Answer:</strong> The service stops accepting work, drains existing work, closes resources, flushes logs, and exits. Kubernetes sends preStop hooks and SIGTERM before pod termination.</p>
+<h3 id="q49-what-is-an-init-process">Q49. What is an init process?</h3>
+<p><strong>Answer:</strong> PID 1 is responsible for process behavior and reaping children. Container runtimes or init tools should handle signals and orphan process cleanup.</p>
+<h3 id="q50-what-is-a-resource-limit">Q50. What is a resource limit?</h3>
+<p><strong>Answer:</strong> CPU and memory limits bound container consumption. Memory limits can terminate the process (OOM); CPU limits throttle execution.</p>
+<h3 id="q51-what-is-an-ephemeral-container-filesystem">Q51. What is an ephemeral container filesystem?</h3>
+<p><strong>Answer:</strong> Container writable layers disappear on restart. Durable data belongs in volumes or external stores.</p>
+<h3 id="q52-what-is-oci">Q52. What is OCI?</h3>
+<p><strong>Answer:</strong> OCI defines common container image, runtime, and distribution specifications. It enables interoperability across runtimes and registries.</p>
+<h3 id="q53-what-is-rootless-container-execution">Q53. What is rootless container execution?</h3>
+<p><strong>Answer:</strong> It runs container engines/workloads without root privileges. It improves host isolation but may limit device and filesystem access.</p>
+<h3 id="q54-what-is-process-namespace">Q54. What is process namespace?</h3>
+<p><strong>Answer:</strong> A namespace isolates process visibility. Containers share their namespace by default only with other members when configured, such as Kubernetes pod share/process settings.</p>
+<hr>
+<h2 id="4-kubernetes-fundamentals">4. Kubernetes Fundamentals</h2>
+<h3 id="q55-what-is-kubernetes">Q55. What is Kubernetes?</h3>
+<p><strong>Answer:</strong> Kubernetes is a container orchestration platform that reconciles desired workload state. It schedules pods, restarts failed containers, manages networking/storage, scales replicas, and exposes upgrades.</p>
+<h3 id="q56-what-is-a-pod">Q56. What is a pod?</h3>
+<p><strong>Answer:</strong> A pod is the smallest Kubernetes deployable unit. Containers in a pod share network namespace and may share volumes. Sidecars should be co-deployed only for tightly coupled behavior.</p>
+<h3 id="q57-what-is-a-deployment">Q57. What is a deployment?</h3>
+<p><strong>Answer:</strong> A Kubernetes Deployment manages a ReplicaSet and pod template. It supports rolling updates, revisions, replica scaling, and rollback.</p>
+<h3 id="q58-what-is-a-replicaset">Q58. What is a ReplicaSet?</h3>
+<p><strong>Answer:</strong> A ReplicaSet maintains a configured number of matching pod replicas. Deployments manage ReplicaSets for rollout control.</p>
+<h3 id="q59-what-is-a-statefulset">Q59. What is a StatefulSet?</h3>
+<p><strong>Answer:</strong> A StatefulSet manages stable identities and ordered storage for stateful workloads. Databases and queues often use specialized operators rather than plain StatefulSets.</p>
+<h3 id="q60-what-is-a-daemonset">Q60. What is a DaemonSet?</h3>
+<p><strong>Answer:</strong> A DaemonSet ensures a pod runs on selected nodes, commonly for logging, monitoring, security agents, or network plugins.</p>
+<h3 id="q61-what-is-a-job">Q61. What is a Job?</h3>
+<p><strong>Answer:</strong> A Job runs pods until a workload completes successfully. It supports retries and parallelism.</p>
+<h3 id="q62-what-is-a-cronjob">Q62. What is a CronJob?</h3>
+<p><strong>Answer:</strong> A CronJob creates Jobs on schedule. Schedules, timezone, missed schedule policy, concurrency policy, and job history require configuration.</p>
+<h3 id="q63-what-is-a-kubernetes-service">Q63. What is a Kubernetes Service?</h3>
+<p><strong>Answer:</strong> A Service provides stable virtual IP/DNS and load balances traffic to selected pod endpoints. Common types include ClusterIP, NodePort, and LoadBalancer.</p>
+<h3 id="q64-what-is-clusterip">Q64. What is ClusterIP?</h3>
+<p><strong>Answer:</strong> ClusterIP exposes a service only inside the cluster. It is the default service type.</p>
+<h3 id="q65-what-is-nodeport">Q65. What is NodePort?</h3>
+<p><strong>Answer:</strong> NodePort exposes a service on a port on every node. It is less commonly used directly for public ingress in production.</p>
+<h3 id="q66-what-is-loadbalancer">Q66. What is LoadBalancer?</h3>
+<p><strong>Answer:</strong> A LoadBalancer Service provisions a cloud load balancer. An ingress is often more cost-effective for routing many HTTP services.</p>
+<h3 id="q67-what-is-an-endpoint-or-endpointslice">Q67. What is an Endpoint or EndpointSlice?</h3>
+<p><strong>Answer:</strong> EndpointSlices track pod IPs selected by a Service. Endpoint data enables kube-proxy or service routing.</p>
+<h3 id="q68-what-is-kube-proxy">Q68. What is kube-proxy?</h3>
+<p><strong>Answer:</strong> kube-proxy configures network forwarding/rules so Services route to endpoints. Modern implementations include iptables or IPVS modes and replacement data planes.</p>
+<h3 id="q69-what-is-the-kubernetes-api">Q69. What is the Kubernetes API?</h3>
+<p><strong>Answer:</strong> The API server validates and serves resource objects. It uses authentication, authorization, admission, persistence, and watches to drive controllers.</p>
+<h3 id="q70-what-is-etcd">Q70. What is etcd?</h3>
+<p><strong>Answer:</strong> etcd is the highly available key-value store backing Kubernetes control-plane state. It requires capacity, snapshots, encryption, access control, and safe upgrades.</p>
+<h3 id="q71-what-is-a-controller">Q71. What is a controller?</h3>
+<p><strong>Answer:</strong> A controller repeatedly compares observed state with desired state and reconciles differences. Deployments, Jobs, and controllers use the reconciliation loop.</p>
+<h3 id="q72-what-is-desired-state">Q72. What is desired state?</h3>
+<p><strong>Answer:</strong> Desired state is declared resource configuration. Kubernetes continuously reconciles toward it and reports drift/status.</p>
+<h3 id="q73-what-is-a-label">Q73. What is a label?</h3>
+<p><strong>Answer:</strong> Labels are key-value metadata used for selection and grouping. They should identify stable dimensions such as app, component, environment, and owner.</p>
+<h3 id="q74-what-is-a-selector">Q74. What is a selector?</h3>
+<p><strong>Answer:</strong> A selector chooses resources based on labels. Overlapping selectors can route unintended pods and cause incidents.</p>
+<h3 id="q75-what-is-a-namespace">Q75. What is a namespace?</h3>
+<p><strong>Answer:</strong> A namespace provides logical isolation for names, RBAC, resource quotas, and network scope. It is not a hard security boundary by itself.</p>
+<h3 id="q76-what-is-a-configmap">Q76. What is a ConfigMap?</h3>
+<p><strong>Answer:</strong> A ConfigMap stores non-secret configuration. It can be mounted or injected as environment variables.</p>
+<h3 id="q77-what-is-a-secret-in-kubernetes">Q77. What is a Secret in Kubernetes?</h3>
+<p><strong>Answer:</strong> A Secret stores sensitive values with Kubernetes API controls. Base64 is encoding, not encryption. Use external secret providers and encryption at rest.</p>
+<h3 id="q78-what-is-a-persistentvolume">Q78. What is a PersistentVolume?</h3>
+<p><strong>Answer:</strong> A PV is cluster storage provisioned and made consumable independently of one pod. Cloud storage must support access mode, durability, and restore requirements.</p>
+<h3 id="q79-what-is-a-persistentvolumeclaim">Q79. What is a PersistentVolumeClaim?</h3>
+<p><strong>Answer:</strong> A PVC requests storage capacity and type. A pod mounts the claimed volume.</p>
+<h3 id="q80-what-is-a-storageclass">Q80. What is a StorageClass?</h3>
+<p><strong>Answer:</strong> A StorageClass defines dynamically provisioned storage properties such as type, reclaim policy, IOPS, and encryption.</p>
+<h3 id="q81-what-is-rbac">Q81. What is RBAC?</h3>
+<p><strong>Answer:</strong> Role-Based Access Control defines which identities can perform which actions on resources. Prefer least privilege and namespaced Roles over broad ClusterRoles.</p>
+<h3 id="q82-what-is-a-serviceaccount">Q82. What is a ServiceAccount?</h3>
+<p><strong>Answer:</strong> A ServiceAccount is a workload identity. Pods use tokens or cloud workload identity federation to access APIs and secret managers.</p>
+<h3 id="q83-what-is-a-network-policy">Q83. What is a network policy?</h3>
+<p><strong>Answer:</strong> A network policy controls allowed pod ingress/egress. It requires a compatible CNI and should default to deny only after application dependencies are understood.</p>
+<h3 id="q84-what-is-an-admission-controller">Q84. What is an admission controller?</h3>
+<p><strong>Answer:</strong> Admission controllers validate or mutate API objects before persistence. Pod Security Admission, policy engines, and webhooks can enforce standards.</p>
+<h3 id="q85-what-is-a-resource-quota">Q85. What is a resource quota?</h3>
+<p><strong>Answer:</strong> A quota limits aggregate namespace resources, object counts, or storage. It prevents one namespace from exhausting cluster capacity.</p>
+<h3 id="q86-what-is-a-limitrange">Q86. What is a LimitRange?</h3>
+<p><strong>Answer:</strong> A LimitRange provides/defaults or constrains per-container and pod resource requests/limits in a namespace.</p>
+<h3 id="q87-what-is-a-liveness-probe">Q87. What is a liveness probe?</h3>
+<p><strong>Answer:</strong> It restarts a container when the application is unhealthy. The probe should test process health, not dependency availability.</p>
+<h3 id="q88-what-is-a-readiness-probe">Q88. What is a readiness probe?</h3>
+<p><strong>Answer:</strong> It removes an instance from Service endpoints until ready. Model loading, data, and downstream dependencies belong in readiness decisions.</p>
+<h3 id="q89-what-is-a-startup-probe">Q89. What is a startup probe?</h3>
+<p><strong>Answer:</strong> A startup probe disables liveness/readiness until startup completes. It is useful for slow model loading.</p>
+<h3 id="q90-what-is-a-prestop-hook">Q90. What is a preStop hook?</h3>
+<p><strong>Answer:</strong> A preStop hook runs before SIGTERM, commonly to drain traffic or deregister. It is bounded by termination grace period.</p>
+<h3 id="q91-what-is-terminationgraceperiodseconds">Q91. What is terminationGracePeriodSeconds?</h3>
+<p><strong>Answer:</strong> It limits how long Kubernetes waits for pod termination before forced deletion. Streaming, in-flight inference, or cleanup should fit within it.</p>
+<hr>
+<h2 id="5-kubernetes-scheduling-and-scaling">5. Kubernetes Scheduling and Scaling</h2>
+<h3 id="q92-what-is-a-node">Q92. What is a node?</h3>
+<p><strong>Answer:</strong> A node is a worker machine running kubelet and runtime. It hosts pods and reports capacity/health to the control plane.</p>
+<h3 id="q93-what-is-kubelet">Q93. What is kubelet?</h3>
+<p><strong>Answer:</strong> kubelet runs on nodes, starts container specs, reports status, and executes probes. It communicates with the API server and runtime.</p>
+<h3 id="q94-what-is-the-scheduler">Q94. What is the scheduler?</h3>
+<p><strong>Answer:</strong> The scheduler assigns unscheduled pods to nodes based on resources, affinity, taints, topology, volume access, and policies.</p>
+<h3 id="q95-what-is-node-selector">Q95. What is node selector?</h3>
+<p><strong>Answer:</strong> A nodeSelector pins pods to nodes with matching labels. It is simple but less expressive than node affinity.</p>
+<h3 id="q96-what-is-node-affinity">Q96. What is node affinity?</h3>
+<p><strong>Answer:</strong> Affinity expresses required or preferred node placement, including GPU, region, zone, or instance type.</p>
+<h3 id="q97-what-is-pod-affinity">Q97. What is pod affinity?</h3>
+<p><strong>Answer:</strong> Pod affinity co-locates pods; anti-affinity spreads them apart. It helps cache locality or availability but can introduce scheduling constraints.</p>
+<h3 id="q98-what-is-a-taint">Q98. What is a taint?</h3>
+<p><strong>Answer:</strong> A taint prevents pods from scheduling on a node unless they have a matching toleration. It is used for dedicated or special hardware.</p>
+<h3 id="q99-what-is-a-toleration">Q99. What is a toleration?</h3>
+<p><strong>Answer:</strong> A toleration allows a pod to be considered for a tainted node. It does not by itself select that node.</p>
+<h3 id="q100-what-is-topology-spread-constraint">Q100. What is topology spread constraint?</h3>
+<p><strong>Answer:</strong> It controls pod distribution across zones or nodes for availability. It must account for topology domains and capacity.</p>
+<h3 id="q101-what-is-pod-disruption-budget">Q101. What is pod disruption budget?</h3>
+<p><strong>Answer:</strong> A PDB limits voluntary disruption during node drains or upgrades. It does not stop node failure or emergency eviction.</p>
+<h3 id="q102-what-is-horizontal-pod-autoscaler">Q102. What is Horizontal Pod Autoscaler?</h3>
+<p><strong>Answer:</strong> HPA changes replica count based on CPU, memory, custom, or external metrics. It uses target utilization and stabilization policies.</p>
+<h3 id="q103-what-is-vertical-pod-autoscaler">Q103. What is Vertical Pod Autoscaler?</h3>
+<p><strong>Answer:</strong> VPA adjusts pod request/limit recommendations or values. Restart-on-change behavior and request/limit compatibility matter.</p>
+<h3 id="q104-what-is-cluster-autoscaler">Q104. What is Cluster Autoscaler?</h3>
+<p><strong>Answer:</strong> Cluster Autoscaler adjusts node count to pod demand and scale-down feasibility. GPU/autoscaling configuration requires careful capacity and cost limits.</p>
+<h3 id="q105-what-is-keda">Q105. What is KEDA?</h3>
+<p><strong>Answer:</strong> KEDA scales Kubernetes workloads from event sources such as queue depth, Kafka lag, Prometheus, or cloud metrics. It can scale to/from zero.</p>
+<h3 id="q106-what-is-scale-to-zero">Q106. What is scale to zero?</h3>
+<p><strong>Answer:</strong> Scale to zero removes workload replicas with no demand. It saves cost but adds cold-start latency and needs compatible autoscalers/readiness.</p>
+<h3 id="q107-what-is-surge-in-a-rolling-update">Q107. What is surge in a rolling update?</h3>
+<p><strong>Answer:</strong> Surge allows extra pods during rollout. <code>maxSurge</code> and <code>maxUnavailable</code> control speed and capacity. GPU workloads may require enough extra capacity.</p>
+<h3 id="q108-what-is-a-rolling-update-revision">Q108. What is a rolling update revision?</h3>
+<p><strong>Answer:</strong> A Deployment revision represents pod template state and allows rollout history/rollback. Rollback still requires compatible configuration and data.</p>
+<h3 id="q109-what-is-a-deployment-strategy-for-gpu-models">Q109. What is a deployment strategy for GPU models?</h3>
+<p><strong>Answer:</strong> Drain capacity carefully, pin GPU/instance selectors, warm model replicas, set slow rolling limits, and require readiness after model load. Avoid scale-down before in-flight work drains.</p>
+<hr>
+<h2 id="6-helm-and-gitops">6. Helm and GitOps</h2>
+<h3 id="q110-what-is-helm">Q110. What is Helm?</h3>
+<p><strong>Answer:</strong> Helm packages Kubernetes manifests as charts with templates and values. Charts enable reusable deployments across environments.</p>
+<h3 id="q111-what-is-a-helm-release">Q111. What is a Helm release?</h3>
+<p><strong>Answer:</strong> A Helm release is an installed chart instance with configuration and rendered resources. Upgrade/rollback history is stored according to Helm configuration.</p>
+<h3 id="q112-what-is-a-helm-values-file">Q112. What is a Helm values file?</h3>
+<p><strong>Answer:</strong> It supplies environment-specific chart configuration. Secrets should come from external secret managers or protected sealed/encrypted values.</p>
+<h3 id="q113-what-is-a-template-versus-manifest">Q113. What is a template versus manifest?</h3>
+<p><strong>Answer:</strong> A template contains parameterized YAML; a manifest is rendered Kubernetes resource YAML.</p>
+<h3 id="q114-what-is-gitops">Q114. What is GitOps?</h3>
+<p><strong>Answer:</strong> GitOps makes Git the declarative source of desired infrastructure/application state. An operator reconciles it continuously and reports drift.</p>
+<h3 id="q115-what-is-argo-cd-or-flux">Q115. What is Argo CD or Flux?</h3>
+<p><strong>Answer:</strong> Argo CD and Flux continuously synchronize Git or OCI configuration to clusters. They support approvals, drift detection, rollbacks, and environment promotion.</p>
+<h3 id="q116-what-is-configuration-drift-in-gitops">Q116. What is configuration drift in GitOps?</h3>
+<p><strong>Answer:</strong> Live resources differ from Git. The controller detects and reconciles or alerts, though manual changes should be restricted.</p>
+<h3 id="q117-what-is-progressive-delivery">Q117. What is progressive delivery?</h3>
+<p><strong>Answer:</strong> Progressive delivery combines GitOps/IaC with gradual rollout, experiments, metrics, and automatic promotion or rollback.</p>
+<h3 id="q118-what-is-a-helm-chart-rollback-versus-application-rollback">Q118. What is a Helm chart rollback versus application rollback?</h3>
+<p><strong>Answer:</strong> A chart rollback restores resource configuration; an application rollback restores the application artifact. Both may be needed and database compatibility can prevent one-sided rollback.</p>
+<hr>
+<h2 id="7-observability">7. Observability</h2>
+<h3 id="q119-what-is-observability">Q119. What is observability?</h3>
+<p><strong>Answer:</strong> Observability uses logs, metrics, traces, and events to understand runtime state and diagnose unknown failures.</p>
+<h3 id="q120-what-are-the-three-telemetry-pillars">Q120. What are the three telemetry pillars?</h3>
+<p><strong>Answer:</strong> Logs are discrete events; metrics are time-series measurements; traces link operations across services. Events/profiles and application-specific data add context.</p>
+<h3 id="q121-what-is-an-sli">Q121. What is an SLI?</h3>
+<p><strong>Answer:</strong> A Service Level Indicator is a measured service property, such as success rate or P95 latency.</p>
+<h3 id="q122-what-is-an-slo">Q122. What is an SLO?</h3>
+<p><strong>Answer:</strong> A Service Level Objective is a target for an SLI, such as 99.9% successful requests in 30 days.</p>
+<h3 id="q123-what-is-an-sla">Q123. What is an SLA?</h3>
+<p><strong>Answer:</strong> An SLA is an agreement, often contractual, with consequences for missing targets. Teams commonly use SLOs internally and SLAs externally.</p>
+<h3 id="q124-what-is-an-error-budget">Q124. What is an error budget?</h3>
+<p><strong>Answer:</strong> An error budget is allowed unreliability, usually 1 minus SLO. It helps balance release velocity and reliability.</p>
+<h3 id="q125-what-is-p50p95p99-latency">Q125. What is P50/P95/P99 latency?</h3>
+<p><strong>Answer:</strong> P95 means 95% of requests complete faster than that threshold. Tail percentiles expose slow users and dependency issues; P50 alone hides tail pain.</p>
+<h3 id="q126-what-is-a-red-metric">Q126. What is a RED metric?</h3>
+<p><strong>Answer:</strong> RED is Request rate, Errors, and Duration. It is a useful baseline for services.</p>
+<h3 id="q127-what-is-use">Q127. What is USE?</h3>
+<p><strong>Answer:</strong> USE is Utilization, Saturation, and Errors for resources such as CPU, memory, disk, and GPU.</p>
+<h3 id="q128-what-is-an-alert-versus-a-dashboard">Q128. What is an alert versus a dashboard?</h3>
+<p><strong>Answer:</strong> Dashboards support investigation. Alerts notify owners when service impact or an actionable condition crosses a threshold.</p>
+<h3 id="q129-what-is-alert-fatigue">Q129. What is alert fatigue?</h3>
+<p><strong>Answer:</strong> Excessive or low-signal alerts reduce response. Alerts need severity, runbook, ownership, deduplication, grouping, and actionable symptoms.</p>
+<h3 id="q130-what-is-correlationtrace-id">Q130. What is correlation/trace ID?</h3>
+<p><strong>Answer:</strong> A trace ID follows a request through API gateway, service, retrieval, model provider, queue, and tool calls. It should not contain secret or sensitive payload data.</p>
+<h3 id="q131-what-is-structured-logging">Q131. What is structured logging?</h3>
+<p><strong>Answer:</strong> Structured logs use machine-readable fields such as timestamp, level, trace ID, status, and model version. It improves filtering and redaction.</p>
+<h3 id="q132-what-should-ai-services-log">Q132. What should AI services log?</h3>
+<p><strong>Answer:</strong> Request status, model/provider/prompt versions, latency, tokens, queue depth, retrieval document IDs, cache hit, guardrail result, cost, and trace ID. Do not log raw secrets or unauthorized prompt content.</p>
+<h3 id="q133-what-is-sampling">Q133. What is sampling?</h3>
+<p><strong>Answer:</strong> Sampling retains a subset of telemetry for cost control. Implement tail-based tracing or quality sampling for errors and important AI outcomes.</p>
+<h3 id="q134-what-is-cardinality">Q134. What is cardinality?</h3>
+<p><strong>Answer:</strong> Cardinality is the number of unique metric label combinations. Tenant/user/request IDs are high-cardinality and should not be default metric labels.</p>
+<h3 id="q135-what-is-a-runbook">Q135. What is a runbook?</h3>
+<p><strong>Answer:</strong> A runbook gives responders diagnosis steps, rollback commands, escalation, and verification for a known failure.</p>
+<h3 id="q136-what-is-an-incident-review">Q136. What is an incident review?</h3>
+<p><strong>Answer:</strong> A blameless review documents impact, timeline, contributing factors, detection, recovery, root causes, and action items. It avoids changing processes only after severe incidents.</p>
+<hr>
+<h2 id="8-security-and-reliability">8. Security and Reliability</h2>
+<h3 id="q137-what-is-least-privilege">Q137. What is least privilege?</h3>
+<p><strong>Answer:</strong> Identities receive only permissions required for their role. It limits damage from compromised credentials, workloads, and containers.</p>
+<h3 id="q138-what-is-a-workload-identity">Q138. What is a workload identity?</h3>
+<p><strong>Answer:</strong> A workload identity is the service identity used for cloud authentication, separate from user credentials. Kubernetes service accounts can federate to cloud roles.</p>
+<h3 id="q139-what-is-a-private-endpoint">Q139. What is a private endpoint?</h3>
+<p><strong>Answer:</strong> It gives private network access to a cloud service instead of public routing. It is useful for databases, registries, model endpoints, and secret stores.</p>
+<h3 id="q140-what-is-network-segmentation">Q140. What is network segmentation?</h3>
+<p><strong>Answer:</strong> Segmentation restricts traffic by trust zone. Use VPC/VNet boundaries, subnets, network policies, private DNS, and service endpoints.</p>
+<h3 id="q141-what-is-defense-in-depth">Q141. What is defense in depth?</h3>
+<p><strong>Answer:</strong> Multiple independent safeguards protect systems: authentication, authorization, encryption, network policy, input validation, auditing, and monitoring.</p>
+<h3 id="q142-what-is-supply-chain-security">Q142. What is supply-chain security?</h3>
+<p><strong>Answer:</strong> It protects source, dependencies, builds, images, signing, registry, and deployment process. Pin and scan dependencies, verify provenance, and restrict who can publish.</p>
+<h3 id="q143-what-is-sbom">Q143. What is SBOM?</h3>
+<p><strong>Answer:</strong> A Software Bill of Materials lists components in an application or image. It supports vulnerability response and compliance.</p>
+<h3 id="q144-what-is-container-image-scanning">Q144. What is container image scanning?</h3>
+<p><strong>Answer:</strong> Scanning identifies known vulnerabilities and misconfigurations. Severity/context should determine patching and admission policy.</p>
+<h3 id="q145-what-is-signing">Q145. What is signing?</h3>
+<p><strong>Answer:</strong> Signing proves artifact origin and integrity. Admission policies can require images to come from approved registries and valid signatures.</p>
+<h3 id="q146-what-is-encryption-in-transit">Q146. What is encryption in transit?</h3>
+<p><strong>Answer:</strong> TLS/mTLS encrypts data while moving between services and users. It does not guarantee authorization or application correctness.</p>
+<h3 id="q147-what-is-encryption-at-rest">Q147. What is encryption at rest?</h3>
+<p><strong>Answer:</strong> It protects stored data, volumes, objects, backups, and secrets using keys. Key management, rotation, and access logs matter.</p>
+<h3 id="q148-what-is-key-management">Q148. What is key management?</h3>
+<p><strong>Answer:</strong> Key management covers generation, storage, use, rotation, revocation, and audit of cryptographic keys. Prefer managed KMS/HSM services.</p>
+<h3 id="q149-what-is-rbac-versus-identity-policy">Q149. What is RBAC versus identity policy?</h3>
+<p><strong>Answer:</strong> Kubernetes RBAC controls Kubernetes resources. Cloud IAM controls cloud APIs/resources. Both may apply to a workload.</p>
+<h3 id="q150-what-is-a-pod-security-standard">Q150. What is a pod security standard?</h3>
+<p><strong>Answer:</strong> Pod Security Standards define baseline/restricted controls such as root prohibition, privilege escalation, host namespace, volume, and Linux capabilities.</p>
+<h3 id="q151-what-is-a-network-policy-default-deny">Q151. What is a network policy default deny?</h3>
+<p><strong>Answer:</strong> Default deny blocks all unapproved pod traffic and then permits explicit dependencies. DNS, ingress, monitoring, and egress should be included.</p>
+<h3 id="q152-what-is-backup">Q152. What is backup?</h3>
+<p><strong>Answer:</strong> A backup is a recoverable copy of state. It must be restorable, encrypted, isolated, periodically tested, and limited by retention.</p>
+<h3 id="q153-what-is-disaster-recovery">Q153. What is disaster recovery?</h3>
+<p><strong>Answer:</strong> Disaster recovery restores workloads after a major outage or region loss. It includes RTO, RPO, runbooks, region replication, DNS, and tested failover.</p>
+<h3 id="q154-what-is-rto">Q154. What is RTO?</h3>
+<p><strong>Answer:</strong> Recovery Time Objective is how quickly service must recover.</p>
+<h3 id="q155-what-is-rpo">Q155. What is RPO?</h3>
+<p><strong>Answer:</strong> Recovery Point Objective is the maximum tolerable data loss in time.</p>
+<h3 id="q156-what-is-a-single-point-of-failure">Q156. What is a single point of failure?</h3>
+<p><strong>Answer:</strong> A component whose failure stops the service. It is removed by redundancy, replicas, zones/regions, queues, and graceful fallback.</p>
+<h3 id="q157-what-is-high-availability">Q157. What is high availability?</h3>
+<p><strong>Answer:</strong> High availability keeps service operating through component failures. It requires redundant components, failover automation, health checks, capacity, and tested recovery.</p>
+<h3 id="q158-what-is-failover">Q158. What is failover?</h3>
+<p><strong>Answer:</strong> Failover redirects traffic or state to a standby healthy instance/system. It may be active-passive or active-active.</p>
+<h3 id="q159-what-is-chaos-engineering">Q159. What is chaos engineering?</h3>
+<p><strong>Answer:</strong> Controlled experiments inject failure to validate resilience assumptions. Start with small blast radius and strong rollback.</p>
+<h3 id="q160-what-is-circuit-breaker">Q160. What is circuit breaker?</h3>
+<p><strong>Answer:</strong> A circuit breaker stops repeated calls to unhealthy dependencies and enables fallback. It uses failure thresholds and cooldown state.</p>
+<h3 id="q161-what-is-bulkhead">Q161. What is bulkhead?</h3>
+<p><strong>Answer:</strong> A bulkhead isolates resources or concurrency to prevent one workload from exhausting all capacity. It is often implemented with pools and queues.</p>
+<h3 id="q162-what-is-retry-storm">Q162. What is retry storm?</h3>
+<p><strong>Answer:</strong> A retry storm multiplies traffic during outage and worsens it. Bound attempts, add jitter/backoff, and use retry budgets/circuit breakers.</p>
+<h3 id="q163-what-is-rate-limiting">Q163. What is rate limiting?</h3>
+<p><strong>Answer:</strong> Rate limiting controls request volume by key or tenant. It protects downstream systems and defines overload behavior.</p>
+<h3 id="q164-what-is-backpressure">Q164. What is backpressure?</h3>
+<p><strong>Answer:</strong> Backpressure prevents producers from overwhelming workers. Use bounded queues, concurrency limits, and explicit overload responses.</p>
+<h3 id="q165-what-is-graceful-degradation">Q165. What is graceful degradation?</h3>
+<p><strong>Answer:</strong> The service maintains partial value using cache, smaller model, rules, or human escalation when dependencies fail.</p>
+<h3 id="q166-what-is-idempotency">Q166. What is idempotency?</h3>
+<p><strong>Answer:</strong> Repeating an operation with the same idempotency key produces the same result/effect. It is required for safe retries and async jobs.</p>
+<h3 id="q167-what-is-eventual-consistency">Q167. What is eventual consistency?</h3>
+<p><strong>Answer:</strong> Data becomes consistent after propagation or reconciliation. AI services should define freshness and stale-data behavior rather than assuming immediately strong consistency.</p>
+<h3 id="q168-what-is-data-residency">Q168. What is data residency?</h3>
+<p><strong>Answer:</strong> Data residency defines where data may be stored/processed. Cloud region, provider, logging, retrieval, model training, and backups must be assessed.</p>
+<hr>
+<h2 id="9-gcp-deployment">9. GCP Deployment</h2>
+<h3 id="q169-what-compute-services-can-run-ai-workloads-on-gcp">Q169. What compute services can run AI workloads on GCP?</h3>
+<p><strong>Answer:</strong> Common options are Compute Engine for VM/GPU control, GKE for Kubernetes, Cloud Run for stateless containers, and Vertex AI for managed ML training/serving.</p>
+<h3 id="q170-what-is-the-difference-between-gke-and-cloud-run">Q170. What is the difference between GKE and Cloud Run?</h3>
+<p><strong>Answer:</strong> GKE provides Kubernetes control, GPU/worker flexibility, and complex topology. Cloud Run provides managed stateless containers and autoscaling with less cluster operation.</p>
+<h3 id="q171-what-is-cloud-run">Q171. What is Cloud Run?</h3>
+<p><strong>Answer:</strong> Cloud Run runs containerized HTTP services and scales instances from zero based on requests. It is suitable for API proxies, lightweight inference, and event services.</p>
+<h3 id="q172-what-are-cloud-run-limits-and-considerations">Q172. What are Cloud Run limits and considerations?</h3>
+<p><strong>Answer:</strong> Consider request timeout, memory/CPU, concurrency, cold start, GPUs/regions availability, statelessness, and event-driven runtime. CPU/GPU workloads must fit Cloud Run supported options.</p>
+<h3 id="q173-what-is-cloud-run-jobs">Q173. What is Cloud Run Jobs?</h3>
+<p><strong>Answer:</strong> Cloud Run Jobs runs finite tasks to completion, useful for batch inference or preprocessing. It supports retries and task parallelism.</p>
+<h3 id="q174-what-is-gke">Q174. What is GKE?</h3>
+<p><strong>Answer:</strong> GKE manages Kubernetes control plane and node pools. It supports GPUs, private clusters, Workload Identity, autoscaling, managed upgrades, and network policies.</p>
+<h3 id="q175-what-is-gke-autopilot">Q175. What is GKE Autopilot?</h3>
+<p><strong>Answer:</strong> Autopilot manages underlying nodes and capacity while users operate pods/workloads. It reduces node management but limits some node-level control.</p>
+<h3 id="q176-what-is-gke-standard">Q176. What is GKE Standard?</h3>
+<p><strong>Answer:</strong> GKE Standard exposes node pools and node configuration. It offers more flexibility for GPUs and custom networking at higher operational responsibility.</p>
+<h3 id="q177-what-is-workload-identity-on-gcp">Q177. What is Workload Identity on GCP?</h3>
+<p><strong>Answer:</strong> Workload Identity Federation connects Kubernetes ServiceAccounts to Google IAM identities, avoiding downloaded service-account keys.</p>
+<h3 id="q178-how-do-gcp-iam-roles-work">Q178. How do GCP IAM roles work?</h3>
+<p><strong>Answer:</strong> Identities receive roles containing permissions on resources/folders/projects/organizations. Prefer custom/least-privilege roles and resource-level bindings.</p>
+<h3 id="q179-what-is-google-artifact-registry">Q179. What is Google Artifact Registry?</h3>
+<p><strong>Answer:</strong> Artifact Registry stores Docker/OCI, language, and OS artifacts. It supports IAM, scanning, retention, and regional/multi-region location.</p>
+<h3 id="q180-what-is-container-registry-deprecation-concern">Q180. What is Container Registry deprecation concern?</h3>
+<p><strong>Answer:</strong> GCR is legacy in favor of Artifact Registry. Production pipelines should use regional Artifact Registry and immutable digests.</p>
+<h3 id="q181-what-is-cloud-build">Q181. What is Cloud Build?</h3>
+<p><strong>Answer:</strong> Cloud Build executes CI builds and container images on managed workers. Trigger filters, substitutions, service accounts, secret access, and artifact attestations need configuration.</p>
+<h3 id="q182-what-is-cloud-deploy">Q182. What is Cloud Deploy?</h3>
+<p><strong>Answer:</strong> Cloud Deploy is managed continuous delivery for GKE, Cloud Run, and Compute Engine with promotion pipelines, rollout status, and approvals.</p>
+<h3 id="q183-what-is-vertex-ai">Q183. What is Vertex AI?</h3>
+<p><strong>Answer:</strong> Vertex AI provides managed dataset, training, pipeline, feature, experiment, model registry, endpoint, evaluation, and monitoring capabilities.</p>
+<h3 id="q184-what-is-a-vertex-ai-endpoint">Q184. What is a Vertex AI Endpoint?</h3>
+<p><strong>Answer:</strong> It serves a deployed model through managed prediction infrastructure. It supports traffic splits, autoscaling, min replicas, accelerator type, logging, and versions.</p>
+<h3 id="q185-when-use-vertex-ai-versus-gke">Q185. When use Vertex AI versus GKE?</h3>
+<p><strong>Answer:</strong> Vertex AI simplifies standard managed training/online serving. GKE gives control over custom runtimes, long-lived stateful components, batching, agents, and complex networking.</p>
+<h3 id="q186-what-is-vertex-ai-pipeline">Q186. What is Vertex AI Pipeline?</h3>
+<p><strong>Answer:</strong> It orchestrates model workflow components and artifacts, commonly built in KFP or declarative pipeline specs.</p>
+<h3 id="q187-what-is-vertex-ai-feature-store">Q187. What is Vertex AI Feature Store?</h3>
+<p><strong>Answer:</strong> It manages reusable features with online/offline serving and point-in-time patterns. The exact product and APIs vary by platform version.</p>
+<h3 id="q188-what-is-cloud-storage-in-ml">Q188. What is Cloud Storage in ML?</h3>
+<p><strong>Answer:</strong> Cloud Storage stores datasets, checkpoints, models, prompts, logs, and artifacts. Use lifecycle, access logs, versioning, IAM, retention, and region controls.</p>
+<h3 id="q189-what-is-bigquery-used-for-in-ml">Q189. What is BigQuery used for in ML?</h3>
+<p><strong>Answer:</strong> BigQuery serves as analytics/feature data warehouse and can invoke ML or export data to training pipelines. Validate point-in-time joins and data leakage.</p>
+<h3 id="q190-what-is-pubsub">Q190. What is Pub/Sub?</h3>
+<p><strong>Answer:</strong> Pub/Sub is managed asynchronous messaging. It decouples producers and inference workers and supports retries, dead-letter topics, and backlog scaling.</p>
+<h3 id="q191-what-is-cloud-tasks">Q191. What is Cloud Tasks?</h3>
+<p><strong>Answer:</strong> Cloud Tasks provides HTTP task queues with scheduling/retries. It is useful for controlled job dispatch rather than large event fan-out.</p>
+<h3 id="q192-what-is-secret-manager-on-gcp">Q192. What is Secret Manager on GCP?</h3>
+<p><strong>Answer:</strong> Secret Manager stores versioned secrets with IAM and audit logging. Workloads retrieve authorized versions at startup/runtime.</p>
+<h3 id="q193-what-is-cloud-kms">Q193. What is Cloud KMS?</h3>
+<p><strong>Answer:</strong> Cloud KMS creates/manages cryptographic keys and integrates with encryption, signing, and secret workflows.</p>
+<h3 id="q194-what-is-vpc-networking-on-gcp">Q194. What is VPC networking on GCP?</h3>
+<p><strong>Answer:</strong> A VPC provides global private network routing. Subnets, firewall rules, private Google access, Cloud NAT, and Serverless VPC egress control connectivity.</p>
+<h3 id="q195-what-is-cloud-nat-on-gcp">Q195. What is Cloud NAT on GCP?</h3>
+<p><strong>Answer:</strong> Cloud NAT allows private workloads to initiate internet connections without public IPs. It requires address/port planning and logs.</p>
+<h3 id="q196-what-is-cloud-load-balancing">Q196. What is Cloud Load Balancing?</h3>
+<p><strong>Answer:</strong> It distributes traffic with global or regional managed load balancers. It supports HTTPS, health checks, URL routing, and backends.</p>
+<h3 id="q197-what-is-cloud-cdn-on-gcp">Q197. What is Cloud CDN on GCP?</h3>
+<p><strong>Answer:</strong> It caches eligible public content at edge locations. AI response caching should include authorization, tenant, model, prompt, freshness, and privacy rules.</p>
+<h3 id="q198-what-is-cloud-armor">Q198. What is Cloud Armor?</h3>
+<p><strong>Answer:</strong> Cloud Armor provides DDoS protection and WAF-style policies. It can restrict IPs, regions, request types, and managed threat signatures.</p>
+<h3 id="q199-what-is-gcp-monitoring">Q199. What is GCP monitoring?</h3>
+<p><strong>Answer:</strong> Cloud Monitoring collects metrics, dashboards, uptime checks, and alerts. Cloud Logging centralizes logs and log-based metrics.</p>
+<h3 id="q200-what-is-cloud-trace">Q200. What is Cloud Trace?</h3>
+<p><strong>Answer:</strong> Cloud Trace tracks distributed request latency and spans. Use trace sampling and redaction for AI prompts.</p>
+<h3 id="q201-what-is-gcp-audit-logging">Q201. What is GCP audit logging?</h3>
+<p><strong>Answer:</strong> Admin Activity, Data Access, System Event, and Policy Denied logs record API access or control-plane operations. Retention and export require configuration.</p>
+<h3 id="q202-what-is-gcp-deployment-rollouts-for-gke">Q202. What is GCP deployment rollouts for GKE?</h3>
+<p><strong>Answer:</strong> Use Helm/Kustomize/GitOps, rolling strategy, HPA, PDB, readiness, and Cloud Deploy. Canary with traffic service weights or Istio/managed gateways.</p>
+<h3 id="q203-how-do-you-secure-gke-for-ai-workloads">Q203. How do you secure GKE for AI workloads?</h3>
+<p><strong>Answer:</strong> Use private clusters, Workload Identity, minimal RBAC, network policies, Binary Authorization, secret manager, private registries, encrypted etcd/disks, and restricted public ingress.</p>
+<h3 id="q204-how-do-you-deploy-gpus-on-gke">Q204. How do you deploy GPUs on GKE?</h3>
+<p><strong>Answer:</strong> Create GPU node pools, install drivers, add tolerations/node selectors or affinity, request GPU resources, monitor utilization/OOM, and set PDB/surge carefully.</p>
+<h3 id="q205-how-do-you-deploy-gpus-on-vertex-ai">Q205. How do you deploy GPUs on Vertex AI?</h3>
+<p><strong>Answer:</strong> Select accelerator type/count and machine shape, deploy model, configure min replicas and autoscaling, and test latency/cost. Use warm replicas for cold-start-sensitive workloads.</p>
+<hr>
+<h2 id="10-azure-deployment">10. Azure Deployment</h2>
+<h3 id="q206-what-compute-services-run-ai-workloads-on-azure">Q206. What compute services run AI workloads on Azure?</h3>
+<p><strong>Answer:</strong> Azure VM/VM Scale Sets provide control, AKS provides Kubernetes, Azure Container Apps provides managed containers, Azure Functions provides event/serverless functions, and Azure AI Foundry/ML provides managed AI.</p>
+<h3 id="q207-what-is-aks">Q207. What is AKS?</h3>
+<p><strong>Answer:</strong> AKS is managed Kubernetes. Microsoft operates control plane while users configure node pools, RBAC, networking, workloads, and upgrades.</p>
+<h3 id="q208-what-is-azure-container-apps">Q208. What is Azure Container Apps?</h3>
+<p><strong>Answer:</strong> Container Apps is a serverless container platform based on Kubernetes primitives. It supports scale-to-zero, HTTP, event-driven scaling, revisions, Dapr/KEDA, and managed ingress.</p>
+<h3 id="q209-when-use-aks-versus-container-apps">Q209. When use AKS versus Container Apps?</h3>
+<p><strong>Answer:</strong> AKS suits custom networking, operators, complex GPU scheduling, and full Kubernetes control. Container Apps suits bounded microservices and event workloads with lower cluster operations.</p>
+<h3 id="q210-what-is-azure-functions">Q210. What is Azure Functions?</h3>
+<p><strong>Answer:</strong> Azure Functions runs event-triggered functions in consumption or premium plans. It suits webhooks, lightweight preprocessing, and jobs, but may be unsuitable for long-running GPU inference.</p>
+<h3 id="q211-what-is-azure-app-service">Q211. What is Azure App Service?</h3>
+<p><strong>Answer:</strong> App Service hosts web apps/APIs in managed Linux or Windows runtimes. It supports slots, autoscale, deployment slots, managed identity, and container hosting.</p>
+<h3 id="q212-what-is-azure-ai-foundryml">Q212. What is Azure AI Foundry/ML?</h3>
+<p><strong>Answer:</strong> It provides model catalog, prompt assets, projects, training, registry, deployments, monitoring, evaluation, and managed inference. Exact naming and APIs may vary across current Azure releases.</p>
+<h3 id="q213-what-is-a-managed-online-endpoint-in-azure-ml">Q213. What is a managed online endpoint in Azure ML?</h3>
+<p><strong>Answer:</strong> It is a managed deployment for online prediction with model/environment, instance type/count, scaling, traffic, logging, and authentication.</p>
+<h3 id="q214-what-is-azure-container-registry">Q214. What is Azure Container Registry?</h3>
+<p><strong>Answer:</strong> ACR stores and manages private container images and OCI artifacts. It supports geo-replication, content trust/signing, tasks, private endpoints, and vulnerability scanning.</p>
+<h3 id="q215-what-is-azure-managed-identity">Q215. What is Azure Managed Identity?</h3>
+<p><strong>Answer:</strong> Managed Identity gives Azure resources a platform-managed service identity for Azure RBAC and Key Vault access, reducing secrets.</p>
+<h3 id="q216-what-is-workload-identity-federation-in-aks">Q216. What is workload identity federation in AKS?</h3>
+<p><strong>Answer:</strong> It binds Kubernetes ServiceAccounts to Microsoft Entra identities. Pods receive short-lived federated credentials instead of embedded secrets.</p>
+<h3 id="q217-what-is-microsoft-entra-id">Q217. What is Microsoft Entra ID?</h3>
+<p><strong>Answer:</strong> Entra ID provides identity for users and workloads, SSO, service principals, managed identities, conditional access, and federated credentials.</p>
+<h3 id="q218-what-is-azure-rbac">Q218. What is Azure RBAC?</h3>
+<p><strong>Answer:</strong> It grants actions on Azure resources through roles assigned to users/groups/workloads. Scope can be management group, subscription, resource group, or resource.</p>
+<h3 id="q219-what-is-azure-key-vault">Q219. What is Azure Key Vault?</h3>
+<p><strong>Answer:</strong> Key Vault stores secrets, keys, and certificates with access policies/RBAC, versioning, rotation, HSM options, private endpoints, and auditing.</p>
+<h3 id="q220-what-is-azure-blob-storage">Q220. What is Azure Blob Storage?</h3>
+<p><strong>Answer:</strong> Blob Storage stores object data such as datasets and models. ADLS Gen2 adds hierarchical namespace and analytics integration.</p>
+<h3 id="q221-what-is-azure-service-bus">Q221. What is Azure Service Bus?</h3>
+<p><strong>Answer:</strong> Service Bus provides queues/topics for reliable enterprise messaging, retries, sessions, and dead-letter queues.</p>
+<h3 id="q222-what-is-azure-event-hubs">Q222. What is Azure Event Hubs?</h3>
+<p><strong>Answer:</strong> Event Hubs is a high-throughput event streaming platform commonly used for telemetry and distributed event pipelines.</p>
+<h3 id="q223-what-is-azure-event-grid">Q223. What is Azure Event Grid?</h3>
+<p><strong>Answer:</strong> Event Grid routes event notifications with publish/subscribe semantics and retry/dead-letter options.</p>
+<h3 id="q224-what-is-azure-event-hubs-versus-kafka">Q224. What is Azure Event Hubs versus Kafka?</h3>
+<p><strong>Answer:</strong> Event Hubs provides Kafka protocol compatibility and Azure-managed operations. Native Kafka also remains available on AKS or third-party-managed services.</p>
+<h3 id="q225-what-is-azure-cosmos-db">Q225. What is Azure Cosmos DB?</h3>
+<p><strong>Answer:</strong> Cosmos DB is globally distributed multi-model database with configurable consistency and low latency. It suits metadata, sessions, tenant state, and chat state.</p>
+<h3 id="q226-what-is-azure-sqlsql-mipostgresql">Q226. What is Azure SQL/SQL MI/PostgreSQL?</h3>
+<p><strong>Answer:</strong> Azure SQL and managed database services provide managed relational engines with backup, HA, scaling, private endpoints, and RBAC/integrated authentication.</p>
+<h3 id="q227-what-is-azure-api-management">Q227. What is Azure API Management?</h3>
+<p><strong>Answer:</strong> APIM provides gateway, API catalog, auth, quotas, rate limits, policies, tracing, and portal capabilities for internal/external APIs.</p>
+<h3 id="q228-what-is-azure-application-gateway">Q228. What is Azure Application Gateway?</h3>
+<p><strong>Answer:</strong> Application Gateway is a regional layer-7 load balancer with routing, TLS, WAF, and health checks.</p>
+<h3 id="q229-what-is-azure-front-door">Q229. What is Azure Front Door?</h3>
+<p><strong>Answer:</strong> Front Door is a global application entry point with CDN/WAF/routing and accelerated content delivery across regions.</p>
+<h3 id="q230-what-is-azure-load-balancer">Q230. What is Azure Load Balancer?</h3>
+<p><strong>Answer:</strong> Azure Load Balancer provides network-level distribution at layer 4. Application Gateway/Front Door are layer 7 alternatives.</p>
+<h3 id="q231-what-is-azure-private-link">Q231. What is Azure Private Link?</h3>
+<p><strong>Answer:</strong> Private Link exposes Azure PaaS resources through private endpoint IP addresses, keeping traffic off the public internet.</p>
+<h3 id="q232-what-is-azure-virtual-network">Q232. What is Azure Virtual Network?</h3>
+<p><strong>Answer:</strong> A VNet provides private networking and segmentation through subnets, NSGs, routes, NAT gateways, private DNS, and peering.</p>
+<h3 id="q233-what-is-an-nsg">Q233. What is an NSG?</h3>
+<p><strong>Answer:</strong> A Network Security Group filters inbound/outbound IP/protocol/port traffic at subnet or NIC level.</p>
+<h3 id="q234-what-is-azure-nat-gateway">Q234. What is Azure NAT Gateway?</h3>
+<p><strong>Answer:</strong> NAT Gateway gives private workloads controlled outbound internet connectivity with predictable source IP and egress scale.</p>
+<h3 id="q235-what-is-azure-monitor">Q235. What is Azure Monitor?</h3>
+<p><strong>Answer:</strong> Azure Monitor collects metrics/logs, dashboards, alerts, Application Insights telemetry, and diagnostic settings.</p>
+<h3 id="q236-what-is-application-insights">Q236. What is Application Insights?</h3>
+<p><strong>Answer:</strong> Application Insights traces application requests/dependencies, failures, telemetry, availability, and live performance. Correlation IDs can trace AI workflows.</p>
+<h3 id="q237-what-is-log-analytics">Q237. What is Log Analytics?</h3>
+<p><strong>Answer:</strong> Log Analytics stores Kusto-queryable logs for Azure resources and applications.</p>
+<h3 id="q238-what-is-azure-resource-manager">Q238. What is Azure Resource Manager?</h3>
+<p><strong>Answer:</strong> ARM is the Azure resource management plane. Deployments use ARM templates or Bicep and enforce consistency and RBAC.</p>
+<h3 id="q239-what-is-bicep">Q239. What is Bicep?</h3>
+<p><strong>Answer:</strong> Bicep is Azure&#x27;s declarative domain-specific IaC language compiled to ARM. It is preferred for many Azure native deployments.</p>
+<h3 id="q240-what-is-azure-devops">Q240. What is Azure DevOps?</h3>
+<p><strong>Answer:</strong> Azure DevOps provides Repos, Pipelines, Boards, Test Plans, and Artifacts for CI/CD. Pipelines use agents, service connections, approvals, and variable groups.</p>
+<h3 id="q241-what-is-github-actions-on-azure">Q241. What is GitHub Actions on Azure?</h3>
+<p><strong>Answer:</strong> GitHub Actions can build/test/deploy to Azure using OIDC federated credentials and action integrations. Azure-specific deployment can use managed identities or service connections.</p>
+<h3 id="q242-what-is-oidc-deployment-authentication">Q242. What is OIDC deployment authentication?</h3>
+<p><strong>Answer:</strong> OIDC lets CI obtain short-lived cloud credentials based on repository/workflow identity, avoiding stored cloud secrets.</p>
+<h3 id="q243-what-is-azure-deployment-slot">Q243. What is Azure deployment slot?</h3>
+<p><strong>Answer:</strong> App Service slots run staged versions and support controlled slot swap. Slot-specific settings and post-swap validation prevent wrong configuration.</p>
+<h3 id="q244-what-is-azure-container-apps-revision">Q244. What is Azure Container Apps revision?</h3>
+<p><strong>Answer:</strong> A revision is an immutable snapshot of a Container App configuration. Traffic splitting can compare revisions.</p>
+<h3 id="q245-what-is-aks-automatic-or-cluster-profile">Q245. What is AKS Automatic or cluster profile?</h3>
+<p><strong>Answer:</strong> Azure-managed AKS profiles reduce operational tasks such as node provisioning and updates. Confirm features, node customization, networking, and cost constraints.</p>
+<h3 id="q246-how-do-you-deploy-gpu-workloads-on-aks">Q246. How do you deploy GPU workloads on AKS?</h3>
+<p><strong>Answer:</strong> Use GPU node pools with drivers/device plugins, taints/tolerations, node selectors/affinity, GPU resource requests, PDB, and capacity-aware rolling deployments.</p>
+<h3 id="q247-how-do-you-use-private-acr-with-aks">Q247. How do you use private ACR with AKS?</h3>
+<p><strong>Answer:</strong> Use private endpoints/ACR subnet access, managed identity plus AcrPull role, and private cluster DNS. Avoid static registry passwords.</p>
+<h3 id="q248-how-do-you-roll-out-azure-aiml-endpoints-safely">Q248. How do you roll out Azure AI/ML endpoints safely?</h3>
+<p><strong>Answer:</strong> Use versions/deployments and traffic weights, shadow/canary traffic, model registry, scale settings, probes/logging, and SLO/guardrails before promotion.</p>
+<h3 id="q249-how-do-you-secure-aks-for-ai-workloads">Q249. How do you secure AKS for AI workloads?</h3>
+<p><strong>Answer:</strong> Private cluster/APIServer, Entra RBAC and workload identity, Pod Security, network policies, ACR private endpoints, Key Vault provider, Microsoft Defender, and private ingress.</p>
+<h3 id="q250-what-is-azure-policy-for-kubernetes">Q250. What is Azure Policy for Kubernetes?</h3>
+<p><strong>Answer:</strong> Azure Policy integrates policy enforcement/admission using Gatekeeper or built-in AKS capabilities for security, naming, resource, and configuration controls.</p>
+<hr>
+<h2 id="11-gcp-versus-azure-deployment-comparison">11. GCP versus Azure Deployment Comparison</h2>
+<h3 id="q251-how-does-gke-compare-with-aks">Q251. How does GKE compare with AKS?</h3>
+<p><strong>Answer:</strong> GKE uses Google-native APIs and Workload Identity. AKS uses Microsoft Entra and Azure networking/IAM. Both provide managed control planes, node pools, autoscaling, private clusters, and Helm/GitOps compatibility.</p>
+<h3 id="q252-how-do-serverless-containers-compare">Q252. How do serverless containers compare?</h3>
+<p><strong>Answer:</strong> GCP Cloud Run and Azure Container Apps scale HTTP containers with limited infrastructure work. Their runtime limits, revision behavior, KEDA, networking, and regional GPU support differ.</p>
+<h3 id="q253-how-does-artifact-registry-compare-with-acr">Q253. How does Artifact Registry compare with ACR?</h3>
+<p><strong>Answer:</strong> Both store private OCI artifacts and integrate cloud IAM/scanning. Artifact Registry is Google-native; ACR has Azure-native geo-replication, tasks, and private endpoints.</p>
+<h3 id="q254-how-does-cloud-run-compare-with-azure-app-service">Q254. How does Cloud Run compare with Azure App Service?</h3>
+<p><strong>Answer:</strong> Cloud Run is container-first and scale-to-zero oriented. App Service provides managed language runtimes plus containers and deployment slots.</p>
+<h3 id="q255-how-do-gcp-iam-and-azure-rbac-differ">Q255. How do GCP IAM and Azure RBAC differ?</h3>
+<p><strong>Answer:</strong> GCP IAM roles bind principals to resources/folders/projects/orgs. Azure RBAC assigns role definitions at management-group/subscription/resource-group/resource scope. Both require least privilege and workload identities.</p>
+<h3 id="q311-how-does-vertex-ai-compare-with-azure-mlfully-managed-ai">Q311. How does Vertex AI compare with Azure ML/Fully Managed AI?</h3>
+<p><strong>Answer:</strong> Both offer managed training, registry, evaluation, and online endpoints. Platform SDK, networking, data integration, model catalog, and governance/quotas vary. Avoid multi-cloud lock-in through an abstraction.</p>
+<hr>
+<h2 id="12-kubernetes-aiml-patterns">12. Kubernetes AI/ML Patterns</h2>
+<h3 id="q256-how-do-you-deploy-a-fastapi-model-on-kubernetes">Q256. How do you deploy a FastAPI model on Kubernetes?</h3>
+<p><strong>Answer:</strong> Build a non-root immutable image, load model in startup/lifespan, expose a Service/Ingress, configure readiness only after model load, set requests/limits, PDB, HPA, graceful drain, metrics, and secrets/workload identity.</p>
+<h3 id="q257-how-do-you-configure-kubernetes-resources-for-gpu-inference">Q257. How do you configure Kubernetes resources for GPU inference?</h3>
+<p><strong>Answer:</strong> Set GPU limits/requests according to platform scheduler support, CPU/memory requests for preprocessors, topology/affinity, queue limits, PDB, and replica/surge settings.</p>
+<h3 id="q258-how-do-you-scale-an-embedding-service">Q258. How do you scale an embedding service?</h3>
+<p><strong>Answer:</strong> HPA on queue/RPS/latency/custom metrics; batch requests; cap concurrency; keep embedding model cache warm; and scale workers independently from API proxy.</p>
+<h3 id="q259-how-do-you-scale-a-queue-based-model-worker">Q259. How do you scale a queue-based model worker?</h3>
+<p><strong>Answer:</strong> Use KEDA/HPA based on queue backlog or lag, set max replica/lease limits, make jobs idempotent, handle poison messages, and scale node pools independently.</p>
+<h3 id="q260-how-do-you-deploy-an-llm-with-large-memory">Q260. How do you deploy an LLM with large memory?</h3>
+<p><strong>Answer:</strong> Use dedicated GPU/high-memory node pools, resource limits, model sharding/parallelism, KV-cache limits, PDB/readiness, preloading/warmup, and bounded concurrency.</p>
+<h3 id="q261-what-is-kubernetes-autoscaling-from-gpu-utilization">Q261. What is Kubernetes autoscaling from GPU utilization?</h3>
+<p><strong>Answer:</strong> GPU metrics can scale replicas but utilization alone may not reflect request queue or memory/KV pressure. Combine GPU, concurrency, queue depth, and latency signals.</p>
+<h3 id="q262-how-do-you-handle-node-gpu-failure">Q262. How do you handle node GPU failure?</h3>
+<p><strong>Answer:</strong> Detect pod OOM/crash, mark node unhealthy, drain/schedule elsewhere, alert with GPU/node/model details, and prevent over-scheduling. Replica capacity must survive loss.</p>
+<h3 id="q263-how-do-you-perform-model-deployment-without-downtime">Q263. How do you perform model deployment without downtime?</h3>
+<p><strong>Answer:</strong> Deploy a new pod/template/replicaset, wait for readiness, use rolling/canary traffic, drain old pods, and roll back. Keep API/data backward-compatible.</p>
+<h3 id="q264-how-do-you-manage-modelconfig-files-on-kubernetes">Q264. How do you manage model/config files on Kubernetes?</h3>
+<p><strong>Answer:</strong> Store small config in ConfigMaps and large artifacts in object storage or mounted volume. Download and verify artifacts into init containers or startup, and include digest/version checks.</p>
+<h3 id="q265-should-model-weights-be-baked-into-container-images">Q265. Should model weights be baked into container images?</h3>
+<p><strong>Answer:</strong> It is reproducible but creates large images and slow pulls. Separate immutable artifact storage is better for frequent model updates, but baked images simplify cold starts and offline operation.</p>
+<h3 id="q266-how-do-init-containers-help-ai-workloads">Q266. How do init containers help AI workloads?</h3>
+<p><strong>Answer:</strong> Init containers download/verify model artifacts, warm caches, or migrate state before app containers start. They should be bounded, retry-safe, and authenticated.</p>
+<h3 id="q267-how-do-you-isolate-tenants-on-kubernetes">Q267. How do you isolate tenants on Kubernetes?</h3>
+<p><strong>Answer:</strong> Use namespace/RBAC/network policy, tenant-specific secrets/endpoints, workload separation when required, and authorization at every retrieval/tool. Namespace alone is insufficient.</p>
+<h3 id="q268-how-do-you-deploy-rag-components">Q268. How do you deploy RAG components?</h3>
+<p><strong>Answer:</strong> Separate ingestion workers, vector database, reranker, API, and model serving. Apply independent autoscaling, storage ownership, retries, ACL, and data/index versioning.</p>
+<h3 id="q269-how-do-you-update-a-vector-index-safely">Q269. How do you update a vector index safely?</h3>
+<p><strong>Answer:</strong> Build in a new index version, validate retrieval metrics, switch reads atomically, retain rollback version, and reconcile stale/deleted documents. Re-embed only for compatible model changes.</p>
+<h3 id="q270-how-do-you-drain-long-running-llm-streams">Q270. How do you drain long-running LLM streams?</h3>
+<p><strong>Answer:</strong> Stop new traffic, wait or cancel active streams based on grace period, propagate termination through provider clients, flush telemetry, and use preStop to coordinate Service endpoint removal.</p>
+<h3 id="q271-what-are-pod-overhead-and-resource-requests">Q271. What are Pod overhead and resource requests?</h3>
+<p><strong>Answer:</strong> Pod overhead is runtime/sidecar capacity not directly in containers. Accurate request values prevent overpacking; limits prevent noisy neighbors.</p>
+<h3 id="q272-how-do-you-prevent-a-single-pod-from-exhausting-gpu-memory">Q272. How do you prevent a single pod from exhausting GPU memory?</h3>
+<p><strong>Answer:</strong> Set hard batch/context limits, concurrency sematics, memory reservations, dedicated GPU instances, and admission scheduling. Kubernetes memory limits do not always control accelerator VRAM.</p>
+<h3 id="q273-how-do-you-use-external-secrets-on-kubernetes">Q273. How do you use external secrets on Kubernetes?</h3>
+<p><strong>Answer:</strong> External Secrets, Secrets Store CSI, or cloud native providers synchronize authorized cloud secrets into Kubernetes or mount them directly. Grant only workload identities access.</p>
+<h3 id="q274-what-is-kubernetes-model-registry-integration">Q274. What is Kubernetes model registry integration?</h3>
+<p><strong>Answer:</strong> CI/CD resolves a model digest, verifies signature/metadata, deploys a pinned chart/image/artifact, records lineage, and promotes traffic with health checks.</p>
+<h3 id="q275-how-do-you-perform-blue-green-kubernetes-rollout">Q275. How do you perform blue-green Kubernetes rollout?</h3>
+<p><strong>Answer:</strong> Run separate deployments/services or revisions, validate green, switch ingress/service/traffic weight, keep old capacity for rollback, and reconcile config/data compatibility.</p>
+<hr>
+<h2 id="13-cicd-pipeline-questions">13. CI/CD Pipeline Questions</h2>
+<h3 id="q276-what-stages-should-an-ai-deployment-pipeline-include">Q276. What stages should an AI deployment pipeline include?</h3>
+<p><strong>Answer:</strong> Source/secret checks, dependency/model artifact build, unit/integration tests, quality evaluation, security scan/signing, environment promotion, infrastructure deploy, canary, and rollback.</p>
+<h3 id="q277-what-is-a-pipeline-agent">Q277. What is a pipeline agent?</h3>
+<p><strong>Answer:</strong> A pipeline agent executes CI jobs. It should be isolated, ephemeral, least-privileged, patched, and never contain reusable cloud secrets/model credentials.</p>
+<h3 id="q278-what-is-artifact-promotion">Q278. What is artifact promotion?</h3>
+<p><strong>Answer:</strong> The same signed, digest-pinned artifact moves between environments. Configuration changes rather than rebuilding code.</p>
+<h3 id="q279-what-is-a-deployment-approval">Q279. What is a deployment approval?</h3>
+<p><strong>Answer:</strong> A designated person/system approves promotion based on tests, risk, release window, owner, and policy. Automated gates should cover objective criteria.</p>
+<h3 id="q280-what-is-build-provenance">Q280. What is build provenance?</h3>
+<p><strong>Answer:</strong> Provenance identifies source commit, builder, dependencies, parameters, and steps. It supports audit and signing.</p>
+<h3 id="q281-what-is-attestation">Q281. What is attestation?</h3>
+<p><strong>Answer:</strong> Attestation is verifiable metadata asserting that a build/test/signature/scan occurred. Admission can evaluate attestations before deployment.</p>
+<h3 id="q282-what-is-binary-authorization">Q282. What is binary authorization?</h3>
+<p><strong>Answer:</strong> Binary Authorization requires images to be signed or satisfy attestation/policy before GKE deployment.</p>
+<h3 id="q283-what-is-supply-chain-levels-for-software-artifacts-slsa">Q283. What is supply-chain Levels for Software Artifacts (SLSA)?</h3>
+<p><strong>Answer:</strong> SLSA is a framework for progressively stronger build provenance and tamper resistance.</p>
+<h3 id="q284-what-is-a-protected-environment">Q284. What is a protected environment?</h3>
+<p><strong>Answer:</strong> It restricts who can deploy and whether approval, branch, or agent conditions are required. Production secrets should only be accessible in protected environments.</p>
+<h3 id="q285-what-is-a-pipeline-secret-leak">Q285. What is a pipeline secret leak?</h3>
+<p><strong>Answer:</strong> Credentials appear in logs, variables, artifacts, source, cache, or build context. Rotation, access review, secret scanning, and least privilege are immediate actions.</p>
+<h3 id="q286-what-is-a-cache-in-ci">Q286. What is a cache in CI?</h3>
+<p><strong>Answer:</strong> CI cache stores dependencies/build outputs for reuse. It must be keyed by lockfiles/environment and cannot serve production secrets or untrusted mutable artifacts.</p>
+<h3 id="q287-what-is-a-matrix-build">Q287. What is a matrix build?</h3>
+<p><strong>Answer:</strong> A matrix runs combinations of versions/platforms. It scales test coverage but must balance runtime and cost.</p>
+<h3 id="q288-what-is-trunk-based-versus-gitflow-deployment">Q288. What is trunk-based versus GitFlow deployment?</h3>
+<p><strong>Answer:</strong> Trunk-based development promotes small frequent changes to a mainline; GitFlow uses branches/releases. The delivery system and quality gates matter more than branch theology.</p>
+<h3 id="q289-what-is-a-deploy-freeze">Q289. What is a deploy freeze?</h3>
+<p><strong>Answer:</strong> A freeze restricts production changes during sensitive periods or incidents. It should be exception-based and time-bounded.</p>
+<h3 id="q290-what-is-post-deployment-verification">Q290. What is post-deployment verification?</h3>
+<p><strong>Answer:</strong> Tests and telemetry validate the deployed artifact after rollout. Failure should trigger canary rollback or escalation.</p>
+<hr>
+<h2 id="14-cost-and-capacity">14. Cost and Capacity</h2>
+<h3 id="q291-what-is-right-sizing">Q291. What is right-sizing?</h3>
+<p><strong>Answer:</strong> Right-sizing chooses resources that satisfy performance and reliability without excess cost. Measure CPU, memory, GPU, IOPS, P95 latency, and concurrency.</p>
+<h3 id="q292-what-is-autoscaling-versus-overprovisioning">Q292. What is autoscaling versus overprovisioning?</h3>
+<p><strong>Answer:</strong> Autoscaling changes capacity with demand. Overprovisioning reserves peak capacity continuously. Hybrid policies can protect tail latency while controlling cost.</p>
+<h3 id="q293-what-is-spotpreemptible-capacity">Q293. What is spot/preemptible capacity?</h3>
+<p><strong>Answer:</strong> Discounted capacity can stop without long notice. Use it for retraining, batch inference, or replica bursts with checkpointing and graceful disruption.</p>
+<h3 id="q294-what-is-reserved-or-committed-capacity">Q294. What is reserved or committed capacity?</h3>
+<p><strong>Answer:</strong> It discounts predictable baseline usage in exchange for commitment. Cover stable inference capacity before committing to peak/variable usage.</p>
+<h3 id="q295-what-is-cost-attribution">Q295. What is cost attribution?</h3>
+<p><strong>Answer:</strong> Cost attribution uses labels/accounts/project/tenant data to assign spend. Cloud usage alone may not represent model/token unit economics.</p>
+<h3 id="q296-what-is-finops">Q296. What is FinOps?</h3>
+<p><strong>Answer:</strong> FinOps is a practice of engineering, finance, and business accountability for cloud cost through forecasting, allocation, optimization, and policy.</p>
+<h3 id="q297-what-is-idle-gpu-waste">Q297. What is idle GPU waste?</h3>
+<p><strong>Answer:</strong> GPUs waste spend while replicas have no active requests or KV memory tails. Autoscale, pack workloads, use queue batching, or scale to zero where acceptable.</p>
+<h3 id="q298-what-is-headroom">Q298. What is headroom?</h3>
+<p><strong>Answer:</strong> Headroom is spare capacity for demand spikes and failure. It trades cost for availability and tail latency.</p>
+<hr>
+<h2 id="15-senior-level-scenario-questions">15. Senior-Level Scenario Questions</h2>
+<h3 id="q299-design-deployment-for-a-real-time-document-rag-service">Q299. Design deployment for a real-time document RAG service.</h3>
+<p><strong>Answer:</strong> Use a private API gateway/ingress, FastAPI pods, ingestion workers, search/RAG dependencies, model serving, queue if needed, identity/ACL, secret manager, tracing, and cache.</p>
+<p>Deploy retrieval and model versions independently, use index version metadata, shadow/canary releases, P95/SLO, circuit breakers, and rollback. Store no critical truth solely in vector indexes.</p>
+<h3 id="q300-design-deployment-for-a-batch-ml-scoring-pipeline">Q300. Design deployment for a batch ML scoring pipeline.</h3>
+<p><strong>Answer:</strong> Persist job input and idempotency key, queue jobs, autoscale workers, partition data, checkpoint progress, retry transient failures, dead-letter poison jobs, and atomically publish outputs.</p>
+<p>Use data/model contracts, lineage, artifact hashes, validation, cost/throughput metrics, and exact/at-least-once semantics appropriate to downstream storage.</p>
+<h3 id="q301-how-would-you-deploy-a-llm-to-gke-or-aks">Q301. How would you deploy a LLM to GKE or AKS?</h3>
+<p><strong>Answer:</strong> Pin artifact/digest, create GPU node pools, deploy API proxy and model workers, configure affinity/tolerations, readiness, concurrency, KV context limits, PDB/surge, and HPA by queue/latency.</p>
+<p>Use private network/registry/ingress, workload identity, secret manager, streaming cancellation, telemetry, cost/circuit fallback, and canary rollout.</p>
+<h3 id="q302-how-would-you-migrate-an-app-from-gcp-to-azure-or-vice-versa">Q302. How would you migrate an app from GCP to Azure or vice versa?</h3>
+<p><strong>Answer:</strong> Inventory identity, network, data, runtime, artifacts, secrets, CI/CD, logs, DNS, and dependencies. Build platform-independent interfaces and migration phases.</p>
+<p>Run dual-write/read or shadow traffic where required, reconcile data, preserve tenant identity, test DR and rollback, decommission last.</p>
+<h3 id="q303-how-would-you-investigate-a-pod-stuck-pending">Q303. How would you investigate a pod stuck Pending?</h3>
+<p><strong>Answer:</strong> Inspect pod events, scheduler status, node capacity, taints/tolerations, affinity, resource requests, PVC, admission, and node image pull. Use <code>kubectl describe pod</code> and cluster events.</p>
+<h3 id="q304-how-would-you-investigate-pod-crashloopbackoff">Q304. How would you investigate pod CrashLoopBackOff?</h3>
+<p><strong>Answer:</strong> Inspect current and previous logs, exit code, probes, startup sequence, memory/OOM, image/entrypoint, permissions, ConfigMap/Secret, and dependencies.</p>
+<h3 id="q305-how-would-you-respond-to-a-kubernetes-cluster-outage">Q305. How would you respond to a Kubernetes cluster outage?</h3>
+<p><strong>Answer:</strong> Protect service through fallback/degraded mode, inspect control plane/cluster events, connectivity, node health, API quota, DNS, and recent changes. Scale or drain only after root impact is understood.</p>
+<p>Restore capacity in safe order: control plane, nodes, networking, storage, workloads, ingress. Record timeline and verify SLO.</p>
+<h3 id="q306-how-would-you-choose-gkegcp-or-aksazure-for-a-company">Q306. How would you choose GKE/GCP or AKS/Azure for a company?</h3>
+<p><strong>Answer:</strong> Evaluate team/platform familiarity, existing contract/regions, network identity, managed AI ecosystem, GPU availability, compliance, cost, support, CI/CD, and disaster recovery.</p>
+<p>Prefer managed services for commodity needs and Kubernetes where workload/state/control requirements justify operations.</p>
+<h3 id="q307-how-would-you-deploy-a-new-model-without-downtime">Q307. How would you deploy a new model without downtime?</h3>
+<p><strong>Answer:</strong> Use immutable model artifact and version, shadow test, readiness/warm-up, canary/traffic split, guardrails, rollback artifact and index/prompt version, and post-deploy metrics.</p>
+<h3 id="q308-how-would-you-secure-an-ai-api-deployed-in-public-cloud">Q308. How would you secure an AI API deployed in public cloud?</h3>
+<p><strong>Answer:</strong> Authenticate identity, authorize tenant/resource, keep model workers private, use API gateway/WAF/rate limits, TLS, managed identity, secrets/KMS, private model access, network policies, input limits, output validation, prompt redaction, and audit logs.</p>
+<h3 id="q309-how-would-you-plan-multi-region-ai-deployment">Q309. How would you plan multi-region AI deployment?</h3>
+<p><strong>Answer:</strong> Define region latency, residency, RTO/RPO, active-passive versus active-active, global DNS/load balancing, replicated config/secrets/artifacts, vector/database consistency, model availability, and failover tests.</p>
+<h3 id="q310-how-would-you-explain-kubernetes-to-a-nontechnical-interviewer">Q310. How would you explain Kubernetes to a nontechnical interviewer?</h3>
+<p><strong>Answer:</strong> Kubernetes is an operating system for containers: it receives a desired state, finds capacity, starts workloads, monitors health, replaces failures, distributes traffic, and enables scaling/release safely.</p>
+<hr>
+<h2 id="16-rapid-review">16. Rapid Review</h2>
+<ul><li><strong>CI:</strong> validate source/build.</li><li><strong>CD:</strong> deliver/deploy validated artifacts.</li><li><strong>Artifact:</strong> immutable and digest-pinned.</li><li><strong>IaC:</strong> desired infrastructure in version control.</li><li><strong>Blue-green:</strong> switch environments.</li><li><strong>Canary:</strong> limited controlled rollout.</li><li><strong>Rolling:</strong> replace replicas progressively.</li><li><strong>Liveness:</strong> process restart health.</li><li><strong>Readiness:</strong> safe to receive traffic.</li><li><strong>Kubernetes Pod:</strong> smallest workload unit.</li><li><strong>Deployment:</strong> manages rolling replicas.</li><li><strong>Service:</strong> stable endpoint/load balance.</li><li><strong>Ingress:</strong> HTTP routing.</li><li><strong>ConfigMap:</strong> non-secret configuration.</li><li><strong>Secret:</strong> sensitive configuration; encryption beyond Base64.</li><li><strong>RBAC:</strong> Kubernetes authorization.</li><li><strong>IAM:</strong> cloud authorization.</li><li><strong>Workload identity:</strong> no embedded cloud keys.</li><li><strong>HPA:</strong> scale replicas.</li><li><strong>KEDA:</strong> event/queue scaling.</li><li><strong>PDB:</strong> limit voluntary disruptions.</li><li><strong>Helm:</strong> package and configure Kubernetes.</li><li><strong>GitOps:</strong> Git declarative desired state.</li><li><strong>SLO:</strong> target for measured service.</li><li><strong>Error budget:</strong> allowed unreliability.</li><li><strong>RTO:</strong> recovery time target.</li><li><strong>RPO:</strong> tolerable data-loss window.</li><li><strong>Cloud Run/Container Apps:</strong> managed stateless containers.</li><li><strong>GKE/AKS:</strong> Kubernetes control and flexibility.</li><li><strong>Vertex AI/Azure ML:</strong> managed model lifecycle.</li><li><strong>Artifact Registry/ACR:</strong> private OCI artifacts.</li><li><strong>Private Link/private endpoint:</strong> private PaaS access.</li><li><strong>Secret Manager/Key Vault:</strong> managed secrets.</li><li><strong>Pub/Sub/Service Bus:</strong> managed async messaging.</li><li><strong>Cloud Armor/Application Gateway:</strong> WAF/load protection.</li><li><strong>Binary Authorization/Azure Policy:</strong> deployment policy.</li><li><strong>GPU model:</strong> dedicated capacity, bounded concurrency, readiness and drain.</li></ul></div>
+    </article>
+  </main>
+  <footer class="site-footer"><span>AakStudy</span><span>Made for focused review, on any screen.</span></footer>
+</body>
+</html>

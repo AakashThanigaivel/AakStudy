@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="Practical RAG and system design interview notes.">
+  <title>Previous Interview - Practical · AakStudy</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/index.html" aria-label="AakStudy home"><span class="brand-mark">A</span><span>AakStudy</span></a>
+    <a class="home-link" href="/index.html">All topics <span aria-hidden="true">↗</span></a>
+  </header>
+  <nav class="topic-nav" aria-label="Study topics"><a href="/pages/ds-ml-ai.html">Data, ML &amp; AI</a><a href="/pages/python.html">Python</a><a href="/pages/rag.html">RAG &amp; Graph RAG</a><a href="/pages/llm-architecture.html">LLM Architecture</a><a href="/pages/langchain.html">LangChain &amp; LangGraph</a><a href="/pages/operations.html">Deployment &amp; Ops</a><a href="/pages/interview-theory.html">Interview Theory</a><a href="/pages/interview-practical.html" aria-current="page">Interview Practical</a><a href="/pages/work-experience.html">Work Experience</a></nav>
+  
+  <main class="reading-layout">
+    <aside class="toc"><p class="eyebrow">ON THIS PAGE</p><a class="toc-level-2" href="#1-why-use-rag-if-keyword-search-in-excel-already-works">1. Why use RAG if keyword search in Excel already works?</a><a class="toc-level-2" href="#2-how-do-you-build-rag-for-structured-and-unstructured-data">2. How do you build RAG for structured and unstructured data?</a><a class="toc-level-3" href="#general-rag-flow">General RAG flow</a><a class="toc-level-3" href="#unstructured-rag">Unstructured RAG</a><a class="toc-level-3" href="#structured-rag">Structured RAG</a><a class="toc-level-3" href="#mixed-structured-and-unstructured-rag">Mixed structured and unstructured RAG</a><a class="toc-level-3" href="#production-concerns">Production concerns</a></aside>
+    <article class="article">
+      <a class="back-link" href="/index.html">← All study topics</a>
+      <p class="eyebrow">STUDY GUIDE</p>
+      <h1>Previous Interview - Practical</h1>
+      <p class="article-intro">Practical RAG and system design interview notes.</p>
+      <div class="resource-row"><a class="button button-primary" href="/Previous_Interview_practical.pdf" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a><a class="button button-secondary" href="/Previous_Interview_practical.md" download>Download Markdown</a></div>
+      <div class="article-content"><h2 id="1-why-use-rag-if-keyword-search-in-excel-already-works">1. Why use RAG if keyword search in Excel already works?</h2>
+<p>Keyword search and RAG solve different problems:</p>
+<ul><li><strong>Excel keyword search</strong> finds rows or text containing the entered words. It works well when users know exact names, IDs, or phrases.</li><li><strong>RAG (Retrieval-Augmented Generation)</strong> retrieves relevant information from multiple or large knowledge sources, understands meaning, connects facts, and generates a natural-language answer with context and citations.</li></ul>
+<p>For example, an Excel search for <code>refund</code> returns every row containing that word, but RAG can answer:</p>
+<blockquote><p>“Which customer was affected by the refund delay, what policy applies, and what action should be taken?”</p></blockquote>
+<p>RAG is useful when queries are:</p>
+<ul><li>Semantic: <code>Which accounts are at risk?</code></li><li>Cross-document: <code>Compare this order with the supplier policy.</code></li><li>Conversational: <code>What changed since the previous response?</code></li><li>Long or vague: <code>Summarize issues affecting the European region.</code></li><li>Based on unstructured information such as PDFs, emails, policies, or notes.</li></ul>
+<p>If a workbook is small and the required result is always a predictable row or cell, formulas, filtering, PivotTables, or SQL-style table search may be simpler and more deterministic. RAG should not replace Excel calculations or database queries. A good architecture uses RAG/LLM orchestration around reliable deterministic retrieval.</p>
+<p>For Excel specifically, the best solution is often <strong>hybrid retrieval</strong>:</p>
+<ol><li>Read the workbook structure and preserve headers, sheet names, data types, and dates.</li><li>Use exact filters or keyword search for IDs and names.</li><li>Use semantic search for text descriptions and policies.</li><li>Run SQL or Python calculations for totals, comparisons, and aggregations.</li><li>Have the LLM explain the retrieved facts and cite the relevant sheet and cells.</li></ol>
+<h2 id="2-how-do-you-build-rag-for-structured-and-unstructured-data">2. How do you build RAG for structured and unstructured data?</h2>
+<h3 id="general-rag-flow">General RAG flow</h3>
+<pre><code class="language-text">Source documents/data
+        |
+        v
+Ingestion and validation
+        |
+        v
+Normalize + classify + chunk
+        |
+        v
+Index: vector store + metadata store / SQL
+        |
+        v
+User query + query routing
+        |
+        v
+Hybrid retrieval
+        |
+        v
+Prompt with retrieved context
+        |
+        v
+Grounded answer + citations</code></pre>
+<h3 id="unstructured-rag">Unstructured RAG</h3>
+<p>Unstructured sources include PDFs, Word documents, emails, web pages, images, transcripts, and scanned files.</p>
+<ol><li>Extract text using a document parser or OCR.</li><li>Preserve metadata such as source, title, page, section, date, and permissions.</li><li>Split text into meaningful chunks, ideally by headings or paragraphs rather than fixed character counts.</li><li>Add overlap where context can be split between chunks.</li><li>Generate embeddings for chunk text.</li><li>Store embeddings in a vector database and original text in an accessible content store.</li><li>Retrieve with semantic search, preferably combined with metadata filters and keyword search.</li><li>Pass only the most relevant chunks to the language model.</li><li>Generate an answer with page/document citations.</li></ol>
+<h3 id="structured-rag">Structured RAG</h3>
+<p>Structured sources include Excel, CSV, SQL databases, JSON, APIs, and tables.</p>
+<ol><li>Discover the schema: table names, columns, relationships, keys, units, and data types.</li><li>Store or index metadata separately from the table values.</li><li>Use exact lookups, SQL, filters, joins, aggregations, or Python for numerical operations.</li><li>Convert the natural-language question into a constrained SQL query or a predefined query function.</li><li>Validate generated SQL before execution:</li><li>Allow only approved tables.</li><li>Use parameterized values.</li><li>Reject destructive statements.</li><li>Add limits and enforce the user&#x27;s permissions.</li><li>Convert the query result into concise evidence.</li><li>Ask the LLM to explain the evidence rather than inventing missing values.</li></ol>
+<p>For Excel, generated SQL is not always appropriate because Excel is a workbook rather than a database. Sheet and column metadata can drive a safer query/filter plan, for example:</p>
+<pre><code class="language-python"># Conceptual example
+plan = {
+    &quot;sheet&quot;: &quot;Sales&quot;,
+    &quot;filters&quot;: {&quot;Region&quot;: &quot;Europe&quot;},
+    &quot;operations&quot;: [&quot;SUM(Revenue)&quot;, &quot;COUNT(OrderID)&quot;],
+    &quot;group_by&quot;: [&quot;Product&quot;],
+}</code></pre>
+<p>The application executes the plan using pandas or a database engine, validates the result, and then uses the LLM only for interpretation and response formatting.</p>
+<h3 id="mixed-structured-and-unstructured-rag">Mixed structured and unstructured RAG</h3>
+<p>Use a router to classify the query:</p>
+<ul><li>Financial calculation or row lookup: use SQL/spreadsheet tools.</li><li>Policy or explanatory answer: search documents.</li><li>Comparison across systems: retrieve both document and table evidence.</li><li>Follow-up question: preserve conversation context and resolve references.</li></ul>
+<p>Example:</p>
+<pre><code class="language-text">Question: &quot;Why did European sales decline, and what policy caused the discount?&quot;
+
+1. Query Sales data for European monthly revenue.
+2. Retrieve the relevant pricing/policy document.
+3. Retrieve supporting campaign or region documents.
+4. Combine the table values and citations.
+5. Ask the LLM to explain the relationship without changing any numbers.</code></pre>
+<h3 id="production-concerns">Production concerns</h3>
+<ul><li>Keep a distinction between embeddings and source-of-truth data.</li><li>Include source IDs and access-control metadata in every retrieved item.</li><li>Use chunk-level citations and return the original document/table location.</li><li>Evaluate retrieval separately from answer generation.</li><li>Measure answer relevance, grounding, latency, cost, and hallucination rate.</li><li>Re-index changed documents and handle deleted or superseded documents.</li><li>Do not send confidential data to an embedding or LLM provider unless approved.</li><li>Keep deterministic calculations outside the LLM when exact numbers are required.</li></ul></div>
+    </article>
+  </main>
+  <footer class="site-footer"><span>AakStudy</span><span>Made for focused review, on any screen.</span></footer>
+</body>
+</html>

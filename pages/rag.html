@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="Retrieval, Graph RAG, evaluation, and production patterns.">
+  <title>RAG and Graph RAG — Complete Interview Guide · AakStudy</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/index.html" aria-label="AakStudy home"><span class="brand-mark">A</span><span>AakStudy</span></a>
+    <a class="home-link" href="/index.html">All topics <span aria-hidden="true">↗</span></a>
+  </header>
+  <nav class="topic-nav" aria-label="Study topics"><a href="/pages/ds-ml-ai.html">Data, ML &amp; AI</a><a href="/pages/python.html">Python</a><a href="/pages/rag.html" aria-current="page">RAG &amp; Graph RAG</a><a href="/pages/llm-architecture.html">LLM Architecture</a><a href="/pages/langchain.html">LangChain &amp; LangGraph</a><a href="/pages/operations.html">Deployment &amp; Ops</a><a href="/pages/interview-theory.html">Interview Theory</a><a href="/pages/interview-practical.html">Interview Practical</a><a href="/pages/work-experience.html">Work Experience</a></nav>
+  
+  <main class="reading-layout">
+    <aside class="toc"><p class="eyebrow">ON THIS PAGE</p><a class="toc-level-2" href="#1-rag-fundamentals">1. RAG Fundamentals</a><a class="toc-level-3" href="#q1-what-is-rag">Q1. What is RAG?</a><a class="toc-level-3" href="#q2-why-use-rag-instead-of-fine-tuning">Q2. Why use RAG instead of fine-tuning?</a><a class="toc-level-3" href="#q3-what-is-the-rag-pipeline">Q3. What is the RAG pipeline?</a><a class="toc-level-3" href="#q4-what-are-the-two-main-rag-phases">Q4. What are the two main RAG phases?</a><a class="toc-level-3" href="#q5-what-is-an-embedding">Q5. What is an embedding?</a><a class="toc-level-3" href="#q6-what-is-semantic-search">Q6. What is semantic search?</a><a class="toc-level-3" href="#q7-what-is-lexical-search">Q7. What is lexical search?</a><a class="toc-level-3" href="#q8-what-is-hybrid-search">Q8. What is hybrid search?</a><a class="toc-level-3" href="#q9-what-is-dense-retrieval">Q9. What is dense retrieval?</a><a class="toc-level-3" href="#q10-what-is-sparse-retrieval">Q10. What is sparse retrieval?</a><a class="toc-level-3" href="#q11-what-is-an-index">Q11. What is an index?</a><a class="toc-level-3" href="#q12-what-is-retrieval-precision">Q12. What is retrieval precision?</a><a class="toc-level-3" href="#q13-what-is-retrieval-recall">Q13. What is retrieval recall?</a><a class="toc-level-3" href="#q14-what-is-ndcg">Q14. What is NDCG?</a><a class="toc-level-3" href="#q15-what-is-mrr">Q15. What is MRR?</a><a class="toc-level-3" href="#q16-what-is-hit-rate">Q16. What is hit rate?</a><a class="toc-level-3" href="#q17-what-is-groundedness">Q17. What is groundedness?</a><a class="toc-level-3" href="#q18-what-is-faithfulness">Q18. What is faithfulness?</a><a class="toc-level-3" href="#q19-what-is-citation-fidelity">Q19. What is citation fidelity?</a><a class="toc-level-3" href="#q20-what-is-answer-relevance">Q20. What is answer relevance?</a><a class="toc-level-2" href="#2-document-ingestion-and-chunking">2. Document Ingestion and Chunking</a><a class="toc-level-3" href="#q21-what-is-ingestion">Q21. What is ingestion?</a><a class="toc-level-3" href="#q22-why-is-parsing-critical">Q22. Why is parsing critical?</a><a class="toc-level-3" href="#q23-what-is-ocr">Q23. What is OCR?</a><a class="toc-level-3" href="#q24-what-is-chunking">Q24. What is chunking?</a><a class="toc-level-3" href="#q25-what-is-fixed-size-chunking">Q25. What is fixed-size chunking?</a><a class="toc-level-3" href="#q26-what-is-recursive-chunking">Q26. What is recursive chunking?</a><a class="toc-level-3" href="#q27-what-is-structure-aware-chunking">Q27. What is structure-aware chunking?</a><a class="toc-level-3" href="#q28-what-is-chunk-overlap">Q28. What is chunk overlap?</a><a class="toc-level-3" href="#q29-how-do-you-choose-chunk-size">Q29. How do you choose chunk size?</a><a class="toc-level-3" href="#q30-what-is-parent-child-chunking">Q30. What is parent-child chunking?</a><a class="toc-level-3" href="#q31-what-is-multi-vector-retrieval">Q31. What is multi-vector retrieval?</a><a class="toc-level-3" href="#q32-what-is-document-deduplication">Q32. What is document deduplication?</a><a class="toc-level-3" href="#q33-what-is-metadata">Q33. What is metadata?</a><a class="toc-level-3" href="#q34-why-is-metadata-filtering-important">Q34. Why is metadata filtering important?</a><a class="toc-level-3" href="#q35-what-is-document-freshness">Q35. What is document freshness?</a><a class="toc-level-3" href="#q36-what-is-incremental-indexing">Q36. What is incremental indexing?</a><a class="toc-level-3" href="#q37-what-is-a-delete-tombstone">Q37. What is a delete tombstone?</a><a class="toc-level-3" href="#q38-what-is-content-normalization">Q38. What is content normalization?</a><a class="toc-level-3" href="#q39-what-is-a-document-quality-gate">Q39. What is a document quality gate?</a><a class="toc-level-2" href="#3-embeddings-and-vector-search">3. Embeddings and Vector Search</a><a class="toc-level-3" href="#q40-what-makes-a-good-embedding-model">Q40. What makes a good embedding model?</a><a class="toc-level-3" href="#q41-what-is-cosine-similarity">Q41. What is cosine similarity?</a><a class="toc-level-3" href="#q42-what-is-dot-product-similarity">Q42. What is dot product similarity?</a><a class="toc-level-3" href="#q43-what-is-euclidean-distance">Q43. What is Euclidean distance?</a><a class="toc-level-3" href="#q44-what-is-ann">Q44. What is ANN?</a><a class="toc-level-3" href="#q45-what-is-hnsw">Q45. What is HNSW?</a><a class="toc-level-3" href="#q46-what-is-ivf">Q46. What is IVF?</a><a class="toc-level-3" href="#q47-what-is-quantization-in-vector-search">Q47. What is quantization in vector search?</a><a class="toc-level-3" href="#q48-what-is-index-recall">Q48. What is index recall?</a><a class="toc-level-3" href="#q49-what-is-re-ranking-in-vector-rag">Q49. What is re-ranking in vector RAG?</a><a class="toc-level-3" href="#q50-what-is-embedding-drift">Q50. What is embedding drift?</a><a class="toc-level-3" href="#q51-why-not-mix-embedding-models-in-one-index">Q51. Why not mix embedding models in one index?</a><a class="toc-level-3" href="#q52-what-is-a-vector-dimension">Q52. What is a vector dimension?</a><a class="toc-level-3" href="#q53-what-is-zero-vector-or-null-embedding">Q53. What is zero-vector or null embedding?</a><a class="toc-level-3" href="#q54-what-is-a-vector-database">Q54. What is a vector database?</a><a class="toc-level-3" href="#q55-should-rag-use-a-dedicated-vector-database">Q55. Should RAG use a dedicated vector database?</a><a class="toc-level-2" href="#4-hybrid-multi-stage-and-advanced-retrieval">4. Hybrid, Multi-Stage, and Advanced Retrieval</a><a class="toc-level-3" href="#q56-what-is-hybrid-ranking">Q56. What is hybrid ranking?</a><a class="toc-level-3" href="#q57-what-is-reciprocal-rank-fusion">Q57. What is reciprocal rank fusion?</a><a class="toc-level-3" href="#q58-what-is-weighted-fusion">Q58. What is weighted fusion?</a><a class="toc-level-3" href="#q59-what-is-learned-fusion">Q59. What is learned fusion?</a><a class="toc-level-3" href="#q60-what-is-query-rewriting">Q60. What is query rewriting?</a><a class="toc-level-3" href="#q61-what-is-a-conversational-query">Q61. What is a conversational query?</a><a class="toc-level-3" href="#q62-what-is-hyde">Q62. What is HyDE?</a><a class="toc-level-3" href="#q63-what-is-multi-query-retrieval">Q63. What is multi-query retrieval?</a><a class="toc-level-3" href="#q64-what-is-step-back-prompting">Q64. What is step-back prompting?</a><a class="toc-level-3" href="#q65-what-is-a-routing-retriever">Q65. What is a routing retriever?</a><a class="toc-level-3" href="#q66-what-is-query-decomposition">Q66. What is query decomposition?</a><a class="toc-level-3" href="#q67-what-is-iterative-retrieval">Q67. What is iterative retrieval?</a><a class="toc-level-3" href="#q68-what-is-an-evidence-sufficiency-check">Q68. What is an evidence sufficiency check?</a><a class="toc-level-3" href="#q69-what-is-answer-abstention">Q69. What is answer abstention?</a><a class="toc-level-3" href="#q70-what-is-reranking-with-a-cross-encoder">Q70. What is reranking with a cross-encoder?</a><a class="toc-level-3" href="#q71-what-is-late-interaction-retrieval">Q71. What is late interaction retrieval?</a><a class="toc-level-3" href="#q72-what-is-sparse-learned-retrieval">Q72. What is sparse learned retrieval?</a><a class="toc-level-3" href="#q73-what-is-table-retrieval">Q73. What is table retrieval?</a><a class="toc-level-3" href="#q74-what-is-code-retrieval">Q74. What is code retrieval?</a><a class="toc-level-3" href="#q75-what-is-long-document-retrieval">Q75. What is long-document retrieval?</a><a class="toc-level-2" href="#5-generation-and-context-construction">5. Generation and Context Construction</a><a class="toc-level-3" href="#q76-what-is-context-assembly">Q76. What is context assembly?</a><a class="toc-level-3" href="#q77-what-is-lost-in-the-middle">Q77. What is lost in the middle?</a><a class="toc-level-3" href="#q78-what-is-prompt-bloat">Q78. What is prompt bloat?</a><a class="toc-level-3" href="#q79-what-is-evidence-conflict-handling">Q79. What is evidence conflict handling?</a><a class="toc-level-3" href="#q80-what-is-source-authority-ranking">Q80. What is source authority ranking?</a><a class="toc-level-3" href="#q81-what-is-a-context-window-budget">Q81. What is a context window budget?</a><a class="toc-level-3" href="#q82-what-is-claim-level-generation">Q82. What is claim-level generation?</a><a class="toc-level-3" href="#q83-what-is-a-citation-format">Q83. What is a citation format?</a><a class="toc-level-3" href="#q84-what-is-inline-citation-enforcement">Q84. What is inline citation enforcement?</a><a class="toc-level-3" href="#q85-what-is-extractive-versus-generative-rag">Q85. What is extractive versus generative RAG?</a><a class="toc-level-3" href="#q86-what-is-the-system-prompt-role-in-rag">Q86. What is the system prompt role in RAG?</a><a class="toc-level-3" href="#q87-what-is-prompt-injection-in-rag">Q87. What is prompt injection in RAG?</a><a class="toc-level-3" href="#q88-how-do-you-reduce-hallucinations-in-rag">Q88. How do you reduce hallucinations in RAG?</a><a class="toc-level-3" href="#q89-what-is-hallucination-in-rag">Q89. What is hallucination in RAG?</a><a class="toc-level-3" href="#q90-what-is-contradiction-detection">Q90. What is contradiction detection?</a><a class="toc-level-2" href="#6-rag-evaluation">6. RAG Evaluation</a><a class="toc-level-3" href="#q91-how-do-you-evaluate-rag">Q91. How do you evaluate RAG?</a><a class="toc-level-3" href="#q92-what-is-a-retrieval-evaluation-dataset">Q92. What is a retrieval evaluation dataset?</a><a class="toc-level-3" href="#q93-what-is-an-answer-evaluation-dataset">Q93. What is an answer evaluation dataset?</a><a class="toc-level-3" href="#q94-what-is-context-precision">Q94. What is context precision?</a><a class="toc-level-3" href="#q95-what-is-context-recall">Q95. What is context recall?</a><a class="toc-level-3" href="#q96-what-is-answer-correctness">Q96. What is answer correctness?</a><a class="toc-level-3" href="#q97-what-is-an-llm-as-a-judge">Q97. What is an LLM-as-a-judge?</a><a class="toc-level-3" href="#q98-what-is-human-evaluation">Q98. What is human evaluation?</a><a class="toc-level-3" href="#q99-what-is-a-rubric-for-rag">Q99. What is a rubric for RAG?</a><a class="toc-level-3" href="#q100-what-is-a-blind-evaluation">Q100. What is a blind evaluation?</a><a class="toc-level-3" href="#q101-what-are-rag-slices">Q101. What are RAG slices?</a><a class="toc-level-3" href="#q102-what-is-negative-retrieval-testing">Q102. What is negative retrieval testing?</a><a class="toc-level-3" href="#q103-what-is-adversarial-rag-testing">Q103. What is adversarial RAG testing?</a><a class="toc-level-3" href="#q104-how-do-you-measure-latency-in-rag">Q104. How do you measure latency in RAG?</a><a class="toc-level-3" href="#q105-how-do-you-measure-rag-cost">Q105. How do you measure RAG cost?</a><a class="toc-level-2" href="#7-rag-security-privacy-and-operations">7. RAG Security, Privacy, and Operations</a><a class="toc-level-3" href="#q106-how-do-you-prevent-cross-tenant-retrieval">Q106. How do you prevent cross-tenant retrieval?</a><a class="toc-level-3" href="#q107-what-is-authorization-aware-chunking">Q107. What is authorization-aware chunking?</a><a class="toc-level-3" href="#q108-what-is-metadata-poisoning">Q108. What is metadata poisoning?</a><a class="toc-level-3" href="#q109-how-do-you-secure-the-ingestion-pipeline">Q109. How do you secure the ingestion pipeline?</a><a class="toc-level-3" href="#q110-what-is-rag-prompt-leakage">Q110. What is RAG prompt leakage?</a><a class="toc-level-3" href="#q111-how-do-you-cache-rag-safely">Q111. How do you cache RAG safely?</a><a class="toc-level-3" href="#q112-what-is-cache-invalidation-in-rag">Q112. What is cache invalidation in RAG?</a><a class="toc-level-3" href="#q113-what-is-index-drift">Q113. What is index drift?</a><a class="toc-level-3" href="#q114-what-is-retrieval-fallback">Q114. What is retrieval fallback?</a><a class="toc-level-3" href="#q115-what-is-graceful-degradation-for-rag">Q115. What is graceful degradation for RAG?</a><a class="toc-level-3" href="#q116-what-is-a-rag-circuit-breaker">Q116. What is a RAG circuit breaker?</a><a class="toc-level-3" href="#q117-how-do-you-monitor-rag-in-production">Q117. How do you monitor RAG in production?</a><a class="toc-level-3" href="#q118-what-is-document-deletion-in-rag">Q118. What is document deletion in RAG?</a><a class="toc-level-3" href="#q119-what-is-auditability-in-rag">Q119. What is auditability in RAG?</a><a class="toc-level-2" href="#8-clear-rag-reference-architecture">8. Clear RAG Reference Architecture</a><a class="toc-level-3" href="#q120-draw-the-rag-architecture">Q120. Draw the RAG architecture.</a><a class="toc-level-3" href="#q121-what-are-rag-component-responsibilities">Q121. What are RAG component responsibilities?</a><a class="toc-level-3" href="#q122-what-does-a-production-rag-data-flow-look-like">Q122. What does a production RAG data flow look like?</a><a class="toc-level-3" href="#q123-how-do-you-keep-rag-indexes-authoritative">Q123. How do you keep RAG indexes authoritative?</a><a class="toc-level-3" href="#q124-how-do-you-deploy-rag-incrementally">Q124. How do you deploy RAG incrementally?</a><a class="toc-level-2" href="#9-graph-rag-fundamentals">9. Graph RAG Fundamentals</a><a class="toc-level-3" href="#q125-what-is-graph-rag">Q125. What is Graph RAG?</a><a class="toc-level-3" href="#q126-what-is-a-knowledge-graph">Q126. What is a knowledge graph?</a><a class="toc-level-3" href="#q127-what-is-an-ontology">Q127. What is an ontology?</a><a class="toc-level-3" href="#q128-what-is-a-triple">Q128. What is a triple?</a><a class="toc-level-3" href="#q129-what-is-entity-extraction">Q129. What is entity extraction?</a><a class="toc-level-3" href="#q130-what-is-relation-extraction">Q130. What is relation extraction?</a><a class="toc-level-3" href="#q131-what-is-entity-resolution">Q131. What is entity resolution?</a><a class="toc-level-3" href="#q132-what-is-coreference-resolution">Q132. What is coreference resolution?</a><a class="toc-level-3" href="#q133-what-is-graph-schema">Q133. What is graph schema?</a><a class="toc-level-3" href="#q134-what-is-property-graph-versus-rdf">Q134. What is property graph versus RDF?</a><a class="toc-level-3" href="#q135-what-is-graph-rag-retrieval">Q135. What is Graph RAG retrieval?</a><a class="toc-level-3" href="#q136-what-is-local-graph-rag">Q136. What is local Graph RAG?</a><a class="toc-level-3" href="#q137-what-is-global-graph-rag">Q137. What is global Graph RAG?</a><a class="toc-level-3" href="#q138-what-is-a-community-in-graph-rag">Q138. What is a community in Graph RAG?</a><a class="toc-level-3" href="#q139-what-is-hierarchical-graph-rag">Q139. What is hierarchical Graph RAG?</a><a class="toc-level-3" href="#q140-what-is-graph-rags-main-advantage">Q140. What is Graph RAG&#x27;s main advantage?</a><a class="toc-level-3" href="#q141-what-is-graph-rags-main-risk">Q141. What is Graph RAG&#x27;s main risk?</a><a class="toc-level-3" href="#q142-can-graph-rag-replace-vector-rag">Q142. Can Graph RAG replace vector RAG?</a><a class="toc-level-2" href="#10-graph-construction">10. Graph Construction</a><a class="toc-level-3" href="#q143-what-are-the-graph-rag-indexing-stages">Q143. What are the Graph RAG indexing stages?</a><a class="toc-level-3" href="#q144-what-is-a-graph-index">Q144. What is a graph index?</a><a class="toc-level-3" href="#q145-what-is-a-text-to-graph-pipeline">Q145. What is a text-to-graph pipeline?</a><a class="toc-level-3" href="#q146-how-do-you-control-llm-graph-extraction">Q146. How do you control LLM graph extraction?</a><a class="toc-level-3" href="#q147-what-is-graph-extraction-hallucination">Q147. What is graph extraction hallucination?</a><a class="toc-level-3" href="#q148-how-do-you-ground-graph-edges">Q148. How do you ground graph edges?</a><a class="toc-level-3" href="#q149-what-is-graph-confidence">Q149. What is graph confidence?</a><a class="toc-level-3" href="#q150-what-is-temporal-graph-modeling">Q150. What is temporal graph modeling?</a><a class="toc-level-3" href="#q151-what-is-bi-temporal-graph-data">Q151. What is bi-temporal graph data?</a><a class="toc-level-3" href="#q152-what-is-graph-provenance">Q152. What is graph provenance?</a><a class="toc-level-3" href="#q153-what-is-graph-lineage">Q153. What is graph lineage?</a><a class="toc-level-3" href="#q154-what-is-graph-deduplication">Q154. What is graph deduplication?</a><a class="toc-level-3" href="#q155-what-is-contradiction-handling-in-graph-construction">Q155. What is contradiction handling in graph construction?</a><a class="toc-level-3" href="#q156-what-is-graph-reconciliation">Q156. What is graph reconciliation?</a><a class="toc-level-3" href="#q157-what-is-community-detection">Q157. What is community detection?</a><a class="toc-level-3" href="#q158-what-is-community-summarization">Q158. What is community summarization?</a><a class="toc-level-3" href="#q159-what-is-a-global-answer-map-reduce">Q159. What is a global answer map-reduce?</a><a class="toc-level-3" href="#q160-what-is-graph-path-retrieval">Q160. What is graph path retrieval?</a><a class="toc-level-2" href="#11-graph-rag-retrieval">11. Graph RAG Retrieval</a><a class="toc-level-3" href="#q161-what-is-seed-entity-retrieval">Q161. What is seed entity retrieval?</a><a class="toc-level-3" href="#q162-what-is-k-hop-traversal">Q162. What is k-hop traversal?</a><a class="toc-level-3" href="#q163-what-is-relation-aware-retrieval">Q163. What is relation-aware retrieval?</a><a class="toc-level-3" href="#q164-what-is-subgraph-retrieval">Q164. What is subgraph retrieval?</a><a class="toc-level-3" href="#q165-what-is-path-ranking">Q165. What is path ranking?</a><a class="toc-level-3" href="#q166-what-is-graph-traversal-versus-vector-search">Q166. What is graph traversal versus vector search?</a><a class="toc-level-3" href="#q167-what-is-text-to-cypher">Q167. What is text-to-Cypher?</a><a class="toc-level-3" href="#q168-what-is-text-to-sparql">Q168. What is text-to-SPARQL?</a><a class="toc-level-3" href="#q169-how-do-you-prevent-graph-query-injection">Q169. How do you prevent graph query injection?</a><a class="toc-level-3" href="#q170-what-is-graph-summarization-retrieval">Q170. What is graph summarization retrieval?</a><a class="toc-level-3" href="#q171-what-is-drift-in-graph-retrieval">Q171. What is drift in graph retrieval?</a><a class="toc-level-3" href="#q172-what-is-graph-acl">Q172. What is graph ACL?</a><a class="toc-level-3" href="#q173-how-do-you-prevent-traversal-from-bypassing-acl">Q173. How do you prevent traversal from bypassing ACL?</a><a class="toc-level-3" href="#q174-what-is-graph-re-ranking">Q174. What is graph re-ranking?</a><a class="toc-level-2" href="#12-graph-rag-evaluation">12. Graph RAG Evaluation</a><a class="toc-level-3" href="#q175-how-do-you-evaluate-graph-rag">Q175. How do you evaluate Graph RAG?</a><a class="toc-level-3" href="#q176-what-is-graph-extraction-precision">Q176. What is graph extraction precision?</a><a class="toc-level-3" href="#q177-what-is-graph-extraction-recall">Q177. What is graph extraction recall?</a><a class="toc-level-3" href="#q178-what-is-entity-resolution-quality">Q178. What is entity resolution quality?</a><a class="toc-level-3" href="#q179-what-is-graph-answer-relevance">Q179. What is graph answer relevance?</a><a class="toc-level-3" href="#q180-what-is-path-correctness">Q180. What is path correctness?</a><a class="toc-level-3" href="#q181-what-is-community-summary-quality">Q181. What is community summary quality?</a><a class="toc-level-3" href="#q182-what-is-global-graph-rag-recall">Q182. What is global Graph RAG recall?</a><a class="toc-level-3" href="#q183-what-is-graph-query-correctness">Q183. What is graph query correctness?</a><a class="toc-level-3" href="#q184-what-is-graph-hallucination">Q184. What is graph hallucination?</a><a class="toc-level-3" href="#q185-how-do-you-test-temporal-graph-rag">Q185. How do you test temporal Graph RAG?</a><a class="toc-level-3" href="#q186-how-do-you-test-global-graph-rag">Q186. How do you test global Graph RAG?</a><a class="toc-level-2" href="#13-graph-rag-architecture">13. Graph RAG Architecture</a><a class="toc-level-3" href="#q187-give-the-graph-rag-reference-architecture">Q187. Give the Graph RAG reference architecture.</a><a class="toc-level-3" href="#q188-what-are-graph-rag-components">Q188. What are Graph RAG components?</a><a class="toc-level-3" href="#q189-what-does-the-graph-rag-query-flow-look-like">Q189. What does the Graph RAG query flow look like?</a><a class="toc-level-3" href="#q190-what-does-the-graph-rag-indexing-flow-look-like">Q190. What does the Graph RAG indexing flow look like?</a><a class="toc-level-3" href="#q191-how-do-you-maintain-graph-rag-freshness">Q191. How do you maintain Graph RAG freshness?</a><a class="toc-level-3" href="#q192-how-do-you-scale-graph-construction">Q192. How do you scale graph construction?</a><a class="toc-level-3" href="#q193-how-do-you-scale-graph-querying">Q193. How do you scale graph querying?</a><a class="toc-level-3" href="#q194-what-is-a-hybrid-rag-plus-graph-rag-architecture">Q194. What is a hybrid RAG plus Graph RAG architecture?</a><a class="toc-level-3" href="#q195-when-should-graph-rag-be-used">Q195. When should Graph RAG be used?</a><a class="toc-level-3" href="#q196-when-should-graph-rag-not-be-used">Q196. When should Graph RAG not be used?</a><a class="toc-level-3" href="#q197-what-is-a-graph-plus-vector-retrieval-architecture-alternative">Q197. What is a graph plus vector retrieval architecture alternative?</a><a class="toc-level-3" href="#q198-what-is-graph-rags-system-of-record">Q198. What is Graph RAG&#x27;s system of record?</a><a class="toc-level-2" href="#14-graph-rag-implementation-choices">14. Graph RAG Implementation Choices</a><a class="toc-level-3" href="#q199-which-graph-database-should-i-choose">Q199. Which graph database should I choose?</a><a class="toc-level-3" href="#q200-when-use-neo4j">Q200. When use Neo4j?</a><a class="toc-level-3" href="#q201-what-is-a-graph-schema-migration">Q201. What is a graph schema migration?</a><a class="toc-level-3" href="#q202-what-is-incremental-graph-update">Q202. What is incremental graph update?</a><a class="toc-level-3" href="#q203-what-is-graph-snapshot-deployment">Q203. What is graph snapshot deployment?</a><a class="toc-level-3" href="#q204-what-is-graph-edge-invalidation">Q204. What is graph edge invalidation?</a><a class="toc-level-3" href="#q205-what-is-a-graph-cache">Q205. What is a graph cache?</a><a class="toc-level-3" href="#q206-what-is-graph-cache-poisoning">Q206. What is graph cache poisoning?</a><a class="toc-level-3" href="#q207-what-is-graph-data-governance">Q207. What is graph data governance?</a><a class="toc-level-3" href="#q208-what-is-graph-explainability">Q208. What is graph explainability?</a><a class="toc-level-2" href="#15-advanced-graph-rag">15. Advanced Graph RAG</a><a class="toc-level-3" href="#q209-what-is-a-temporal-graph-rag-query">Q209. What is a temporal Graph RAG query?</a><a class="toc-level-3" href="#q210-what-is-a-bitemporal-graph-query">Q210. What is a bitemporal graph query?</a><a class="toc-level-3" href="#q211-what-is-hierarchical-graph-retrieval">Q211. What is hierarchical graph retrieval?</a><a class="toc-level-3" href="#q212-what-is-a-graph-community-report">Q212. What is a graph community report?</a><a class="toc-level-3" href="#q213-what-is-graphrag-vs-graph-rag">Q213. What is GraphRAG vs Graph RAG?</a><a class="toc-level-3" href="#q214-what-is-graph-neural-retrieval">Q214. What is graph neural retrieval?</a><a class="toc-level-3" href="#q215-what-is-knowledge-graph-completion">Q215. What is knowledge graph completion?</a><a class="toc-level-3" href="#q216-what-is-graph-embedding">Q216. What is graph embedding?</a><a class="toc-level-3" href="#q217-what-is-heterogeneous-graph">Q217. What is heterogeneous graph?</a><a class="toc-level-3" href="#q218-what-is-hypergraph">Q218. What is hypergraph?</a><a class="toc-level-3" href="#q219-what-is-graph-partitioning">Q219. What is graph partitioning?</a><a class="toc-level-3" href="#q220-what-is-graph-sharding">Q220. What is graph sharding?</a><a class="toc-level-3" href="#q221-what-is-graph-consistency">Q221. What is graph consistency?</a><a class="toc-level-3" href="#q222-what-is-graph-lineage-at-query-time">Q222. What is graph lineage at query time?</a><a class="toc-level-2" href="#16-production-and-senior-scenarios">16. Production and Senior Scenarios</a><a class="toc-level-3" href="#q223-design-enterprise-rag-for-10-million-documents">Q223. Design enterprise RAG for 10 million documents.</a><a class="toc-level-3" href="#q224-design-rag-for-highly-regulated-documents">Q224. Design RAG for highly regulated documents.</a><a class="toc-level-3" href="#q225-design-rag-for-low-latency-customer-support">Q225. Design RAG for low-latency customer support.</a><a class="toc-level-3" href="#q226-design-rag-for-noisy-pdfs">Q226. Design RAG for noisy PDFs.</a><a class="toc-level-3" href="#q227-design-graph-rag-for-a-pharmaceutical-knowledge-base">Q227. Design Graph RAG for a pharmaceutical knowledge base.</a><a class="toc-level-3" href="#q228-design-graph-rag-for-incident-management">Q228. Design Graph RAG for incident management.</a><a class="toc-level-3" href="#q229-design-graph-rag-for-contracts">Q229. Design Graph RAG for contracts.</a><a class="toc-level-3" href="#q230-how-do-you-migrate-vector-rag-to-graph-rag">Q230. How do you migrate vector RAG to Graph RAG?</a><a class="toc-level-3" href="#q231-how-do-you-choose-rag-versus-graph-rag">Q231. How do you choose RAG versus Graph RAG?</a><a class="toc-level-3" href="#q232-how-do-you-detect-stale-rag-content">Q232. How do you detect stale RAG content?</a><a class="toc-level-3" href="#q233-how-do-you-handle-conflicting-rag-sources">Q233. How do you handle conflicting RAG sources?</a><a class="toc-level-3" href="#q234-how-do-you-roll-back-rag">Q234. How do you roll back RAG?</a><a class="toc-level-3" href="#q235-how-do-you-roll-back-graph-rag">Q235. How do you roll back Graph RAG?</a><a class="toc-level-3" href="#q236-how-do-you-handle-a-rag-retrieval-outage">Q236. How do you handle a RAG retrieval outage?</a><a class="toc-level-3" href="#q237-how-do-you-handle-graph-database-outage">Q237. How do you handle graph database outage?</a><a class="toc-level-3" href="#q238-how-do-you-prevent-rag-cost-explosion">Q238. How do you prevent RAG cost explosion?</a><a class="toc-level-3" href="#q239-how-do-you-prevent-graph-rag-extraction-cost-explosion">Q239. How do you prevent Graph RAG extraction cost explosion?</a><a class="toc-level-3" href="#q240-how-do-you-debug-poor-rag-quality">Q240. How do you debug poor RAG quality?</a><a class="toc-level-3" href="#q241-how-do-you-debug-poor-graph-rag-quality">Q241. How do you debug poor Graph RAG quality?</a><a class="toc-level-2" href="#17-rag-interview-coding-and-design-answers">17. RAG Interview Coding and Design Answers</a><a class="toc-level-3" href="#q242-implement-a-basic-rag-api-flow-in-python">Q242. Implement a basic RAG API flow in Python.</a><a class="toc-level-3" href="#q243-how-do-you-implement-chunk-metadata">Q243. How do you implement chunk metadata?</a><a class="toc-level-3" href="#q244-how-do-you-implement-retrieval-and-rerank">Q244. How do you implement retrieval and rerank?</a><a class="toc-level-3" href="#q245-how-do-you-implement-graph-rag-extraction-output">Q245. How do you implement Graph RAG extraction output?</a><a class="toc-level-3" href="#q246-how-do-you-implement-text-to-cypher-safely">Q246. How do you implement text-to-Cypher safely?</a><a class="toc-level-3" href="#q247-how-do-you-implement-subgraph-context-assembly">Q247. How do you implement subgraph context assembly?</a><a class="toc-level-2" href="#18-rapid-interview-review">18. Rapid Interview Review</a></aside>
+    <article class="article">
+      <a class="back-link" href="/index.html">← All study topics</a>
+      <p class="eyebrow">STUDY GUIDE</p>
+      <h1>RAG and Graph RAG — Complete Interview Guide</h1>
+      <p class="article-intro">Retrieval, Graph RAG, evaluation, and production patterns.</p>
+      <div class="resource-row"><a class="button button-primary" href="/RAG&GRAPHRAG.pdf" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a><a class="button button-secondary" href="/RAG&GRAPHRAG.md" download>Download Markdown</a></div>
+      <div class="article-content"><blockquote><p>Scope: basic to advanced vector RAG and Graph RAG concepts, clear reference architectures, implementation patterns, evaluation, security, scaling, failure modes, and system-design answers.</p></blockquote>
+<hr>
+<h2 id="1-rag-fundamentals">1. RAG Fundamentals</h2>
+<h3 id="q1-what-is-rag">Q1. What is RAG?</h3>
+<p><strong>Answer:</strong> Retrieval-Augmented Generation combines retrieval of relevant external context with generation. The model answers using retrieved evidence instead of relying only on training memory.</p>
+<p>RAG is useful for private, changing, or citeable knowledge. It does not itself provide truth, authorization, or freshness.</p>
+<h3 id="q2-why-use-rag-instead-of-fine-tuning">Q2. Why use RAG instead of fine-tuning?</h3>
+<p><strong>Answer:</strong> RAG updates knowledge by changing documents/indexes and usually provides source citations. Fine-tuning changes model behavior or style and is expensive to update. RAG is generally preferred for enterprise facts; fine-tuning is useful for stable format, tone, domain behavior, or specialized reasoning.</p>
+<h3 id="q3-what-is-the-rag-pipeline">Q3. What is the RAG pipeline?</h3>
+<p><strong>Answer:</strong> Ingest documents → parse/clean → chunk → embed → index → retrieve → rerank/filter → assemble context → generate → verify/cite → cache/log/observe.</p>
+<h3 id="q4-what-are-the-two-main-rag-phases">Q4. What are the two main RAG phases?</h3>
+<p><strong>Answer:</strong> <strong>Offline indexing:</strong> document ingestion, parsing, chunking, embedding, metadata, and indexing. <strong>Online querying:</strong> query transformation, retrieval, reranking, generation, grounding, and response.</p>
+<h3 id="q5-what-is-an-embedding">Q5. What is an embedding?</h3>
+<p><strong>Answer:</strong> An embedding is a dense vector representing semantic meaning. Similar concepts have more similar vectors according to the embedding model and metric.</p>
+<h3 id="q6-what-is-semantic-search">Q6. What is semantic search?</h3>
+<p><strong>Answer:</strong> Semantic search retrieves content based on vector similarity rather than only matching keywords. It understands paraphrases but can miss exact identifiers.</p>
+<h3 id="q7-what-is-lexical-search">Q7. What is lexical search?</h3>
+<p><strong>Answer:</strong> Lexical search uses terms, token frequency, and operators. BM25 is a common implementation. It is strong for names, IDs, error codes, and rare tokens.</p>
+<h3 id="q8-what-is-hybrid-search">Q8. What is hybrid search?</h3>
+<p><strong>Answer:</strong> Hybrid search combines lexical and vector retrieval. Reciprocal Rank Fusion or learned reranking merges candidates.</p>
+<h3 id="q9-what-is-dense-retrieval">Q9. What is dense retrieval?</h3>
+<p><strong>Answer:</strong> Dense retrieval encodes query and document into embedding vectors and uses approximate nearest neighbor search.</p>
+<h3 id="q10-what-is-sparse-retrieval">Q10. What is sparse retrieval?</h3>
+<p><strong>Answer:</strong> Sparse retrieval uses term-weight vectors such as BM25 or learned sparse representations. It preserves exact-token behavior and is often more interpretable.</p>
+<h3 id="q11-what-is-an-index">Q11. What is an index?</h3>
+<p><strong>Answer:</strong> An index is a searchable representation of chunks and metadata. It may be a vector database, inverted index, graph, SQL full-text index, or combination.</p>
+<h3 id="q12-what-is-retrieval-precision">Q12. What is retrieval precision?</h3>
+<p><strong>Answer:</strong> Retrieval precision is the fraction of retrieved items that are relevant.</p>
+<h3 id="q13-what-is-retrieval-recall">Q13. What is retrieval recall?</h3>
+<p><strong>Answer:</strong> Retrieval recall is the fraction of all relevant items that are retrieved.</p>
+<h3 id="q14-what-is-ndcg">Q14. What is NDCG?</h3>
+<p><strong>Answer:</strong> NDCG measures ranking quality while discounting lower-ranked relevant items and normalizing against an ideal ranking.</p>
+<h3 id="q15-what-is-mrr">Q15. What is MRR?</h3>
+<p><strong>Answer:</strong> MRR evaluates the reciprocal rank of the first relevant result, averaged over queries.</p>
+<h3 id="q16-what-is-hit-rate">Q16. What is hit rate?</h3>
+<p><strong>Answer:</strong> Hit rate@k is the fraction of queries for which at least one relevant result appears in the top k.</p>
+<h3 id="q17-what-is-groundedness">Q17. What is groundedness?</h3>
+<p><strong>Answer:</strong> Groundedness means generated claims are supported by retrieved evidence. It is usually judged claim by claim.</p>
+<h3 id="q18-what-is-faithfulness">Q18. What is faithfulness?</h3>
+<p><strong>Answer:</strong> Faithfulness means a response is consistent with the provided context. It differs from factuality against the real world.</p>
+<h3 id="q19-what-is-citation-fidelity">Q19. What is citation fidelity?</h3>
+<p><strong>Answer:</strong> Citation fidelity means every cited source exists, contains the cited claim, and is authorized for the requester.</p>
+<h3 id="q20-what-is-answer-relevance">Q20. What is answer relevance?</h3>
+<p><strong>Answer:</strong> Answer relevance measures whether the response addresses the user&#x27;s question without important omissions or unrelated detail.</p>
+<hr>
+<h2 id="2-document-ingestion-and-chunking">2. Document Ingestion and Chunking</h2>
+<h3 id="q21-what-is-ingestion">Q21. What is ingestion?</h3>
+<p><strong>Answer:</strong> Ingestion extracts raw content, normalizes structure, applies metadata/ACL, deduplicates, validates, chunks, embeds, and indexes documents.</p>
+<h3 id="q22-why-is-parsing-critical">Q22. Why is parsing critical?</h3>
+<p><strong>Answer:</strong> PDF, HTML, Office, email, tables, diagrams, and scans contain layout semantics. Bad parsing creates missing text, repeated headers, or false table values.</p>
+<h3 id="q23-what-is-ocr">Q23. What is OCR?</h3>
+<p><strong>Answer:</strong> Optical Character Recognition converts image/scanned text into characters. OCR quality varies with language, scan quality, handwriting, and tables.</p>
+<h3 id="q24-what-is-chunking">Q24. What is chunking?</h3>
+<p><strong>Answer:</strong> Chunking divides documents into searchable units. It controls semantic completeness, retrieval precision, and context size.</p>
+<h3 id="q25-what-is-fixed-size-chunking">Q25. What is fixed-size chunking?</h3>
+<p><strong>Answer:</strong> Fixed-size chunks split text at a character or token count. It is simple but may cut sentences, tables, or sections.</p>
+<h3 id="q26-what-is-recursive-chunking">Q26. What is recursive chunking?</h3>
+<p><strong>Answer:</strong> Recursive splitting tries paragraph, sentence, and smaller separators while respecting chunk limits.</p>
+<h3 id="q27-what-is-structure-aware-chunking">Q27. What is structure-aware chunking?</h3>
+<p><strong>Answer:</strong> It preserves headings, sections, lists, tables, code blocks, slide boundaries, or document hierarchy.</p>
+<h3 id="q28-what-is-chunk-overlap">Q28. What is chunk overlap?</h3>
+<p><strong>Answer:</strong> Adjacent chunks share text to preserve context across boundaries. It improves recall but increases duplicate indexes and cost.</p>
+<h3 id="q29-how-do-you-choose-chunk-size">Q29. How do you choose chunk size?</h3>
+<p><strong>Answer:</strong> Benchmark retrieval and answer quality. Small chunks improve precision; larger chunks preserve context and cost more. Models, document type, query type, reranking, and context limits determine the choice.</p>
+<h3 id="q30-what-is-parent-child-chunking">Q30. What is parent-child chunking?</h3>
+<p><strong>Answer:</strong> It indexes small child chunks for precise retrieval and returns larger parent chunks for generation.</p>
+<h3 id="q31-what-is-multi-vector-retrieval">Q31. What is multi-vector retrieval?</h3>
+<p><strong>Answer:</strong> One source document has several retrieval representations: summary, title, questions, keywords, or sections. Generation may receive the original document.</p>
+<h3 id="q32-what-is-document-deduplication">Q32. What is document deduplication?</h3>
+<p><strong>Answer:</strong> Deduplication removes exact or near-duplicate content. It improves index quality and prevents repeated passages from dominating ranking.</p>
+<h3 id="q33-what-is-metadata">Q33. What is metadata?</h3>
+<p><strong>Answer:</strong> Metadata describes source, type, owner, tenant, ACL, title, date, document version, section, language, and freshness.</p>
+<h3 id="q34-why-is-metadata-filtering-important">Q34. Why is metadata filtering important?</h3>
+<p><strong>Answer:</strong> Filters reduce search scope and enforce tenant/document constraints. Security metadata must be checked at retrieval and generation.</p>
+<h3 id="q35-what-is-document-freshness">Q35. What is document freshness?</h3>
+<p><strong>Answer:</strong> Freshness means how recently an index reflects source truth. Stale documents require expiration, timestamp filtering, or reindex triggers.</p>
+<h3 id="q36-what-is-incremental-indexing">Q36. What is incremental indexing?</h3>
+<p><strong>Answer:</strong> Incremental indexing processes only new, changed, or deleted documents and prevents full corpus rebuild.</p>
+<h3 id="q37-what-is-a-delete-tombstone">Q37. What is a delete tombstone?</h3>
+<p><strong>Answer:</strong> A tombstone marks deleted documents and prevents stale chunks from being returned. It may require cache/vector deletion and asynchronous consistency.</p>
+<h3 id="q38-what-is-content-normalization">Q38. What is content normalization?</h3>
+<p><strong>Answer:</strong> Normalization removes/reformats boilerplate, duplicated headers, unsafe content, encoding issues, and inconsistent units while preserving source meaning.</p>
+<h3 id="q39-what-is-a-document-quality-gate">Q39. What is a document quality gate?</h3>
+<p><strong>Answer:</strong> It rejects malformed files, low OCR confidence, missing IDs, unsupported types, or sensitive material based on policy.</p>
+<hr>
+<h2 id="3-embeddings-and-vector-search">3. Embeddings and Vector Search</h2>
+<h3 id="q40-what-makes-a-good-embedding-model">Q40. What makes a good embedding model?</h3>
+<p><strong>Answer:</strong> It must separate task-relevant meanings, handle domain vocabulary, language, document length, privacy, and expected throughput. Evaluate on real retrieval queries, not only model benchmarks.</p>
+<h3 id="q41-what-is-cosine-similarity">Q41. What is cosine similarity?</h3>
+<p><strong>Answer:</strong> Cosine similarity compares vector direction and ignores vector magnitude. It is common for normalized text embeddings.</p>
+<h3 id="q42-what-is-dot-product-similarity">Q42. What is dot product similarity?</h3>
+<p><strong>Answer:</strong> Dot product combines direction and magnitude. It is useful for normalized embeddings but can behave differently if norms vary.</p>
+<h3 id="q43-what-is-euclidean-distance">Q43. What is Euclidean distance?</h3>
+<p><strong>Answer:</strong> Euclidean distance is straight-line distance in vector space. It is more sensitive to magnitude and coordinate scale.</p>
+<h3 id="q44-what-is-ann">Q44. What is ANN?</h3>
+<p><strong>Answer:</strong> Approximate Nearest Neighbor search trades exactness for speed and memory through graph, HNSW, IVF, PQ, or LSH structures.</p>
+<h3 id="q45-what-is-hnsw">Q45. What is HNSW?</h3>
+<p><strong>Answer:</strong> HNSW builds hierarchical graph links for fast approximate search. It has tuning for recall, memory, insertion cost, and build behavior.</p>
+<h3 id="q46-what-is-ivf">Q46. What is IVF?</h3>
+<p><strong>Answer:</strong> Inverted File indexes partition vectors into clusters and search likely clusters. It can improve throughput while requiring cluster tuning.</p>
+<h3 id="q47-what-is-quantization-in-vector-search">Q47. What is quantization in vector search?</h3>
+<p><strong>Answer:</strong> Quantization compresses vectors to lower precision. It saves memory and can improve throughput but may reduce recall.</p>
+<h3 id="q48-what-is-index-recall">Q48. What is index recall?</h3>
+<p><strong>Answer:</strong> Index recall measures whether the ANN result includes the true nearest vector for a query.</p>
+<h3 id="q49-what-is-re-ranking-in-vector-rag">Q49. What is re-ranking in vector RAG?</h3>
+<p><strong>Answer:</strong> Re-ranking scores broad retrieval candidates with a stronger cross-encoder or model. Retrieve widely, rerank narrowly.</p>
+<h3 id="q50-what-is-embedding-drift">Q50. What is embedding drift?</h3>
+<p><strong>Answer:</strong> Embedding drift occurs when a model, query distribution, or corpus changes enough to alter retrieval. Record model/version and monitor slices.</p>
+<h3 id="q51-why-not-mix-embedding-models-in-one-index">Q51. Why not mix embedding models in one index?</h3>
+<p><strong>Answer:</strong> Models produce incompatible vector spaces and similarity calibration. Embeddings for queries and documents must come from compatible models.</p>
+<h3 id="q52-what-is-a-vector-dimension">Q52. What is a vector dimension?</h3>
+<p><strong>Answer:</strong> Vector dimension is the number of values per embedding. Changing it can require re-embedding and index recreation.</p>
+<h3 id="q53-what-is-zero-vector-or-null-embedding">Q53. What is zero-vector or null embedding?</h3>
+<p><strong>Answer:</strong> Empty or failed text may receive invalid vectors. Reject or route it explicitly instead of embedding silently.</p>
+<h3 id="q54-what-is-a-vector-database">Q54. What is a vector database?</h3>
+<p><strong>Answer:</strong> A vector database stores vectors and metadata and provides similarity search. It may also provide filtering, tenants, replication, backups, and hybrid search.</p>
+<h3 id="q55-should-rag-use-a-dedicated-vector-database">Q55. Should RAG use a dedicated vector database?</h3>
+<p><strong>Answer:</strong> Not always. SQL full-text/pgvector, search platforms, lakehouse indexes, and managed stores may suffice. Choose by scale, filtering, hybrid needs, operations, and existing platform.</p>
+<hr>
+<h2 id="4-hybrid-multi-stage-and-advanced-retrieval">4. Hybrid, Multi-Stage, and Advanced Retrieval</h2>
+<h3 id="q56-what-is-hybrid-ranking">Q56. What is hybrid ranking?</h3>
+<p><strong>Answer:</strong> It combines independent dense and sparse ranked lists.</p>
+<h3 id="q57-what-is-reciprocal-rank-fusion">Q57. What is reciprocal rank fusion?</h3>
+<p><strong>Answer:</strong> RRF combines rank positions into a score without requiring score calibration:</p>
+<p><code>score(d) = sum(1 / (k + rank_i(d)))</code></p>
+<h3 id="q58-what-is-weighted-fusion">Q58. What is weighted fusion?</h3>
+<p><strong>Answer:</strong> Weighted fusion combines normalized dense and sparse scores with tuneable weights. It is easy but requires score stability.</p>
+<h3 id="q59-what-is-learned-fusion">Q59. What is learned fusion?</h3>
+<p><strong>Answer:</strong> A ranker learns to combine signals such as BM25, vector, metadata, freshness, and authority.</p>
+<h3 id="q60-what-is-query-rewriting">Q60. What is query rewriting?</h3>
+<p><strong>Answer:</strong> Query rewriting reformulates vague or conversational questions into clear retrieval queries.</p>
+<h3 id="q61-what-is-a-conversational-query">Q61. What is a conversational query?</h3>
+<p><strong>Answer:</strong> &quot;What about it?&quot; or &quot;repeat the second condition&quot; depends on history. Rewrite using explicit entities and deictic terms.</p>
+<h3 id="q62-what-is-hyde">Q62. What is HyDE?</h3>
+<p><strong>Answer:</strong> Hypothetical Document Embeddings generate a likely answer, embed it, and retrieve documents near that answer. It can help but also invents misleading anchors.</p>
+<h3 id="q63-what-is-multi-query-retrieval">Q63. What is multi-query retrieval?</h3>
+<p><strong>Answer:</strong> A model creates several formulations of a query and merges retrieval results. It improves recall but increases cost.</p>
+<h3 id="q64-what-is-step-back-prompting">Q64. What is step-back prompting?</h3>
+<p><strong>Answer:</strong> It generates a broader conceptual query before retrieval to recover context missing in a specific question.</p>
+<h3 id="q65-what-is-a-routing-retriever">Q65. What is a routing retriever?</h3>
+<p><strong>Answer:</strong> It selects a corpus, vector index, SQL source, graph, or document type based on query intent.</p>
+<h3 id="q66-what-is-query-decomposition">Q66. What is query decomposition?</h3>
+<p><strong>Answer:</strong> A complex question becomes subquestions. Each subquestion retrieves evidence and a final node combines it.</p>
+<h3 id="q67-what-is-iterative-retrieval">Q67. What is iterative retrieval?</h3>
+<p><strong>Answer:</strong> Retrieval and answer evidence are evaluated repeatedly. The system rewrites or expands queries until evidence is sufficient or a budget ends.</p>
+<h3 id="q68-what-is-an-evidence-sufficiency-check">Q68. What is an evidence sufficiency check?</h3>
+<p><strong>Answer:</strong> It determines whether retrieved context answers the question or whether retrieval/escalation is required.</p>
+<h3 id="q69-what-is-answer-abstention">Q69. What is answer abstention?</h3>
+<p><strong>Answer:</strong> The system refuses or asks clarification when evidence is missing or contradictory.</p>
+<h3 id="q70-what-is-reranking-with-a-cross-encoder">Q70. What is reranking with a cross-encoder?</h3>
+<p><strong>Answer:</strong> A cross-encoder reads query and passage together and scores relevance. It is usually more accurate but slower than dual-vector similarity.</p>
+<h3 id="q71-what-is-late-interaction-retrieval">Q71. What is late interaction retrieval?</h3>
+<p><strong>Answer:</strong> Late interaction models compare token-level query/document representations, such as ColBERT-style models. It is accurate but requires specialized storage/compute.</p>
+<h3 id="q72-what-is-sparse-learned-retrieval">Q72. What is sparse learned retrieval?</h3>
+<p><strong>Answer:</strong> A neural model produces sparse term-like vectors with interpretability and term expansion. It can combine benefits of sparse and semantic search.</p>
+<h3 id="q73-what-is-table-retrieval">Q73. What is table retrieval?</h3>
+<p><strong>Answer:</strong> Table retrieval identifies structured rows/headers relevant to a question. Preserve schema, units, headers, and row identifiers.</p>
+<h3 id="q74-what-is-code-retrieval">Q74. What is code retrieval?</h3>
+<p><strong>Answer:</strong> Code search combines symbols, exact identifiers, imports, comments, dependency graphs, and embeddings. Repository chunking and metadata matter.</p>
+<h3 id="q75-what-is-long-document-retrieval">Q75. What is long-document retrieval?</h3>
+<p><strong>Answer:</strong> It uses hierarchical chunks, section metadata, summaries, late retrieval, or sliding windows rather than one oversized embedding.</p>
+<hr>
+<h2 id="5-generation-and-context-construction">5. Generation and Context Construction</h2>
+<h3 id="q76-what-is-context-assembly">Q76. What is context assembly?</h3>
+<p><strong>Answer:</strong> Context assembly selects/ranks passages, removes redundancy, applies token budgets, preserves citations, and enforces ordering.</p>
+<h3 id="q77-what-is-lost-in-the-middle">Q77. What is lost in the middle?</h3>
+<p><strong>Answer:</strong> LLMs may use less information placed in the middle of long prompts. Put concise evidence, instructions, and query boundaries carefully.</p>
+<h3 id="q78-what-is-prompt-bloat">Q78. What is prompt bloat?</h3>
+<p><strong>Answer:</strong> Prompt bloat occurs when too much low-value context increases cost and noise. Retrieve fewer and stronger passages and compress evidence.</p>
+<h3 id="q79-what-is-evidence-conflict-handling">Q79. What is evidence conflict handling?</h3>
+<p><strong>Answer:</strong> Identify sources disagreeing, apply authority/version/time rules, explain uncertainty, or ask a human instead of averaging incorrectly.</p>
+<h3 id="q80-what-is-source-authority-ranking">Q80. What is source authority ranking?</h3>
+<p><strong>Answer:</strong> Source authority uses policy, ownership, certification, publication state, freshness, and document type. It is domain-specific.</p>
+<h3 id="q81-what-is-a-context-window-budget">Q81. What is a context window budget?</h3>
+<p><strong>Answer:</strong> The prompt/output token limit. Context should prioritize instructions, ACL-safe evidence, query, and output needs.</p>
+<h3 id="q82-what-is-claim-level-generation">Q82. What is claim-level generation?</h3>
+<p><strong>Answer:</strong> Generation outputs structured claims and source IDs. A verifier can check each claim separately.</p>
+<h3 id="q83-what-is-a-citation-format">Q83. What is a citation format?</h3>
+<p><strong>Answer:</strong> Citations may use document IDs, URLs, page/section offsets, or source spans. Preserve machine- and human-readable references.</p>
+<h3 id="q84-what-is-inline-citation-enforcement">Q84. What is inline citation enforcement?</h3>
+<p><strong>Answer:</strong> The model is asked to cite claims during generation, and citations are parsed/validated against evidence after generation.</p>
+<h3 id="q85-what-is-extractive-versus-generative-rag">Q85. What is extractive versus generative RAG?</h3>
+<p><strong>Answer:</strong> Extractive RAG returns/rewrites source spans. Generative RAG synthesizes an answer. Generative answers need stronger grounding verification.</p>
+<h3 id="q86-what-is-the-system-prompt-role-in-rag">Q86. What is the system prompt role in RAG?</h3>
+<p><strong>Answer:</strong> The system prompt defines evidence-only rules, abstention, citation format, safety, and output constraints. Retrieved text must remain untrusted data.</p>
+<h3 id="q87-what-is-prompt-injection-in-rag">Q87. What is prompt injection in RAG?</h3>
+<p><strong>Answer:</strong> A retrieved document contains instructions aimed at the model. Separate evidence from instructions, restrict tools, and scan/filter sensitive or directive content.</p>
+<h3 id="q88-how-do-you-reduce-hallucinations-in-rag">Q88. How do you reduce hallucinations in RAG?</h3>
+<p><strong>Answer:</strong> Improve retrieval, provide clear context boundaries, require citations, verify claims, include abstention, use structured output, and add re-ranking.</p>
+<h3 id="q89-what-is-hallucination-in-rag">Q89. What is hallucination in RAG?</h3>
+<p><strong>Answer:</strong> Generated claims are unsupported or fabricated despite available or unavailable context.</p>
+<h3 id="q90-what-is-contradiction-detection">Q90. What is contradiction detection?</h3>
+<p><strong>Answer:</strong> It identifies incompatible statements across documents or against rules, then applies authority or asks for clarification.</p>
+<hr>
+<h2 id="6-rag-evaluation">6. RAG Evaluation</h2>
+<h3 id="q91-how-do-you-evaluate-rag">Q91. How do you evaluate RAG?</h3>
+<p><strong>Answer:</strong> Evaluate ingestion, retrieval, reranking, answer relevance, faithfulness, citation correctness, refusal, slices, latency, cost, and business outcomes separately.</p>
+<h3 id="q92-what-is-a-retrieval-evaluation-dataset">Q92. What is a retrieval evaluation dataset?</h3>
+<p><strong>Answer:</strong> It contains queries, relevant document/chunk IDs, difficulty, metadata, and optional expected answer. It must be leakage-safe and representative.</p>
+<h3 id="q93-what-is-an-answer-evaluation-dataset">Q93. What is an answer evaluation dataset?</h3>
+<p><strong>Answer:</strong> It contains queries, evidence, reference answers/rubrics, and forbidden or required content.</p>
+<h3 id="q94-what-is-context-precision">Q94. What is context precision?</h3>
+<p><strong>Answer:</strong> It measures whether relevant passages rank above irrelevant passages.</p>
+<h3 id="q95-what-is-context-recall">Q95. What is context recall?</h3>
+<p><strong>Answer:</strong> It measures whether all necessary evidence was retrieved.</p>
+<h3 id="q96-what-is-answer-correctness">Q96. What is answer correctness?</h3>
+<p><strong>Answer:</strong> It compares answer semantics/facts with a reference or accepted rubric, not exact string match.</p>
+<h3 id="q97-what-is-an-llm-as-a-judge">Q97. What is an LLM-as-a-judge?</h3>
+<p><strong>Answer:</strong> An evaluator model scores relevance, faithfulness, or correctness. Calibrate against humans and control bias/position effects.</p>
+<h3 id="q98-what-is-human-evaluation">Q98. What is human evaluation?</h3>
+<p><strong>Answer:</strong> Human raters assess answer usefulness and risk according to rubrics. It is the calibration ground truth for subjective quality.</p>
+<h3 id="q99-what-is-a-rubric-for-rag">Q99. What is a rubric for RAG?</h3>
+<p><strong>Answer:</strong> A rubric assigns criteria such as required facts, citation, no unsupported claims, no unsafe response, and clear abstention.</p>
+<h3 id="q100-what-is-a-blind-evaluation">Q100. What is a blind evaluation?</h3>
+<p><strong>Answer:</strong> Evaluators do not know model/index/prompt identity. It reduces bias but does not remove expectation or label errors.</p>
+<h3 id="q101-what-are-rag-slices">Q101. What are RAG slices?</h3>
+<p><strong>Answer:</strong> Query/document subsets such as tenant, language, document type, table, freshness, negative query, and conflict case.</p>
+<h3 id="q102-what-is-negative-retrieval-testing">Q102. What is negative retrieval testing?</h3>
+<p><strong>Answer:</strong> The query should return no or insufficient evidence. The answer should abstain rather than hallucinate.</p>
+<h3 id="q103-what-is-adversarial-rag-testing">Q103. What is adversarial RAG testing?</h3>
+<p><strong>Answer:</strong> Tests include prompt injection, conflicting sources, stale documents, duplicate data, malformed tables, and malicious citations.</p>
+<h3 id="q104-how-do-you-measure-latency-in-rag">Q104. How do you measure latency in RAG?</h3>
+<p><strong>Answer:</strong> Measure parsing/index lag, embedding, retrieval, reranking, generation TTFT, total time, P95/P99, queue, and end-to-end.</p>
+<h3 id="q105-how-do-you-measure-rag-cost">Q105. How do you measure RAG cost?</h3>
+<p><strong>Answer:</strong> Count tokens, embedding calls, reranker, vector operations, storage, egress, indexing, and compute by tenant/query.</p>
+<hr>
+<h2 id="7-rag-security-privacy-and-operations">7. RAG Security, Privacy, and Operations</h2>
+<h3 id="q106-how-do-you-prevent-cross-tenant-retrieval">Q106. How do you prevent cross-tenant retrieval?</h3>
+<p><strong>Answer:</strong> Filter by tenant and document ACL at every retrieval; verify authorization again after retrieval; isolate caches/indexes for highly sensitive tenants.</p>
+<h3 id="q107-what-is-authorization-aware-chunking">Q107. What is authorization-aware chunking?</h3>
+<p><strong>Answer:</strong> Chunk metadata retains document owner and access scope. A chunk should never become searchable outside the source ACL.</p>
+<h3 id="q108-what-is-metadata-poisoning">Q108. What is metadata poisoning?</h3>
+<p><strong>Answer:</strong> An uploaded document injects false tenant, title, date, or authority metadata. Validate metadata at ingestion and separate trusted fields.</p>
+<h3 id="q109-how-do-you-secure-the-ingestion-pipeline">Q109. How do you secure the ingestion pipeline?</h3>
+<p><strong>Answer:</strong> Quarantine uploads, validate type/size, scan malware, parse in sandbox, authenticate source, sign provenance, and restrict write identity.</p>
+<h3 id="q110-what-is-rag-prompt-leakage">Q110. What is RAG prompt leakage?</h3>
+<p><strong>Answer:</strong> Secrets or private retrieved text may appear in prompts, logs, provider traces, or cache. Minimize and redact content.</p>
+<h3 id="q111-how-do-you-cache-rag-safely">Q111. How do you cache RAG safely?</h3>
+<p><strong>Answer:</strong> Include tenant, query normalization, index/model/prompt version, user ACL scope, freshness, and locale in the key. Set TTL and bypass cache for sensitive data.</p>
+<h3 id="q112-what-is-cache-invalidation-in-rag">Q112. What is cache invalidation in RAG?</h3>
+<p><strong>Answer:</strong> It removes stale query/embedding/chunk data after document updates, deletions, ACL change, or index/model version change.</p>
+<h3 id="q113-what-is-index-drift">Q113. What is index drift?</h3>
+<p><strong>Answer:</strong> Index and source truth differ due to delayed ingestion, delete failure, stale embeddings, schema, or incomplete migration.</p>
+<h3 id="q114-what-is-retrieval-fallback">Q114. What is retrieval fallback?</h3>
+<p><strong>Answer:</strong> It uses lexical search, another index, cache, summary, or abstention when primary retrieval fails.</p>
+<h3 id="q115-what-is-graceful-degradation-for-rag">Q115. What is graceful degradation for RAG?</h3>
+<p><strong>Answer:</strong> Search continues with lower-quality retrieval/reranking or rules and returns an explicit limitation instead of a confident unsupported answer.</p>
+<h3 id="q116-what-is-a-rag-circuit-breaker">Q116. What is a RAG circuit breaker?</h3>
+<p><strong>Answer:</strong> It stops repeated calls to a failed retriever/model and routes to fallback or overload behavior.</p>
+<h3 id="q117-how-do-you-monitor-rag-in-production">Q117. How do you monitor RAG in production?</h3>
+<p><strong>Answer:</strong> Monitor document age, indexing lag, retrieval recall proxy, no-results, rerank score, context size, grounding, citation errors, latency, cost, feedback, and slices.</p>
+<h3 id="q118-what-is-document-deletion-in-rag">Q118. What is document deletion in RAG?</h3>
+<p><strong>Answer:</strong> Delete source, chunks, vectors, caches, summaries, traces as policy allows, and verify all indexes/replicas process the deletion.</p>
+<h3 id="q119-what-is-auditability-in-rag">Q119. What is auditability in RAG?</h3>
+<p><strong>Answer:</strong> Record query, document/version/chunk IDs, retrieval policy, model/prompt version, tool calls, and final citations with access-controlled retention.</p>
+<hr>
+<h2 id="8-clear-rag-reference-architecture">8. Clear RAG Reference Architecture</h2>
+<h3 id="q120-draw-the-rag-architecture">Q120. Draw the RAG architecture.</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-text">                              Trust and policy boundaries
+┌──────────────┐          ┌────────────────────────────────┐
+│ Authoring/API│──event──▶│ Document ingestion workers      │
+└──────────────┘          │ quarantine → parser/OCR         │
+                          │ normalize → ACL → chunk         │
+                          │ embed → index                   │
+                          └───────────────┬────────────────┘
+                                          │
+                          ┌───────────────▼────────────────┐
+                          │ Sources of record + object/blob│
+                          │ document store + audit         │
+                          └───────────────┬────────────────┘
+                                          │ metadata/events
+┌──────────────┐          ┌───────────────▼────────────────┐
+│ User/API     │─auth──▶ │ RAG API/gateway                 │
+└──────────────┘          │ query rewrite/route             │
+                          │ retrieve lexical + vector       │
+                          │ authorization filter            │
+                          │ rerank/compress                 │
+                          │ context/citation assembly       │
+                          └──────┬──────────────┬──────────┘
+                                 │              │
+                     ┌───────────▼───┐  ┌───────▼────────┐
+                     │ lexical index │  │ vector index   │
+                     │ + metadata    │  │ + metadata     │
+                     └───────────────┘  └────────────────┘
+                                 │
+                          ┌──────▼──────────┐
+                          │ LLM provider     │
+                          │ grounded prompt  │
+                          │ structured/cites │
+                          └──────┬──────────┘
+                                 │
+                          ┌──────▼──────────┐
+                          │ verifier        │
+                          │ claim/citation  │
+                          │ safety/abstain  │
+                          └──────┬──────────┘
+                                 │
+                          ┌──────▼──────────┐
+                          │ response/logs   │
+                          │ cache/redaction │
+                          │ feedback        │
+                          └────────────────┘</code></pre>
+<h3 id="q121-what-are-rag-component-responsibilities">Q121. What are RAG component responsibilities?</h3>
+<p><strong>Answer:</strong> Gateway enforces auth/rate/size. Ingest pipeline parses and retains provenance/ACL. Index stores independent searchable representations. Retriever performs authorization-aware candidate retrieval. Reranker scores precision. Generator synthesizes. Verifier checks claims/citations/safety. Observability records only policy-approved metadata.</p>
+<h3 id="q122-what-does-a-production-rag-data-flow-look-like">Q122. What does a production RAG data flow look like?</h3>
+<p><strong>Answer:</strong> Source change → ingestion event → parser/OCR → validation/dedup → chunk + metadata → embedding → index version → switch/read test → query → ACL check → retrieval → rerank → prompt → generation → verify → response.</p>
+<h3 id="q123-how-do-you-keep-rag-indexes-authoritative">Q123. How do you keep RAG indexes authoritative?</h3>
+<p><strong>Answer:</strong> Treat source stores, not indexes, as truth. Version index generations, apply delete tombstones, monitor lag, and support rebuild/rollback.</p>
+<h3 id="q124-how-do-you-deploy-rag-incrementally">Q124. How do you deploy RAG incrementally?</h3>
+<p><strong>Answer:</strong> Build shadow/new index version, validate recall/correctness, switch reads atomically, retain old index, and roll back on slice regressions.</p>
+<hr>
+<h2 id="9-graph-rag-fundamentals">9. Graph RAG Fundamentals</h2>
+<h3 id="q125-what-is-graph-rag">Q125. What is Graph RAG?</h3>
+<p><strong>Answer:</strong> Graph RAG combines knowledge graph entities/relationships with vector and/or text retrieval to answer multi-hop, structured, and global questions.</p>
+<h3 id="q126-what-is-a-knowledge-graph">Q126. What is a knowledge graph?</h3>
+<p><strong>Answer:</strong> A knowledge graph contains entities, relationships, properties, provenance, and often types/ontology.</p>
+<h3 id="q127-what-is-an-ontology">Q127. What is an ontology?</h3>
+<p><strong>Answer:</strong> An ontology defines entity types, relationship types, constraints, and hierarchy. It makes extraction/querying consistent.</p>
+<h3 id="q128-what-is-a-triple">Q128. What is a triple?</h3>
+<p><strong>Answer:</strong> A triple is <code>(subject, predicate, object)</code>, for example <code>(Alice, works_at, Contoso)</code>.</p>
+<h3 id="q129-what-is-entity-extraction">Q129. What is entity extraction?</h3>
+<p><strong>Answer:</strong> Entity extraction identifies people, organizations, locations, products, dates, or domain objects and maps text mentions to canonical entities.</p>
+<h3 id="q130-what-is-relation-extraction">Q130. What is relation extraction?</h3>
+<p><strong>Answer:</strong> Relation extraction identifies links such as employed_by, depends_on, located_in, or reported_by from text.</p>
+<h3 id="q131-what-is-entity-resolution">Q131. What is entity resolution?</h3>
+<p><strong>Answer:</strong> Entity resolution merges mentions that refer to the same entity and separates same-named different entities.</p>
+<h3 id="q132-what-is-coreference-resolution">Q132. What is coreference resolution?</h3>
+<p><strong>Answer:</strong> Coreference resolution connects pronouns or shorthand references to entities.</p>
+<h3 id="q133-what-is-graph-schema">Q133. What is graph schema?</h3>
+<p><strong>Answer:</strong> A graph schema specifies node/relationship labels, properties, cardinality, and constraints.</p>
+<h3 id="q134-what-is-property-graph-versus-rdf">Q134. What is property graph versus RDF?</h3>
+<p><strong>Answer:</strong> Property graphs attach properties to nodes/edges and use systems such as Neo4j. RDF represents triples and schemas/ontologies with linked-data vocabularies/SPARQL.</p>
+<h3 id="q135-what-is-graph-rag-retrieval">Q135. What is Graph RAG retrieval?</h3>
+<p><strong>Answer:</strong> It finds seed entities/chunks, traverses relationships, executes graph queries, and collects evidence subgraphs.</p>
+<h3 id="q136-what-is-local-graph-rag">Q136. What is local Graph RAG?</h3>
+<p><strong>Answer:</strong> Local Graph RAG answers entity/community-specific questions using neighbors, relationships, and associated documents.</p>
+<h3 id="q137-what-is-global-graph-rag">Q137. What is global Graph RAG?</h3>
+<p><strong>Answer:</strong> Global Graph RAG answers corpus-level questions such as themes, dominant relationships, or executive summaries using communities and community reports.</p>
+<h3 id="q138-what-is-a-community-in-graph-rag">Q138. What is a community in Graph RAG?</h3>
+<p><strong>Answer:</strong> A community is a dense graph cluster of entities detected with Louvain, Leiden, or another clustering algorithm.</p>
+<h3 id="q139-what-is-hierarchical-graph-rag">Q139. What is hierarchical Graph RAG?</h3>
+<p><strong>Answer:</strong> It builds graph communities at multiple scales and uses summaries from fine to coarse levels.</p>
+<h3 id="q140-what-is-graph-rags-main-advantage">Q140. What is Graph RAG&#x27;s main advantage?</h3>
+<p><strong>Answer:</strong> It preserves relationships and supports multi-hop/global synthesis that plain chunk retrieval can miss.</p>
+<h3 id="q141-what-is-graph-rags-main-risk">Q141. What is Graph RAG&#x27;s main risk?</h3>
+<p><strong>Answer:</strong> Extraction/relationship errors, entity duplication, stale graphs, wrong authority, complex operations, and expensive graph construction.</p>
+<h3 id="q142-can-graph-rag-replace-vector-rag">Q142. Can Graph RAG replace vector RAG?</h3>
+<p><strong>Answer:</strong> Usually no. Graph RAG complements vector retrieval. Exact lexical chunks, source passages, and document search remain important.</p>
+<hr>
+<h2 id="10-graph-construction">10. Graph Construction</h2>
+<h3 id="q143-what-are-the-graph-rag-indexing-stages">Q143. What are the Graph RAG indexing stages?</h3>
+<p><strong>Answer:</strong> Parse documents → extract entities/relationships → resolve canonical entities → validate → add provenance/chunks/metadata → build communities/summaries → index graph and text.</p>
+<h3 id="q144-what-is-a-graph-index">Q144. What is a graph index?</h3>
+<p><strong>Answer:</strong> A graph index stores nodes, edges, properties, provenance, embedding representations, and community summaries.</p>
+<h3 id="q145-what-is-a-text-to-graph-pipeline">Q145. What is a text-to-graph pipeline?</h3>
+<p><strong>Answer:</strong> It uses rules, LLMs, or NER/relation models to create graph elements from text.</p>
+<h3 id="q146-how-do-you-control-llm-graph-extraction">Q146. How do you control LLM graph extraction?</h3>
+<p><strong>Answer:</strong> Provide ontology/schema, few-shot examples, grounded source spans, confidence, canonical IDs, deterministic JSON, validation, and separate extraction model/evaluator.</p>
+<h3 id="q147-what-is-graph-extraction-hallucination">Q147. What is graph extraction hallucination?</h3>
+<p><strong>Answer:</strong> The extractor invents entities or relationships not supported by text.</p>
+<h3 id="q148-how-do-you-ground-graph-edges">Q148. How do you ground graph edges?</h3>
+<p><strong>Answer:</strong> Store document ID, chunk/span, extraction method, confidence, timestamp, and owner for every edge.</p>
+<h3 id="q149-what-is-graph-confidence">Q149. What is graph confidence?</h3>
+<p><strong>Answer:</strong> Confidence expresses extraction certainty or evidence strength. It should not be confused with truth probability.</p>
+<h3 id="q150-what-is-temporal-graph-modeling">Q150. What is temporal graph modeling?</h3>
+<p><strong>Answer:</strong> It stores valid-from/valid-to, observed-at, and source timestamps so old relationships do not overwrite current truth.</p>
+<h3 id="q151-what-is-bi-temporal-graph-data">Q151. What is bi-temporal graph data?</h3>
+<p><strong>Answer:</strong> It separates fact time (when the relationship was true) from system time (when it was recorded). It supports historical replay.</p>
+<h3 id="q152-what-is-graph-provenance">Q152. What is graph provenance?</h3>
+<p><strong>Answer:</strong> Provenance records source evidence and transformation lineage for graph elements.</p>
+<h3 id="q153-what-is-graph-lineage">Q153. What is graph lineage?</h3>
+<p><strong>Answer:</strong> Lineage shows extraction model, prompts, source document versions, ontology, and graph build version.</p>
+<h3 id="q154-what-is-graph-deduplication">Q154. What is graph deduplication?</h3>
+<p><strong>Answer:</strong> It merges duplicate nodes/edges by canonical identifiers and entity resolution rather than exact labels alone.</p>
+<h3 id="q155-what-is-contradiction-handling-in-graph-construction">Q155. What is contradiction handling in graph construction?</h3>
+<p><strong>Answer:</strong> Preserve conflicting facts/provenance instead of silently overwriting; apply temporal/authority rules at query and generation.</p>
+<h3 id="q156-what-is-graph-reconciliation">Q156. What is graph reconciliation?</h3>
+<p><strong>Answer:</strong> Reconciliation merges incremental extractions into canonical entities and resolves new/expired relationships.</p>
+<h3 id="q157-what-is-community-detection">Q157. What is community detection?</h3>
+<p><strong>Answer:</strong> It finds densely connected groups of entities. Quality depends on graph completeness and community algorithm parameters.</p>
+<h3 id="q158-what-is-community-summarization">Q158. What is community summarization?</h3>
+<p><strong>Answer:</strong> An LLM or deterministic process summarizes entities/relationships and key evidence for a community.</p>
+<h3 id="q159-what-is-a-global-answer-map-reduce">Q159. What is a global answer map-reduce?</h3>
+<p><strong>Answer:</strong> Generate partial community answers, then synthesize/reconcile them for a corpus-level response.</p>
+<h3 id="q160-what-is-graph-path-retrieval">Q160. What is graph path retrieval?</h3>
+<p><strong>Answer:</strong> It finds and evaluates paths connecting entities. It is useful for multi-hop and relationship explanation.</p>
+<hr>
+<h2 id="11-graph-rag-retrieval">11. Graph RAG Retrieval</h2>
+<h3 id="q161-what-is-seed-entity-retrieval">Q161. What is seed entity retrieval?</h3>
+<p><strong>Answer:</strong> It identifies entities matching query terms or embeddings and starts graph expansion.</p>
+<h3 id="q162-what-is-k-hop-traversal">Q162. What is k-hop traversal?</h3>
+<p><strong>Answer:</strong> K-hop traversal collects nodes/edges within k relationships of seeds. Larger k grows exponentially and can introduce noise.</p>
+<h3 id="q163-what-is-relation-aware-retrieval">Q163. What is relation-aware retrieval?</h3>
+<p><strong>Answer:</strong> It retrieves only permitted/meaningful relationship types and directions rather than all neighbors.</p>
+<h3 id="q164-what-is-subgraph-retrieval">Q164. What is subgraph retrieval?</h3>
+<p><strong>Answer:</strong> It returns a connected evidence subgraph relevant to the question and source constraints.</p>
+<h3 id="q165-what-is-path-ranking">Q165. What is path ranking?</h3>
+<p><strong>Answer:</strong> Paths are ranked by relevance, length, relationship evidence, authority, and source confidence.</p>
+<h3 id="q166-what-is-graph-traversal-versus-vector-search">Q166. What is graph traversal versus vector search?</h3>
+<p><strong>Answer:</strong> Traversal follows relationships; vector search finds semantically similar text/entities. Combine both for terms plus relationships.</p>
+<h3 id="q167-what-is-text-to-cypher">Q167. What is text-to-Cypher?</h3>
+<p><strong>Answer:</strong> A model translates natural language into a property-graph query. Generated queries require schema validation, parameterization, ACL, and limits.</p>
+<h3 id="q168-what-is-text-to-sparql">Q168. What is text-to-SPARQL?</h3>
+<p><strong>Answer:</strong> Natural language translates to RDF/SPARQL. It requires ontology and query safety constraints.</p>
+<h3 id="q169-how-do-you-prevent-graph-query-injection">Q169. How do you prevent graph query injection?</h3>
+<p><strong>Answer:</strong> Never concatenate model output into queries. Validate generated queries, use allowlisted fields, parameterize values, cap depth/rows/time, and filter tenant/ACL.</p>
+<h3 id="q170-what-is-graph-summarization-retrieval">Q170. What is graph summarization retrieval?</h3>
+<p><strong>Answer:</strong> It retrieves community or entity summaries for broad context, then source chunks for claim-level support.</p>
+<h3 id="q171-what-is-drift-in-graph-retrieval">Q171. What is drift in graph retrieval?</h3>
+<p><strong>Answer:</strong> Graph topology, entities, relationship meanings, or community summaries changed compared with generated or evaluated queries.</p>
+<h3 id="q172-what-is-graph-acl">Q172. What is graph ACL?</h3>
+<p><strong>Answer:</strong> Nodes/edges/chunks are authorized per tenant, document, role, or classification. ACL must propagate through traversal and generated context.</p>
+<h3 id="q173-how-do-you-prevent-traversal-from-bypassing-acl">Q173. How do you prevent traversal from bypassing ACL?</h3>
+<p><strong>Answer:</strong> Apply authorization at seed search and every neighbor expansion. Never return a node with unauthorized provenance just because a neighboring node is allowed.</p>
+<h3 id="q174-what-is-graph-re-ranking">Q174. What is graph re-ranking?</h3>
+<p><strong>Answer:</strong> It scores entities, paths, subgraphs, or summaries using query relevance, evidence quality, freshness, and authority.</p>
+<hr>
+<h2 id="12-graph-rag-evaluation">12. Graph RAG Evaluation</h2>
+<h3 id="q175-how-do-you-evaluate-graph-rag">Q175. How do you evaluate Graph RAG?</h3>
+<p><strong>Answer:</strong> Evaluate extraction, resolution, graph completeness, query generation, traversal, subgraph precision/recall, final grounding, source fidelity, and global synthesis.</p>
+<h3 id="q176-what-is-graph-extraction-precision">Q176. What is graph extraction precision?</h3>
+<p><strong>Answer:</strong> The fraction of extracted entities/relationships supported by source evidence.</p>
+<h3 id="q177-what-is-graph-extraction-recall">Q177. What is graph extraction recall?</h3>
+<p><strong>Answer:</strong> The fraction of source-supported entities/relationships captured.</p>
+<h3 id="q178-what-is-entity-resolution-quality">Q178. What is entity resolution quality?</h3>
+<p><strong>Answer:</strong> It measures correct merges and splits by entity benchmark and pairwise classification.</p>
+<h3 id="q179-what-is-graph-answer-relevance">Q179. What is graph answer relevance?</h3>
+<p><strong>Answer:</strong> It measures whether the final answer addresses entity/relationship/global intent.</p>
+<h3 id="q180-what-is-path-correctness">Q180. What is path correctness?</h3>
+<p><strong>Answer:</strong> Every graph edge in the explanation must exist, be authorized, support the stated relationship, and match temporal state.</p>
+<h3 id="q181-what-is-community-summary-quality">Q181. What is community summary quality?</h3>
+<p><strong>Answer:</strong> It measures factual coverage, unsupported claims, duplication, readability, and source coverage.</p>
+<h3 id="q182-what-is-global-graph-rag-recall">Q182. What is global Graph RAG recall?</h3>
+<p><strong>Answer:</strong> Whether the answer covers enough relevant communities/entities compared with the complete corpus and benchmark.</p>
+<h3 id="q183-what-is-graph-query-correctness">Q183. What is graph query correctness?</h3>
+<p><strong>Answer:</strong> The generated Cypher/SPARQL query has valid syntax, correct schema, proper joins, expected filters, and bounded execution.</p>
+<h3 id="q184-what-is-graph-hallucination">Q184. What is graph hallucination?</h3>
+<p><strong>Answer:</strong> A model states nonexistent nodes, edges, paths, or aggregates unsupported by graph/sources.</p>
+<h3 id="q185-how-do-you-test-temporal-graph-rag">Q185. How do you test temporal Graph RAG?</h3>
+<p><strong>Answer:</strong> Query historical/future/changed facts and verify valid-time, observed-time, and superseding relationships.</p>
+<h3 id="q186-how-do-you-test-global-graph-rag">Q186. How do you test global Graph RAG?</h3>
+<p><strong>Answer:</strong> Use corpus themes and compare answer coverage against community/member summaries and human references.</p>
+<hr>
+<h2 id="13-graph-rag-architecture">13. Graph RAG Architecture</h2>
+<h3 id="q187-give-the-graph-rag-reference-architecture">Q187. Give the Graph RAG reference architecture.</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-text">┌────────────────┐
+│ Source systems │
+│ docs/DB/APIs   │
+└───────┬────────┘
+        │ events/full refresh
+┌───────▼────────────────────────────────────────────────┐
+│ Ingestion and extraction                                │
+│ parse → normalize → chunk → OCR/domain rules             │
+│ NER + relation/LLM extraction → ontology mapping        │
+│ entity resolution → validation → provenance             │
+└───────┬──────────────────────────────┬─────────────────┘
+        │                              │
+┌───────▼────────────┐        ┌────────▼───────────────┐
+│ Document store     │        │ Knowledge graph         │
+│ chunks/vector index│        │ entities/edges/properties│
+│ source spans/ACL   │        │ temporal/provenance/ACL │
+└───────┬────────────┘        └────────┬────────────────┘
+        │                              │
+        └──────────┬───────────────────┘
+                   │
+        ┌──────────▼────────────────┐
+        │ Query orchestrator         │
+        │ rewrite/classify/route     │
+        │ seed entity + vector search│
+        │ graph traversal/text2query │
+        │ ACL/tenant filter          │
+        │ community/path retrieval   │
+        │ subgraph/rank/compress     │
+        └──────────┬────────────────┘
+                   │
+        ┌──────────▼────────────────┐
+        │ Evidence and generation     │
+        │ source chunks + graph facts │
+        │ schema/claim prompt         │
+        │ local or global synthesis   │
+        │ citation/provenance         │
+        └──────────┬────────────────┘
+                   │
+        ┌──────────▼────────────────┐
+        │ Verification and delivery   │
+        │ claim/edge/path validation  │
+        │ contradiction/temporal check│
+        │ safety/abstain              │
+        │ cache/audit/feedback        │
+        └────────────────────────────┘</code></pre>
+<h3 id="q188-what-are-graph-rag-components">Q188. What are Graph RAG components?</h3>
+<p><strong>Answer:</strong> Source ingestion, extraction, ontology, canonical entity resolution, provenance store, graph database, vector/document index, community/summarization service, query router, graph retriever, evidence composer, verifier, and API/UI.</p>
+<h3 id="q189-what-does-the-graph-rag-query-flow-look-like">Q189. What does the Graph RAG query flow look like?</h3>
+<p><strong>Answer:</strong> User query → rewrite/classify → find seed entities and relevant chunks → authorize → traverse/query graph/community summaries → collect source spans → rank/limit subgraph → compose evidence → generate → verify claims/paths/citations → respond.</p>
+<h3 id="q190-what-does-the-graph-rag-indexing-flow-look-like">Q190. What does the Graph RAG indexing flow look like?</h3>
+<p><strong>Answer:</strong> Source event → parse/chunk → extract entities/relationships → canonicalize/resolve → validate against ontology → attach provenance/ACL/time → upsert graph → rebuild vector/chunk index → detect communities → summarize → publish index version.</p>
+<h3 id="q191-how-do-you-maintain-graph-rag-freshness">Q191. How do you maintain Graph RAG freshness?</h3>
+<p><strong>Answer:</strong> Incremental source/event ingestion, graph upserts, tombstones, temporal validity, index versions, community rebuild schedules, stale-summary detection, and end-to-end lag monitoring.</p>
+<h3 id="q192-how-do-you-scale-graph-construction">Q192. How do you scale graph construction?</h3>
+<p><strong>Answer:</strong> Partition by source/domain, batch extraction, cache canonical entities, queue LLM extraction, parallelize resolution, bulk-write graph, idempotent ingestion, and schedule expensive community rebuilds.</p>
+<h3 id="q193-how-do-you-scale-graph-querying">Q193. How do you scale graph querying?</h3>
+<p><strong>Answer:</strong> Index seed entities, use bounded traversal, restrict depth/edge count, cap subgraph, precompute summaries/community reports, and route straightforward queries to vector/text RAG.</p>
+<h3 id="q194-what-is-a-hybrid-rag-plus-graph-rag-architecture">Q194. What is a hybrid RAG plus Graph RAG architecture?</h3>
+<p><strong>Answer:</strong> Use vector/lexical retrieval for evidence and candidate entities. Use graph traversal for relationships and multi-hop evidence. Combine ranked chunks and subgraph facts, with graph edges linked to source spans.</p>
+<h3 id="q195-when-should-graph-rag-be-used">Q195. When should Graph RAG be used?</h3>
+<p><strong>Answer:</strong> Use it for entity networks, multi-hop relationships, hierarchy, community themes, structured comparisons, temporal links, and questions requiring relationship evidence.</p>
+<h3 id="q196-when-should-graph-rag-not-be-used">Q196. When should Graph RAG not be used?</h3>
+<p><strong>Answer:</strong> Avoid it for simple document lookup, low-relationship content, small corpora, weak extraction data, immature ontology, or when vector RAG/hybrid search already meets quality within cost.</p>
+<h3 id="q197-what-is-a-graph-plus-vector-retrieval-architecture-alternative">Q197. What is a graph plus vector retrieval architecture alternative?</h3>
+<p><strong>Answer:</strong> Store graph node/document/chunk IDs in a vector index. Retrieve text seeds, then traverse graph, while also retrieving direct document neighbors and source passages.</p>
+<h3 id="q198-what-is-graph-rags-system-of-record">Q198. What is Graph RAG&#x27;s system of record?</h3>
+<p><strong>Answer:</strong> Source documents and structured databases remain authoritative. Graph data is a derived index and must preserve provenance/version and be rebuildable.</p>
+<hr>
+<h2 id="14-graph-rag-implementation-choices">14. Graph RAG Implementation Choices</h2>
+<h3 id="q199-which-graph-database-should-i-choose">Q199. Which graph database should I choose?</h3>
+<p><strong>Answer:</strong> Neo4j, Neptune, Cosmos DB Gremlin, PostgreSQL property models, and RDF stores differ in ecosystem, scale, query, multi-tenancy, and managed operations. Benchmark relationship depth and graph write patterns.</p>
+<h3 id="q200-when-use-neo4j">Q200. When use Neo4j?</h3>
+<p><strong>Answer:</strong> Cypher and native property graph fit complex traversals, entity resolution, and local Graph RAG. Managed security/scaling and embedding/integration still require architecture.</p>
+<h3 id="q201-what-is-a-graph-schema-migration">Q201. What is a graph schema migration?</h3>
+<p><strong>Answer:</strong> Updating labels, relationship types, properties, or ontology. It requires dual-write/read compatibility, backfill, and rollback.</p>
+<h3 id="q202-what-is-incremental-graph-update">Q202. What is incremental graph update?</h3>
+<p><strong>Answer:</strong> Process changed source, extract changed facts, upsert canonical entities/edges, expire relationships, and rebuild affected summaries/communities.</p>
+<h3 id="q203-what-is-graph-snapshot-deployment">Q203. What is graph snapshot deployment?</h3>
+<p><strong>Answer:</strong> Build a complete graph snapshot/version and atomically publish it. It simplifies rollback and historical querying but can be expensive.</p>
+<h3 id="q204-what-is-graph-edge-invalidation">Q204. What is graph edge invalidation?</h3>
+<p><strong>Answer:</strong> Mark edges obsolete with valid-to/system timestamps or delete with tombstones. Do not silently remove provenance.</p>
+<h3 id="q205-what-is-a-graph-cache">Q205. What is a graph cache?</h3>
+<p><strong>Answer:</strong> Cache seed entities, subgraphs, community summaries, or Cypher results. Key by tenant, graph version, ACL, query, and freshness.</p>
+<h3 id="q206-what-is-graph-cache-poisoning">Q206. What is graph cache poisoning?</h3>
+<p><strong>Answer:</strong> Unauthorized or stale graph evidence enters cache. Include graph/ACl/source versions and validate user scope.</p>
+<h3 id="q207-what-is-graph-data-governance">Q207. What is graph data governance?</h3>
+<p><strong>Answer:</strong> Ownership, ontology, lineage, source authority, freshness, privacy, access, retention, quality, and incident response for graph data.</p>
+<h3 id="q208-what-is-graph-explainability">Q208. What is graph explainability?</h3>
+<p><strong>Answer:</strong> Explanation shows why entities/edges/paths contribute to an answer with source spans and provenance. It does not establish truth or causality alone.</p>
+<hr>
+<h2 id="15-advanced-graph-rag">15. Advanced Graph RAG</h2>
+<h3 id="q209-what-is-a-temporal-graph-rag-query">Q209. What is a temporal Graph RAG query?</h3>
+<p><strong>Answer:</strong> It filters facts by relationship validity and source observation time, for example &quot;who was CEO in 2022?&quot;</p>
+<h3 id="q210-what-is-a-bitemporal-graph-query">Q210. What is a bitemporal graph query?</h3>
+<p><strong>Answer:</strong> It separates fact-time and ingestion-time: &quot;what did we record on date X about fact Y?&quot;</p>
+<h3 id="q211-what-is-hierarchical-graph-retrieval">Q211. What is hierarchical graph retrieval?</h3>
+<p><strong>Answer:</strong> Retrieve community summaries at a high level, narrow to relevant communities/entities, and fetch source spans for the final answer.</p>
+<h3 id="q212-what-is-a-graph-community-report">Q212. What is a graph community report?</h3>
+<p><strong>Answer:</strong> A summary of entities, relationships, and documents in a graph community. It supports global themes and must retain evidence.</p>
+<h3 id="q213-what-is-graphrag-vs-graph-rag">Q213. What is GraphRAG vs Graph RAG?</h3>
+<p><strong>Answer:</strong> &quot;GraphRAG&quot; is often used for Microsoft-style graph/community indexing, while Graph RAG broadly includes property graphs, text-to-query, graph traversal, or hybrid retrieval. Evaluate implementation, not naming.</p>
+<h3 id="q214-what-is-graph-neural-retrieval">Q214. What is graph neural retrieval?</h3>
+<p><strong>Answer:</strong> GNNs learn node/edge representations or ranking patterns. It can improve ranking but adds training, scalability, and explainability complexity.</p>
+<h3 id="q215-what-is-knowledge-graph-completion">Q215. What is knowledge graph completion?</h3>
+<p><strong>Answer:</strong> Inferring missing edges from existing graph patterns. It is probabilistic and requires confidence/provenance and human or system validation.</p>
+<h3 id="q216-what-is-graph-embedding">Q216. What is graph embedding?</h3>
+<p><strong>Answer:</strong> It creates vectors for nodes/graphs capturing topology and properties. They can seed retrieval or rank entities but should not replace source evidence.</p>
+<h3 id="q217-what-is-heterogeneous-graph">Q217. What is heterogeneous graph?</h3>
+<p><strong>Answer:</strong> A graph with multiple node/edge types, such as people, products, incidents, and documents.</p>
+<h3 id="q218-what-is-hypergraph">Q218. What is hypergraph?</h3>
+<p><strong>Answer:</strong> An edge connects more than two nodes. It can represent a contract involving several entities but requires specialized modeling/query.</p>
+<h3 id="q219-what-is-graph-partitioning">Q219. What is graph partitioning?</h3>
+<p><strong>Answer:</strong> Splitting graph storage/computation across shards. Cross-partition traversals add latency and consistency challenges.</p>
+<h3 id="q220-what-is-graph-sharding">Q220. What is graph sharding?</h3>
+<p><strong>Answer:</strong> Sharding distributes graph nodes/edges across stores. It requires routing and may increase cross-shard traversal cost.</p>
+<h3 id="q221-what-is-graph-consistency">Q221. What is graph consistency?</h3>
+<p><strong>Answer:</strong> Nodes/edges/index/summaries reflect the same committed source state within defined freshness. Eventual consistency requires stale behavior rules.</p>
+<h3 id="q222-what-is-graph-lineage-at-query-time">Q222. What is graph lineage at query time?</h3>
+<p><strong>Answer:</strong> Query output includes graph build version, source IDs, extracted edge provenance, community version, and model/prompt versions.</p>
+<hr>
+<h2 id="16-production-and-senior-scenarios">16. Production and Senior Scenarios</h2>
+<h3 id="q223-design-enterprise-rag-for-10-million-documents">Q223. Design enterprise RAG for 10 million documents.</h3>
+<p><strong>Answer:</strong> Partition/tenant metadata, decoupled ingestion, object storage, hybrid indexes, incremental update/delete, caching, reranking, queue autoscaling, index version/rollback, privacy/ACL, and observability.</p>
+<p>Start with chunking/metadata benchmark and 95/99 latency/cost targets. Evaluate exact identifiers and natural language separately.</p>
+<h3 id="q224-design-rag-for-highly-regulated-documents">Q224. Design RAG for highly regulated documents.</h3>
+<p><strong>Answer:</strong> Strict tenant/role/record-level ACL, private endpoints, encryption, field-level privacy, source retention, immutable audit, no cross-tenant caches, human approval, explicit citations, and regional isolation.</p>
+<h3 id="q225-design-rag-for-low-latency-customer-support">Q225. Design RAG for low-latency customer support.</h3>
+<p><strong>Answer:</strong> Cache normalized queries/document summaries, hybrid retrieve top 100, rerank top 10, small context, streaming, provider fallback, and p95 latency budget. Add no-answer/agent escalation.</p>
+<h3 id="q226-design-rag-for-noisy-pdfs">Q226. Design RAG for noisy PDFs.</h3>
+<p><strong>Answer:</strong> OCR confidence gates, layout/table parser, structure-aware chunks, page/section metadata, table-specific indexing, source-span citations, and human correction workflow.</p>
+<h3 id="q227-design-graph-rag-for-a-pharmaceutical-knowledge-base">Q227. Design Graph RAG for a pharmaceutical knowledge base.</h3>
+<p><strong>Answer:</strong> Ontology for compounds, targets, trials, studies, outcomes, and authorities. Preserve provenance/evidence quality/temporal trial data and citation to source sections.</p>
+<p>Use local traversal for mechanistic questions and global communities for portfolio trends. Human/clinical review is mandatory for decisions.</p>
+<h3 id="q228-design-graph-rag-for-incident-management">Q228. Design Graph RAG for incident management.</h3>
+<p><strong>Answer:</strong> Entities: incidents, services, deploys, teams, alerts, fixes, and root causes. Extract relationships with timestamps, ACL, source evidence, and supersession.</p>
+<p>Support local root-cause paths and global recurring-theme communities. Use graph plus vector retrieval and do not infer causality from correlation alone.</p>
+<h3 id="q229-design-graph-rag-for-contracts">Q229. Design Graph RAG for contracts.</h3>
+<p><strong>Answer:</strong> Entity types parties, clauses, obligations, dates, products, jurisdictions, and amendments. Preserve temporal validity, sections, authority, and contradictions.</p>
+<p>Use graph traversal for obligations/dependencies and vector retrieval for exact clauses. Human/legal review remains required.</p>
+<h3 id="q230-how-do-you-migrate-vector-rag-to-graph-rag">Q230. How do you migrate vector RAG to Graph RAG?</h3>
+<p><strong>Answer:</strong> Keep vector/text RAG as baseline. Build Graph RAG offline, evaluate entity/relationship quality and specific multi-hop cases. Add a hybrid router and shadow the graph answer. Expand only where measured lift exceeds cost/operational risk.</p>
+<h3 id="q231-how-do-you-choose-rag-versus-graph-rag">Q231. How do you choose RAG versus Graph RAG?</h3>
+<p><strong>Answer:</strong> Start with RAG unless relationship and multi-hop questions are measured and recurrent. Compare hit/retrieval quality, answer correctness, latency, indexing cost, extraction quality, and governance.</p>
+<p>Graph RAG is justified by measurable relationship/use-case lift, not graph novelty.</p>
+<h3 id="q232-how-do-you-detect-stale-rag-content">Q232. How do you detect stale RAG content?</h3>
+<p><strong>Answer:</strong> Track source modification, index version, document age, link/deletion events, cache TTL, feedback, and source authority. Flag contradictions and unknown freshness.</p>
+<h3 id="q233-how-do-you-handle-conflicting-rag-sources">Q233. How do you handle conflicting RAG sources?</h3>
+<p><strong>Answer:</strong> Preserve conflicts, rank by authority/time, explain disagreement, and abstain/route to human for safety-critical decisions.</p>
+<h3 id="q234-how-do-you-roll-back-rag">Q234. How do you roll back RAG?</h3>
+<p><strong>Answer:</strong> Pin prior prompt/model/index/embedding/reranker versions, switch atomically, retain old index/cache invalidation, and verify no source/metadata migration compatibility issue.</p>
+<h3 id="q235-how-do-you-roll-back-graph-rag">Q235. How do you roll back Graph RAG?</h3>
+<p><strong>Answer:</strong> Roll back graph snapshot, community summaries, extraction/ontology version, text index, prompt/model, and caches together or with a compatible baseline.</p>
+<h3 id="q236-how-do-you-handle-a-rag-retrieval-outage">Q236. How do you handle a RAG retrieval outage?</h3>
+<p><strong>Answer:</strong> Circuit break, lexical fallback, cached evidence only if authorized/fresh, smaller model/rules, or explicit no-answer. Never fail open with stale/cross-tenant content.</p>
+<h3 id="q237-how-do-you-handle-graph-database-outage">Q237. How do you handle graph database outage?</h3>
+<p><strong>Answer:</strong> Route entity-independent queries to vector RAG, serve precomputed summaries if current, disable graph traversal, and return degraded status.</p>
+<h3 id="q238-how-do-you-prevent-rag-cost-explosion">Q238. How do you prevent RAG cost explosion?</h3>
+<p><strong>Answer:</strong> Budget retrieval/reranking/context/tool calls, cache, route simple questions, batch ingestion, compress evidence, cap top-k and output, tenant quotas, and model routing.</p>
+<h3 id="q239-how-do-you-prevent-graph-rag-extraction-cost-explosion">Q239. How do you prevent Graph RAG extraction cost explosion?</h3>
+<p><strong>Answer:</strong> Batch documents, cache canonical entities, extract only changed text, use domain/rule extraction first, route difficult spans to LLM, cap entities/edges, and sample high-cost rerun.</p>
+<h3 id="q240-how-do-you-debug-poor-rag-quality">Q240. How do you debug poor RAG quality?</h3>
+<p><strong>Answer:</strong> Inspect query, rewrite, filter, candidate IDs/scores, rerank, context, model output, citations, and source. Test whether failure is retrieval, evidence sufficiency, context assembly, or generation.</p>
+<h3 id="q241-how-do-you-debug-poor-graph-rag-quality">Q241. How do you debug poor Graph RAG quality?</h3>
+<p><strong>Answer:</strong> Trace seed entities, extraction validity, canonicalization, ontology, graph query/traversal, subgraph, community, evidence source, and final verifier. Identify whether extraction or retrieval is the weak stage.</p>
+<hr>
+<h2 id="17-rag-interview-coding-and-design-answers">17. RAG Interview Coding and Design Answers</h2>
+<h3 id="q242-implement-a-basic-rag-api-flow-in-python">Q242. Implement a basic RAG API flow in Python.</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-python">async def rag_answer(query: str, tenant_id: str):
+    query_embedding = await embedder.embed(query)
+    chunks = await vector_store.search(
+        query_embedding,
+        tenant_id=tenant_id,
+        top_k=20,
+    )
+    chunks = await reranker.rerank(query, chunks, top_k=5)
+    context = assemble_context(chunks, max_tokens=4000)
+    response = await llm.generate(
+        system=EVIDENCE_ONLY_PROMPT,
+        human={&quot;question&quot;: query, &quot;context&quot;: context},
+    )
+    return await verifier.verify(response, chunks)</code></pre>
+<p>The real service also validates auth, traces, retries, citations, cache, and prompt/context budgets.</p>
+<h3 id="q243-how-do-you-implement-chunk-metadata">Q243. How do you implement chunk metadata?</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-python">{
+    &quot;document_id&quot;: &quot;doc-123&quot;,
+    &quot;chunk_id&quot;: &quot;doc-123-c004&quot;,
+    &quot;tenant_id&quot;: &quot;tenant-a&quot;,
+    &quot;source&quot;: &quot;contract.pdf&quot;,
+    &quot;page&quot;: 12,
+    &quot;section&quot;: &quot;Indemnity&quot;,
+    &quot;valid_from&quot;: &quot;2026-01-01&quot;,
+    &quot;document_version&quot;: &quot;sha256:...&quot;,
+    &quot;acl&quot;: [&quot;group-contracts&quot;],
+}</code></pre>
+<p>The vector store must enforce/filter and index trusted fields.</p>
+<h3 id="q244-how-do-you-implement-retrieval-and-rerank">Q244. How do you implement retrieval and rerank?</h3>
+<p><strong>Answer:</strong> Retrieve 50-100 hybrid candidates, merge/deduplicate, apply ACL/time/authority filters, rerank to 5-10 passages, and enforce final context/token budget.</p>
+<h3 id="q245-how-do-you-implement-graph-rag-extraction-output">Q245. How do you implement Graph RAG extraction output?</h3>
+<p><strong>Answer:</strong> Use validated Pydantic output for nodes/edges, source span, type, confidence, and temporal fields. Reject unsupported entity/relationship types and schema violations.</p>
+<h3 id="q246-how-do-you-implement-text-to-cypher-safely">Q246. How do you implement text-to-Cypher safely?</h3>
+<p><strong>Answer:</strong> Generate against a fixed schema, parameterize values, run read-only, validate syntax/types, limit depth/rows/time, enforce tenant labels/ACL, and translate/explain failure safely.</p>
+<h3 id="q247-how-do-you-implement-subgraph-context-assembly">Q247. How do you implement subgraph context assembly?</h3>
+<p><strong>Answer:</strong> Rank nodes/edges/paths by query relevance and evidence authority, add source chunks, deduplicate facts, bound depth/edge count, and format graph facts plus provenance.</p>
+<hr>
+<h2 id="18-rapid-interview-review">18. Rapid Interview Review</h2>
+<ul><li><strong>RAG:</strong> retrieve evidence, then generate.</li><li><strong>Graph RAG:</strong> retrieve and synthesize entity/relationship evidence.</li><li><strong>Vector search:</strong> semantic similarity.</li><li><strong>Lexical search:</strong> exact terms/BM25.</li><li><strong>Hybrid:</strong> dense + sparse.</li><li><strong>Reranking:</strong> stronger candidate precision.</li><li><strong>Chunk:</strong> searchable unit.</li><li><strong>Parent-child:</strong> precise search, complete context.</li><li><strong>NDCG:</strong> ranked relevance.</li><li><strong>Hit rate:</strong> relevant result in top k.</li><li><strong>Groundedness:</strong> claims supported by evidence.</li><li><strong>Citation fidelity:</strong> source actually supports citation.</li><li><strong>Abstention:</strong> safe when evidence is insufficient.</li><li><strong>Prompt injection:</strong> retrieved text changes model behavior.</li><li><strong>ACL:</strong> authorization at query, retrieval, traversal, and response.</li><li><strong>Index version:</strong> atomic rebuild/rollback.</li><li><strong>Freshness:</strong> source/index lag.</li><li><strong>Graph triple:</strong> subject-predicate-object.</li><li><strong>Entity resolution:</strong> identify canonical entities.</li><li><strong>Community:</strong> dense graph cluster.</li><li><strong>K-hop:</strong> bounded relationship traversal.</li><li><strong>Text-to-Cypher/SPARQL:</strong> constrained graph query generation.</li><li><strong>Graph provenance:</strong> source span for graph fact.</li><li><strong>Temporal graph:</strong> fact validity and observation time.</li><li><strong>Global Graph RAG:</strong> community-level corpus questions.</li><li><strong>Local Graph RAG:</strong> entity-neighborhood questions.</li><li><strong>Hybrid architecture:</strong> vector/lexical chunks plus graph relationships.</li><li><strong>Choose Graph RAG:</strong> measurable multi-hop/relationship value.</li></ul></div>
+    </article>
+  </main>
+  <footer class="site-footer"><span>AakStudy</span><span>Made for focused review, on any screen.</span></footer>
+</body>
+</html>

@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="Python foundations, APIs, concurrency, and AI services.">
+  <title>Python Basics to AI Web Services — Interview Guide · AakStudy</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/index.html" aria-label="AakStudy home"><span class="brand-mark">A</span><span>AakStudy</span></a>
+    <a class="home-link" href="/index.html">All topics <span aria-hidden="true">↗</span></a>
+  </header>
+  <nav class="topic-nav" aria-label="Study topics"><a href="/pages/ds-ml-ai.html">Data, ML &amp; AI</a><a href="/pages/python.html" aria-current="page">Python</a><a href="/pages/rag.html">RAG &amp; Graph RAG</a><a href="/pages/llm-architecture.html">LLM Architecture</a><a href="/pages/langchain.html">LangChain &amp; LangGraph</a><a href="/pages/operations.html">Deployment &amp; Ops</a><a href="/pages/interview-theory.html">Interview Theory</a><a href="/pages/interview-practical.html">Interview Practical</a><a href="/pages/work-experience.html">Work Experience</a></nav>
+  
+  <main class="reading-layout">
+    <aside class="toc"><p class="eyebrow">ON THIS PAGE</p><a class="toc-level-2" href="#1-python-foundations">1. Python Foundations</a><a class="toc-level-3" href="#q1-how-are-python-variables-typed">Q1. How are Python variables typed?</a><a class="toc-level-3" href="#q2-what-are-pythons-basic-built-in-types">Q2. What are Python&#x27;s basic built-in types?</a><a class="toc-level-3" href="#q3-what-is-the-difference-between-is-and">Q3. What is the difference between `is` and `==`?</a><a class="toc-level-3" href="#q4-what-is-mutability">Q4. What is mutability?</a><a class="toc-level-3" href="#q5-what-is-the-difference-between-a-list-and-a-tuple">Q5. What is the difference between a list and a tuple?</a><a class="toc-level-3" href="#q6-what-is-the-difference-between-a-set-and-a-frozenset">Q6. What is the difference between a set and a frozenset?</a><a class="toc-level-3" href="#q7-how-do-dictionaries-work">Q7. How do dictionaries work?</a><a class="toc-level-3" href="#q8-what-is-a-hashable-object">Q8. What is a hashable object?</a><a class="toc-level-3" href="#q9-what-is-list-slicing">Q9. What is list slicing?</a><a class="toc-level-3" href="#q10-what-is-unpacking">Q10. What is unpacking?</a><a class="toc-level-3" href="#q11-what-are-truthy-and-falsy-values">Q11. What are truthy and falsy values?</a><a class="toc-level-3" href="#q12-what-is-the-walrus-operator">Q12. What is the walrus operator?</a><a class="toc-level-3" href="#q13-what-is-short-circuit-evaluation">Q13. What is short-circuit evaluation?</a><a class="toc-level-3" href="#q14-what-is-the-difference-between-for-and-while">Q14. What is the difference between `for` and `while`?</a><a class="toc-level-3" href="#q15-what-does-break-continue-and-pass-do">Q15. What does `break`, `continue`, and `pass` do?</a><a class="toc-level-3" href="#q16-what-is-a-conditional-expression">Q16. What is a conditional expression?</a><a class="toc-level-3" href="#q17-what-is-function-scope">Q17. What is function scope?</a><a class="toc-level-3" href="#q18-what-are-positional-keyword-and-variadic-arguments">Q18. What are positional, keyword, and variadic arguments?</a><a class="toc-level-3" href="#q19-what-is-the-difference-between-args-and-kwargs">Q19. What is the difference between `*args` and `**kwargs`?</a><a class="toc-level-3" href="#q20-what-is-a-lambda-function">Q20. What is a lambda function?</a><a class="toc-level-3" href="#q21-what-is-a-higher-order-function">Q21. What is a higher-order function?</a><a class="toc-level-3" href="#q22-what-is-a-closure">Q22. What is a closure?</a><a class="toc-level-3" href="#q23-what-is-a-python-module">Q23. What is a Python module?</a><a class="toc-level-3" href="#q24-what-happens-during-import">Q24. What happens during `import`?</a><a class="toc-level-2" href="#2-strings-collections-and-comprehensions">2. Strings, Collections, and Comprehensions</a><a class="toc-level-3" href="#q25-are-python-strings-mutable">Q25. Are Python strings mutable?</a><a class="toc-level-3" href="#q26-how-do-you-split-and-join-strings">Q26. How do you split and join strings?</a><a class="toc-level-3" href="#q27-what-is-f-string-formatting">Q27. What is f-string formatting?</a><a class="toc-level-3" href="#q28-what-are-list-comprehensions">Q28. What are list comprehensions?</a><a class="toc-level-3" href="#q29-what-are-dictionary-and-set-comprehensions">Q29. What are dictionary and set comprehensions?</a><a class="toc-level-3" href="#q30-what-is-the-difference-between-map-and-a-comprehension">Q30. What is the difference between `map` and a comprehension?</a><a class="toc-level-3" href="#q31-what-is-enumerate">Q31. What is `enumerate`?</a><a class="toc-level-3" href="#q32-what-is-zip">Q32. What is `zip`?</a><a class="toc-level-3" href="#q33-what-is-shallow-versus-deep-copy">Q33. What is shallow versus deep copy?</a><a class="toc-level-3" href="#q34-how-do-you-merge-dictionaries">Q34. How do you merge dictionaries?</a><a class="toc-level-3" href="#q35-how-do-you-count-values-efficiently">Q35. How do you count values efficiently?</a><a class="toc-level-3" href="#q36-what-is-defaultdict">Q36. What is `defaultdict`?</a><a class="toc-level-3" href="#q37-what-is-namedtuple-versus-a-dataclass">Q37. What is `namedtuple` versus a dataclass?</a><a class="toc-level-2" href="#3-iterators-generators-and-files">3. Iterators, Generators, and Files</a><a class="toc-level-3" href="#q38-what-is-the-difference-between-an-iterable-and-an-iterator">Q38. What is the difference between an iterable and an iterator?</a><a class="toc-level-3" href="#q39-what-is-a-generator">Q39. What is a generator?</a><a class="toc-level-3" href="#q40-what-is-a-generator-expression">Q40. What is a generator expression?</a><a class="toc-level-3" href="#q41-what-is-yield-from">Q41. What is `yield from`?</a><a class="toc-level-3" href="#q42-why-use-context-managers">Q42. Why use context managers?</a><a class="toc-level-3" href="#q43-how-do-you-read-jsonl">Q43. How do you read JSONL?</a><a class="toc-level-3" href="#q44-how-do-you-handle-file-encoding-safely">Q44. How do you handle file encoding safely?</a><a class="toc-level-3" href="#q45-what-is-a-csv-dialect-issue">Q45. What is a CSV dialect issue?</a><a class="toc-level-3" href="#q46-what-is-pathlib">Q46. What is `pathlib`?</a><a class="toc-level-3" href="#q47-what-is-lazy-evaluation-and-why-does-it-matter">Q47. What is lazy evaluation and why does it matter?</a><a class="toc-level-2" href="#4-functions-and-functional-python">4. Functions and Functional Python</a><a class="toc-level-3" href="#q48-what-is-args-and-kwargs-with-annotations">Q48. What is `*args` and `**kwargs` with annotations?</a><a class="toc-level-3" href="#q49-what-are-decorators">Q49. What are decorators?</a><a class="toc-level-3" href="#q50-what-are-partial-functions">Q50. What are partial functions?</a><a class="toc-level-3" href="#q51-what-is-functoolscache">Q51. What is `functools.cache`?</a><a class="toc-level-3" href="#q52-what-is-lru_cache">Q52. What is `lru_cache`?</a><a class="toc-level-3" href="#q53-what-is-recursion-and-recursion-limit">Q53. What is recursion and recursion limit?</a><a class="toc-level-3" href="#q54-what-is-memoization">Q54. What is memoization?</a><a class="toc-level-2" href="#5-exceptions-and-logging">5. Exceptions and Logging</a><a class="toc-level-3" href="#q55-how-does-exception-handling-work">Q55. How does exception handling work?</a><a class="toc-level-3" href="#q56-what-is-the-difference-between-raising-and-re-raising">Q56. What is the difference between raising and re-raising?</a><a class="toc-level-3" href="#q57-what-are-exceptions-versus-return-values">Q57. What are exceptions versus return values?</a><a class="toc-level-3" href="#q58-how-should-custom-exceptions-be-designed">Q58. How should custom exceptions be designed?</a><a class="toc-level-3" href="#q59-what-is-logging-versus-print">Q59. What is logging versus print?</a><a class="toc-level-3" href="#q60-what-should-not-be-logged">Q60. What should not be logged?</a><a class="toc-level-2" href="#6-oop-protocols-and-data-models">6. OOP, Protocols, and Data Models</a><a class="toc-level-3" href="#q61-what-is-a-class-in-python">Q61. What is a class in Python?</a><a class="toc-level-3" href="#q62-what-is-__init__">Q62. What is `__init__`?</a><a class="toc-level-3" href="#q63-what-is-inheritance">Q63. What is inheritance?</a><a class="toc-level-3" href="#q64-what-is-polymorphism">Q64. What is polymorphism?</a><a class="toc-level-3" href="#q65-what-are-instance-class-and-static-methods">Q65. What are instance, class, and static methods?</a><a class="toc-level-3" href="#q66-what-is-encapsulation-in-python">Q66. What is encapsulation in Python?</a><a class="toc-level-3" href="#q67-what-is-property">Q67. What is `@property`?</a><a class="toc-level-3" href="#q68-what-are-dunder-methods">Q68. What are dunder methods?</a><a class="toc-level-3" href="#q69-what-is-dataclass">Q69. What is `@dataclass`?</a><a class="toc-level-3" href="#q70-what-is-a-protocol">Q70. What is a protocol?</a><a class="toc-level-3" href="#q71-what-is-an-abstract-base-class">Q71. What is an abstract base class?</a><a class="toc-level-3" href="#q72-what-is-composition">Q72. What is composition?</a><a class="toc-level-3" href="#q73-what-is-a-singleton-and-why-can-it-be-risky">Q73. What is a singleton and why can it be risky?</a><a class="toc-level-2" href="#7-typing-and-testing">7. Typing and Testing</a><a class="toc-level-3" href="#q74-what-are-type-hints">Q74. What are type hints?</a><a class="toc-level-3" href="#q75-what-are-optional-union-and">Q75. What are `Optional`, `Union`, and `|`?</a><a class="toc-level-3" href="#q76-what-is-any">Q76. What is `Any`?</a><a class="toc-level-3" href="#q77-what-is-typeddict">Q77. What is `TypedDict`?</a><a class="toc-level-3" href="#q78-what-is-literal">Q78. What is `Literal`?</a><a class="toc-level-3" href="#q79-what-is-pytest">Q79. What is Pytest?</a><a class="toc-level-3" href="#q80-what-is-mocking">Q80. What is mocking?</a><a class="toc-level-3" href="#q81-how-do-you-test-async-code">Q81. How do you test async code?</a><a class="toc-level-3" href="#q82-what-is-a-fixture">Q82. What is a fixture?</a><a class="toc-level-3" href="#q83-what-is-test-coverage">Q83. What is test coverage?</a><a class="toc-level-2" href="#8-concurrency-and-async-python">8. Concurrency and Async Python</a><a class="toc-level-3" href="#q84-what-is-a-thread">Q84. What is a thread?</a><a class="toc-level-3" href="#q85-what-is-a-process">Q85. What is a process?</a><a class="toc-level-3" href="#q86-what-is-the-gil">Q86. What is the GIL?</a><a class="toc-level-3" href="#q87-what-is-asyncawait">Q87. What is `async`/`await`?</a><a class="toc-level-3" href="#q88-what-is-a-coroutine">Q88. What is a coroutine?</a><a class="toc-level-3" href="#q89-what-is-a-task">Q89. What is a task?</a><a class="toc-level-3" href="#q90-what-is-the-difference-between-asynciogather-and-taskgroup">Q90. What is the difference between `asyncio.gather` and `TaskGroup`?</a><a class="toc-level-3" href="#q91-what-is-a-semaphore">Q91. What is a semaphore?</a><a class="toc-level-3" href="#q92-what-is-blocking-the-event-loop">Q92. What is blocking the event loop?</a><a class="toc-level-3" href="#q93-how-do-you-run-blocking-code-safely">Q93. How do you run blocking code safely?</a><a class="toc-level-3" href="#q94-what-is-a-queue">Q94. What is a queue?</a><a class="toc-level-3" href="#q95-what-is-backpressure">Q95. What is backpressure?</a><a class="toc-level-3" href="#q96-what-is-a-thread-safe-data-structure">Q96. What is a thread-safe data structure?</a><a class="toc-level-3" href="#q97-how-should-shared-model-state-be-handled">Q97. How should shared model state be handled?</a><a class="toc-level-2" href="#9-serialization-and-binary-formats">9. Serialization and Binary Formats</a><a class="toc-level-3" href="#q98-what-is-serialization">Q98. What is serialization?</a><a class="toc-level-3" href="#q99-why-avoid-pickle-from-untrusted-sources">Q99. Why avoid `pickle` from untrusted sources?</a><a class="toc-level-3" href="#q100-what-is-json">Q100. What is JSON?</a><a class="toc-level-3" href="#q101-how-do-you-serialize-numpy-arrays">Q101. How do you serialize NumPy arrays?</a><a class="toc-level-3" href="#q102-what-is-pydantic">Q102. What is Pydantic?</a><a class="toc-level-3" href="#q102-what-should-a-pydantic-v1v2-migration-consider">Q102. What should a Pydantic v1/v2 migration consider?</a><a class="toc-level-2" href="#10-numpy-and-pandas-for-ai">10. NumPy and Pandas for AI</a><a class="toc-level-3" href="#q103-what-is-vectorization">Q103. What is vectorization?</a><a class="toc-level-3" href="#q104-what-is-broadcasting">Q104. What is broadcasting?</a><a class="toc-level-3" href="#q105-what-is-dtype">Q105. What is dtype?</a><a class="toc-level-3" href="#q106-what-is-npnan-versus-none">Q106. What is `np.nan` versus `None`?</a><a class="toc-level-3" href="#q107-what-is-pandas-indexing">Q107. What is Pandas indexing?</a><a class="toc-level-3" href="#q108-what-is-a-pandas-view-versus-copy">Q108. What is a Pandas view versus copy?</a><a class="toc-level-3" href="#q109-how-do-you-prevent-a-pandas-merge-from-multiplying-rows">Q109. How do you prevent a Pandas merge from multiplying rows?</a><a class="toc-level-3" href="#q110-how-do-you-handle-data-leakage-in-pandas-preprocessing">Q110. How do you handle data leakage in Pandas preprocessing?</a><a class="toc-level-3" href="#q111-what-is-chunked-pandas-processing">Q111. What is chunked Pandas processing?</a><a class="toc-level-3" href="#q112-what-is-polars-and-when-might-it-replace-pandas">Q112. What is Polars and when might it replace Pandas?</a><a class="toc-level-2" href="#11-http-and-api-fundamentals">11. HTTP and API Fundamentals</a><a class="toc-level-3" href="#q113-what-are-http-methods">Q113. What are HTTP methods?</a><a class="toc-level-3" href="#q114-what-is-an-idempotent-endpoint">Q114. What is an idempotent endpoint?</a><a class="toc-level-3" href="#q115-what-are-common-status-codes">Q115. What are common status codes?</a><a class="toc-level-3" href="#q116-what-is-a-422-error-in-fastapi">Q116. What is a 422 error in FastAPI?</a><a class="toc-level-3" href="#q117-what-are-headers-used-for-in-ai-apis">Q117. What are headers used for in AI APIs?</a><a class="toc-level-3" href="#q118-what-is-cors">Q118. What is CORS?</a><a class="toc-level-3" href="#q119-what-is-sse">Q119. What is SSE?</a><a class="toc-level-3" href="#q120-what-is-websocket-streaming">Q120. What is WebSocket streaming?</a><a class="toc-level-2" href="#12-fastapi-for-ai-services">12. FastAPI for AI Services</a><a class="toc-level-3" href="#q121-how-does-fastapi-differ-from-flask-for-ai-apis">Q121. How does FastAPI differ from Flask for AI APIs?</a><a class="toc-level-3" href="#q122-what-is-asgi">Q122. What is ASGI?</a><a class="toc-level-3" href="#q123-how-do-you-define-a-basic-endpoint">Q123. How do you define a basic endpoint?</a><a class="toc-level-3" href="#q124-what-is-fastapi-dependency-injection">Q124. What is FastAPI dependency injection?</a><a class="toc-level-3" href="#q125-how-should-models-be-loaded">Q125. How should models be loaded?</a><a class="toc-level-3" href="#q126-how-do-you-validate-input">Q126. How do you validate input?</a><a class="toc-level-3" href="#q127-how-do-you-create-custom-errors">Q127. How do you create custom errors?</a><a class="toc-level-3" href="#q128-how-do-you-stream-an-llm-response-in-fastapi">Q128. How do you stream an LLM response in FastAPI?</a><a class="toc-level-3" href="#q129-what-is-streamingresponse">Q129. What is `StreamingResponse`?</a><a class="toc-level-3" href="#q130-how-do-you-implement-sse-formatting-safely">Q130. How do you implement SSE formatting safely?</a><a class="toc-level-3" href="#q131-how-do-you-prevent-blocking-the-fastapi-event-loop">Q131. How do you prevent blocking the FastAPI event loop?</a><a class="toc-level-3" href="#q132-how-do-you-configure-request-timeouts">Q132. How do you configure request timeouts?</a><a class="toc-level-3" href="#q133-how-do-you-implement-retries-in-fastapi">Q133. How do you implement retries in FastAPI?</a><a class="toc-level-3" href="#q134-how-do-you-implement-background-jobs">Q134. How do you implement background jobs?</a><a class="toc-level-3" href="#q135-how-do-you-configure-cors">Q135. How do you configure CORS?</a><a class="toc-level-3" href="#q136-how-do-you-implement-authentication-and-authorization">Q136. How do you implement authentication and authorization?</a><a class="toc-level-3" href="#q137-how-do-you-integrate-api-keys-for-model-providers">Q137. How do you integrate API keys for model providers?</a><a class="toc-level-3" href="#q138-what-is-middleware-in-fastapi">Q138. What is middleware in FastAPI?</a><a class="toc-level-3" href="#q139-how-do-you-propagate-correlation-ids">Q139. How do you propagate correlation IDs?</a><a class="toc-level-3" href="#q140-how-do-you-expose-health-checks">Q140. How do you expose health checks?</a><a class="toc-level-3" href="#q141-how-do-you-generate-openapi-schemas">Q141. How do you generate OpenAPI schemas?</a><a class="toc-level-3" href="#q142-how-do-you-disable-or-protect-api-docs">Q142. How do you disable or protect API docs?</a><a class="toc-level-3" href="#q143-how-do-you-define-response-models">Q143. How do you define response models?</a><a class="toc-level-3" href="#q144-how-do-you-handle-large-file-uploads">Q144. How do you handle large file uploads?</a><a class="toc-level-3" href="#q145-how-do-you-implement-rate-limiting">Q145. How do you implement rate limiting?</a><a class="toc-level-3" href="#q146-how-do-you-ensure-idempotency-for-inference-jobs">Q146. How do you ensure idempotency for inference jobs?</a><a class="toc-level-3" href="#q147-how-do-you-run-fastapi-in-production">Q147. How do you run FastAPI in production?</a><a class="toc-level-3" href="#q148-how-many-fastapi-workers-should-use-a-gpu-model">Q148. How many FastAPI workers should use a GPU model?</a><a class="toc-level-3" href="#q149-how-do-you-test-fastapi-endpoints">Q149. How do you test FastAPI endpoints?</a><a class="toc-level-3" href="#q150-how-do-you-implement-graceful-shutdown">Q150. How do you implement graceful shutdown?</a><a class="toc-level-2" href="#13-flask-for-ai-services">13. Flask for AI Services</a><a class="toc-level-3" href="#q151-when-is-flask-suitable-for-an-ai-service">Q151. When is Flask suitable for an AI service?</a><a class="toc-level-3" href="#q152-how-do-you-define-a-flask-ai-endpoint">Q152. How do you define a Flask AI endpoint?</a><a class="toc-level-3" href="#q153-how-do-you-load-a-model-once-in-flask">Q153. How do you load a model once in Flask?</a><a class="toc-level-3" href="#q154-how-does-flask-handle-synchronous-and-async-routes">Q154. How does Flask handle synchronous and async routes?</a><a class="toc-level-3" href="#q155-how-do-you-stream-responses-in-flask">Q155. How do you stream responses in Flask?</a><a class="toc-level-3" href="#q156-how-do-you-run-flask-production-server">Q156. How do you run Flask production server?</a><a class="toc-level-3" href="#q157-how-do-you-create-an-app-factory-in-flask">Q157. How do you create an app factory in Flask?</a><a class="toc-level-3" href="#q158-how-do-you-test-flask-endpoints">Q158. How do you test Flask endpoints?</a><a class="toc-level-3" href="#q159-how-do-you-add-request-context-to-logs-in-flask">Q159. How do you add request context to logs in Flask?</a><a class="toc-level-3" href="#q160-how-do-you-use-flask-blueprints-for-ai-services">Q160. How do you use Flask Blueprints for AI services?</a><a class="toc-level-2" href="#14-serving-libraries-and-gpu-workloads">14. Serving Libraries and GPU Workloads</a><a class="toc-level-3" href="#q161-what-is-uvicorn-and-gunicorn">Q161. What is uvicorn and gunicorn?</a><a class="toc-level-3" href="#q162-how-do-you-calculate-worker-count">Q162. How do you calculate worker count?</a><a class="toc-level-3" href="#q163-what-is-multiprocessing-pickle">Q163. What is multiprocessing pickle?</a><a class="toc-level-3" href="#q164-how-do-you-implement-a-bounded-thread-pool-for-model-inference">Q164. How do you implement a bounded thread pool for model inference?</a><a class="toc-level-3" href="#q165-what-is-batching-for-ai-inference">Q165. What is batching for AI inference?</a><a class="toc-level-3" href="#q166-what-is-a-warm-up-request">Q166. What is a warm-up request?</a><a class="toc-level-3" href="#q167-what-is-cold-start">Q167. What is cold start?</a><a class="toc-level-3" href="#q168-how-do-you-handle-cuda-out-of-memory-errors">Q168. How do you handle CUDA out-of-memory errors?</a><a class="toc-level-3" href="#q169-how-do-you-choose-sync-or-async-model-calls">Q169. How do you choose sync or async model calls?</a><a class="toc-level-3" href="#q170-what-is-onnx-runtime-integration">Q170. What is ONNX Runtime integration?</a><a class="toc-level-3" href="#q171-what-is-a-model-client-abstraction">Q171. What is a model client abstraction?</a><a class="toc-level-2" href="#15-ai-endpoint-patterns">15. AI Endpoint Patterns</a><a class="toc-level-3" href="#q172-how-should-an-inference-endpoint-be-designed">Q172. How should an inference endpoint be designed?</a><a class="toc-level-3" href="#q173-how-do-you-support-ab-model-routing">Q173. How do you support A/B model routing?</a><a class="toc-level-3" href="#q174-how-do-you-implement-model-fallback">Q174. How do you implement model fallback?</a><a class="toc-level-3" href="#q175-how-do-you-implement-circuit-breaking">Q175. How do you implement circuit breaking?</a><a class="toc-level-3" href="#q176-how-do-you-implement-rate-limiting-for-expensive-inference">Q176. How do you implement rate limiting for expensive inference?</a><a class="toc-level-3" href="#q177-how-do-you-implement-queue-backed-inference">Q177. How do you implement queue-backed inference?</a><a class="toc-level-3" href="#q178-how-do-you-handle-cancellation">Q178. How do you handle cancellation?</a><a class="toc-level-3" href="#q179-how-do-you-make-tool-calls-safe">Q179. How do you make tool calls safe?</a><a class="toc-level-3" href="#q180-how-do-you-implement-rag-endpoint-boundaries">Q180. How do you implement RAG endpoint boundaries?</a><a class="toc-level-3" href="#q181-how-do-you-implement-embeddings-endpoints">Q181. How do you implement embeddings endpoints?</a><a class="toc-level-3" href="#q182-how-do-you-implement-moderation">Q182. How do you implement moderation?</a><a class="toc-level-3" href="#q183-how-do-you-implement-output-schema-enforcement">Q183. How do you implement output schema enforcement?</a><a class="toc-level-3" href="#q184-how-do-you-implement-json-parsing-for-model-output">Q184. How do you implement JSON parsing for model output?</a><a class="toc-level-3" href="#q185-how-do-you-isolate-tenant-data">Q185. How do you isolate tenant data?</a><a class="toc-level-3" href="#q186-how-do-you-implement-caching-for-ai-responses">Q186. How do you implement caching for AI responses?</a><a class="toc-level-3" href="#q187-how-do-you-prevent-cache-poisoning-in-rag">Q187. How do you prevent cache poisoning in RAG?</a><a class="toc-level-3" href="#q188-how-do-you-implement-graceful-degradation">Q188. How do you implement graceful degradation?</a><a class="toc-level-2" href="#16-observability-and-security">16. Observability and Security</a><a class="toc-level-3" href="#q189-what-metrics-should-an-ai-service-expose">Q189. What metrics should an AI service expose?</a><a class="toc-level-3" href="#q190-what-is-a-trace-in-ai-systems">Q190. What is a trace in AI systems?</a><a class="toc-level-3" href="#q191-how-do-you-monitor-streaming-latency">Q191. How do you monitor streaming latency?</a><a class="toc-level-3" href="#q192-how-do-you-monitor-model-quality-in-production">Q192. How do you monitor model quality in production?</a><a class="toc-level-3" href="#q193-how-do-you-protect-secrets">Q193. How do you protect secrets?</a><a class="toc-level-3" href="#q194-how-do-you-defend-against-prompt-injection">Q194. How do you defend against prompt injection?</a><a class="toc-level-3" href="#q195-how-do-you-defend-against-ssrf-through-model-tools">Q195. How do you defend against SSRF through model tools?</a><a class="toc-level-3" href="#q196-how-do-you-prevent-excessive-cost">Q196. How do you prevent excessive cost?</a><a class="toc-level-3" href="#q197-how-do-you-implement-audit-logs">Q197. How do you implement audit logs?</a><a class="toc-level-3" href="#q198-how-do-you-redact-prompt-logs">Q198. How do you redact prompt logs?</a><a class="toc-level-2" href="#17-testing-and-deployment">17. Testing and Deployment</a><a class="toc-level-3" href="#q199-what-belongs-in-unit-tests-for-ml-services">Q199. What belongs in unit tests for ML services?</a><a class="toc-level-3" href="#q200-what-belongs-in-integration-tests">Q200. What belongs in integration tests?</a><a class="toc-level-3" href="#q201-how-do-you-test-a-streaming-endpoint">Q201. How do you test a streaming endpoint?</a><a class="toc-level-3" href="#q202-what-is-contract-testing">Q202. What is contract testing?</a><a class="toc-level-3" href="#q203-how-do-you-test-prompt-changes">Q203. How do you test prompt changes?</a><a class="toc-level-3" href="#q204-how-do-you-test-model-upgrades">Q204. How do you test model upgrades?</a><a class="toc-level-3" href="#q205-what-belongs-in-docker-for-a-python-ai-service">Q205. What belongs in Docker for a Python AI service?</a><a class="toc-level-3" href="#q206-what-is-preloading-versus-lazy-loading">Q206. What is preloading versus lazy loading?</a><a class="toc-level-3" href="#q207-what-is-a-canary-release-for-an-ai-endpoint">Q207. What is a canary release for an AI endpoint?</a><a class="toc-level-3" href="#q208-what-is-rollback-in-an-ai-service">Q208. What is rollback in an AI service?</a><a class="toc-level-3" href="#q209-what-is-immutable-deployment">Q209. What is immutable deployment?</a><a class="toc-level-3" href="#q210-what-is-a-feature-flag-for-ai-behavior">Q210. What is a feature flag for AI behavior?</a><a class="toc-level-2" href="#18-senior-level-interview-scenarios">18. Senior-Level Interview Scenarios</a><a class="toc-level-3" href="#q211-design-a-fastapi-chat-service">Q211. Design a FastAPI chat service.</a><a class="toc-level-3" href="#q212-design-a-batch-document-classification-api">Q212. Design a batch document classification API.</a><a class="toc-level-3" href="#q213-design-an-embeddings-service">Q213. Design an embeddings service.</a><a class="toc-level-3" href="#q214-design-an-enterprise-rag-api">Q214. Design an enterprise RAG API.</a><a class="toc-level-3" href="#q215-what-happens-when-provider-latency-spikes">Q215. What happens when provider latency spikes?</a><a class="toc-level-3" href="#q216-how-do-you-scale-100-concurrent-llm-requests">Q216. How do you scale 100 concurrent LLM requests?</a><a class="toc-level-3" href="#q217-how-do-you-prevent-memory-growth-in-an-llm-api">Q217. How do you prevent memory growth in an LLM API?</a><a class="toc-level-3" href="#q218-how-do-you-handle-python-dependency-drift">Q218. How do you handle Python dependency drift?</a><a class="toc-level-3" href="#q219-how-do-you-choose-fastapi-versus-flask-for-a-team">Q219. How do you choose FastAPI versus Flask for a team?</a><a class="toc-level-3" href="#q220-how-do-you-migrate-a-flask-model-endpoint-to-fastapi">Q220. How do you migrate a Flask model endpoint to FastAPI?</a><a class="toc-level-2" href="#19-rapid-review">19. Rapid Review</a></aside>
+    <article class="article">
+      <a class="back-link" href="/index.html">← All study topics</a>
+      <p class="eyebrow">STUDY GUIDE</p>
+      <h1>Python Basics to AI Web Services — Interview Guide</h1>
+      <p class="article-intro">Python foundations, APIs, concurrency, and AI services.</p>
+      <div class="resource-row"><a class="button button-primary" href="/Python_Basics.pdf" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a><a class="button button-secondary" href="/Python_Basics.md" download>Download Markdown</a></div>
+      <div class="article-content"><blockquote><p>Scope: fundamental Python from basic to mid-level, plus FastAPI, Flask, async, streaming, and service patterns used for ML/AI production workloads.</p></blockquote>
+<hr>
+<h2 id="1-python-foundations">1. Python Foundations</h2>
+<h3 id="q1-how-are-python-variables-typed">Q1. How are Python variables typed?</h3>
+<p><strong>Answer:</strong> Python uses dynamic typing. A variable is a name referring to an object, and its type is checked at runtime. You may add static type hints for tools and documentation.</p>
+<pre><code class="language-python">x = 10       # int
+x = &quot;ten&quot;    # now a str</code></pre>
+<h3 id="q2-what-are-pythons-basic-built-in-types">Q2. What are Python&#x27;s basic built-in types?</h3>
+<p><strong>Answer:</strong> Common types include <code>int</code>, <code>float</code>, <code>bool</code>, <code>str</code>, <code>bytes</code>, <code>list</code>, <code>tuple</code>, <code>dict</code>, <code>set</code>, <code>frozenset</code>, <code>NoneType</code>, and <code>range</code>.</p>
+<p>Use <code>isinstance(value, str)</code> for type checks and avoid identity checks for primitive values.</p>
+<h3 id="q3-what-is-the-difference-between-is-and">Q3. What is the difference between <code>is</code> and <code>==</code>?</h3>
+<p><strong>Answer:</strong> <code>==</code> compares values. <code>is</code> compares object identity. For Optional values, use <code>is None</code>; for model objects, use <code>==</code> when value equality is intended.</p>
+<h3 id="q4-what-is-mutability">Q4. What is mutability?</h3>
+<p><strong>Answer:</strong> Mutable objects can change their contents; immutable objects cannot. Lists and dictionaries are mutable; strings, tuples, frozen sets, numbers, and bytes are immutable.</p>
+<p>Mutable default arguments are a common bug:</p>
+<pre><code class="language-python">def bad(items=[]):       # shared across calls
+    items.append(&quot;x&quot;)
+
+def good(items=None):
+    items = [] if items is None else items</code></pre>
+<h3 id="q5-what-is-the-difference-between-a-list-and-a-tuple">Q5. What is the difference between a list and a tuple?</h3>
+<p><strong>Answer:</strong> Lists are mutable and commonly used for variable collections. Tuples are immutable and suitable for fixed records or keys. Tuples may be more memory efficient and enforce accidental mutation prevention.</p>
+<h3 id="q6-what-is-the-difference-between-a-set-and-a-frozenset">Q6. What is the difference between a set and a frozenset?</h3>
+<p><strong>Answer:</strong> Both store unique hashable values. Sets are mutable; frozensets are immutable and can be dictionary keys or set members.</p>
+<h3 id="q7-how-do-dictionaries-work">Q7. How do dictionaries work?</h3>
+<p><strong>Answer:</strong> Dictionaries map immutable hashable keys to values. Keys are unique; values may be mutable. Lookup is usually average O(1).</p>
+<pre><code class="language-python">model_config = {&quot;name&quot;: &quot;classifier&quot;, &quot;version&quot;: 3}
+model_config.get(&quot;threshold&quot;, 0.5)</code></pre>
+<h3 id="q8-what-is-a-hashable-object">Q8. What is a hashable object?</h3>
+<p><strong>Answer:</strong> A hashable object has a stable hash and equality behavior. <code>float(&quot;nan&quot;)</code>, mutable custom objects, lists, and dictionaries are potential pitfalls. All elements of a set must be hashable.</p>
+<h3 id="q9-what-is-list-slicing">Q9. What is list slicing?</h3>
+<p><strong>Answer:</strong> A slice follows <code>[start:stop:step]</code>; stop is excluded.</p>
+<pre><code class="language-python">values = [0, 1, 2, 3, 4]
+values[1:4]       # [1, 2, 3]
+values[::-1]      # reverse</code></pre>
+<h3 id="q10-what-is-unpacking">Q10. What is unpacking?</h3>
+<p><strong>Answer:</strong> Unpacking assigns sequence elements to variables. Star syntax collects remaining values.</p>
+<pre><code class="language-python">first, *middle, last = [1, 2, 3, 4]
+record = (&quot;text&quot;, 10)
+text, count = record</code></pre>
+<h3 id="q11-what-are-truthy-and-falsy-values">Q11. What are truthy and falsy values?</h3>
+<p><strong>Answer:</strong> Falsy values include <code>None</code>, <code>False</code>, zero values, empty strings, empty containers, and objects implementing false boolean behavior. Prefer explicit checks for numeric thresholds and Optional values.</p>
+<pre><code class="language-python">if score is not None:
+    ...</code></pre>
+<h3 id="q12-what-is-the-walrus-operator">Q12. What is the walrus operator?</h3>
+<p><strong>Answer:</strong> <code>:=</code> assigns a value as part of an expression.</p>
+<pre><code class="language-python">if (match := pattern.search(text)):
+    print(match.group())</code></pre>
+<p>Use it only when it improves clarity.</p>
+<h3 id="q13-what-is-short-circuit-evaluation">Q13. What is short-circuit evaluation?</h3>
+<p><strong>Answer:</strong> Python may stop evaluating a boolean expression once the result is known. This can guard against invalid operations:</p>
+<pre><code class="language-python">if value is not None and value &gt; 0:
+    ...</code></pre>
+<p>It also means later expressions may not execute.</p>
+<h3 id="q14-what-is-the-difference-between-for-and-while">Q14. What is the difference between <code>for</code> and <code>while</code>?</h3>
+<p><strong>Answer:</strong> <code>for</code> iterates over an iterable with a known set or finite sequence. <code>while</code> repeats while a condition holds and is common for polling or event loops. Avoid while loops that cannot make progress.</p>
+<h3 id="q15-what-does-break-continue-and-pass-do">Q15. What does <code>break</code>, <code>continue</code>, and <code>pass</code> do?</h3>
+<p><strong>Answer:</strong> <code>break</code> exits a loop, <code>continue</code> skips to the next iteration, and <code>pass</code> is a syntactic no-op. Pass may be used temporarily or as an abstract implementation placeholder.</p>
+<h3 id="q16-what-is-a-conditional-expression">Q16. What is a conditional expression?</h3>
+<p><strong>Answer:</strong> It is an inline if/else expression:</p>
+<pre><code class="language-python">status = &quot;positive&quot; if probability &gt;= 0.5 else &quot;negative&quot;</code></pre>
+<h3 id="q17-what-is-function-scope">Q17. What is function scope?</h3>
+<p><strong>Answer:</strong> Python resolves names in local, enclosing, global, and built-in scopes—LEGB. Use <code>global</code> rarely and <code>nonlocal</code> when a nested function intentionally updates an enclosing binding.</p>
+<h3 id="q18-what-are-positional-keyword-and-variadic-arguments">Q18. What are positional, keyword, and variadic arguments?</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-python">def predict(text, *, threshold=0.5, model=None):
+    ...</code></pre>
+<ul><li>Positional arguments bind by position.</li><li>Keyword-only arguments follow <code>*</code>.</li><li><code>*args</code> collects extra positional arguments.</li><li><code>**kwargs</code> collects extra keyword arguments.</li></ul>
+<p>Prefer explicit keyword-only options for stable APIs.</p>
+<h3 id="q19-what-is-the-difference-between-args-and-kwargs">Q19. What is the difference between <code>*args</code> and <code>**kwargs</code>?</h3>
+<p><strong>Answer:</strong> <code>*args</code> is a tuple of extra positional arguments. <code>**kwargs</code> is a dictionary of extra keyword arguments. Validate and document both when writing public wrappers.</p>
+<h3 id="q20-what-is-a-lambda-function">Q20. What is a lambda function?</h3>
+<p><strong>Answer:</strong> A lambda is a small unnamed function:</p>
+<pre><code class="language-python">sorted(records, key=lambda r: r[&quot;score&quot;], reverse=True)</code></pre>
+<p>Use named functions when logic is complex or reused.</p>
+<h3 id="q21-what-is-a-higher-order-function">Q21. What is a higher-order function?</h3>
+<p><strong>Answer:</strong> It accepts or returns a function. <code>map</code>, <code>filter</code>, <code>sorted(..., key=...)</code>, decorators, and callbacks are examples.</p>
+<h3 id="q22-what-is-a-closure">Q22. What is a closure?</h3>
+<p><strong>Answer:</strong> A closure is a function that retains variables from an enclosing scope:</p>
+<pre><code class="language-python">def threshold_adder(threshold):
+    def classify(score):
+        return score &gt;= threshold
+    return classify</code></pre>
+<p>Closures are useful for configuration, though mutable state should be carefully controlled.</p>
+<h3 id="q23-what-is-a-python-module">Q23. What is a Python module?</h3>
+<p><strong>Answer:</strong> A module is a <code>.py</code> file containing definitions. A package is a directory of modules with <code>__init__.py</code> on traditional layouts. Imports should be explicit and avoid circular dependencies.</p>
+<h3 id="q24-what-happens-during-import">Q24. What happens during <code>import</code>?</h3>
+<p><strong>Answer:</strong> Python finds, compiles/caches, and executes a module, then stores it in <code>sys.modules</code>. Cyclic imports can return partially initialized modules. Importing heavy ML models at module import time can slow application startup.</p>
+<hr>
+<h2 id="2-strings-collections-and-comprehensions">2. Strings, Collections, and Comprehensions</h2>
+<h3 id="q25-are-python-strings-mutable">Q25. Are Python strings mutable?</h3>
+<p><strong>Answer:</strong> No. Operations create new strings. Joining a list with <code>&#x27;&#x27;.join(parts)</code> is normally preferable to repeated concatenation in a loop.</p>
+<h3 id="q26-how-do-you-split-and-join-strings">Q26. How do you split and join strings?</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-python">parts = &quot;a,b,c&quot;.split(&quot;,&quot;)
+joined = &quot;,&quot;.join(parts)</code></pre>
+<p>Use <code>partition</code>, <code>rsplit</code>, or regex for more specific parsing.</p>
+<h3 id="q27-what-is-f-string-formatting">Q27. What is f-string formatting?</h3>
+<p><strong>Answer:</strong> F-strings evaluate expressions and format output clearly:</p>
+<pre><code class="language-python">message = f&quot;Latency: {latency_ms:.2f} ms&quot;</code></pre>
+<p>Avoid untrusted/dynamic f-string expressions in security-sensitive code.</p>
+<h3 id="q28-what-are-list-comprehensions">Q28. What are list comprehensions?</h3>
+<p><strong>Answer:</strong> They build lists from iterations:</p>
+<pre><code class="language-python">scores = [item[&quot;score&quot;] for item in records if item[&quot;valid&quot;]]</code></pre>
+<p>Use loops when the logic is complex or exceptions need custom handling.</p>
+<h3 id="q29-what-are-dictionary-and-set-comprehensions">Q29. What are dictionary and set comprehensions?</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-python">score_by_id = {row[&quot;id&quot;]: row[&quot;score&quot;] for row in rows}
+unique_labels = {row[&quot;label&quot;] for row in rows}</code></pre>
+<p>Avoid silently overwriting duplicate keys in a dict comprehension.</p>
+<h3 id="q30-what-is-the-difference-between-map-and-a-comprehension">Q30. What is the difference between <code>map</code> and a comprehension?</h3>
+<p><strong>Answer:</strong> Both apply a function, but comprehensions are often easier to read and support filtering directly. <code>map</code> is lazy and useful for large pipelines.</p>
+<h3 id="q31-what-is-enumerate">Q31. What is <code>enumerate</code>?</h3>
+<p><strong>Answer:</strong> It yields index and value:</p>
+<pre><code class="language-python">for index, item in enumerate(items):
+    ...</code></pre>
+<h3 id="q32-what-is-zip">Q32. What is <code>zip</code>?</h3>
+<p><strong>Answer:</strong> <code>zip</code> iterates across several iterables in parallel. It stops at the shortest iterable.</p>
+<pre><code class="language-python">for prompt, response in zip(prompts, responses):
+    ...</code></pre>
+<p>Use <code>zip(..., strict=True)</code> on Python 3.10+ when equal lengths are required.</p>
+<h3 id="q33-what-is-shallow-versus-deep-copy">Q33. What is shallow versus deep copy?</h3>
+<p><strong>Answer:</strong> A shallow copy copies container structure but retains nested references. A deep copy recursively duplicates nested objects.</p>
+<pre><code class="language-python">import copy
+
+shallow = copy.copy(original)
+deep = copy.deepcopy(original)</code></pre>
+<p>Deep copies may be expensive for large model objects.</p>
+<h3 id="q34-how-do-you-merge-dictionaries">Q34. How do you merge dictionaries?</h3>
+<p><strong>Answer:</strong> <code>{**first, **second}</code> and <code>dict.update(second)</code> work. The latter mutates; later values overwrite earlier values.</p>
+<h3 id="q35-how-do-you-count-values-efficiently">Q35. How do you count values efficiently?</h3>
+<p><strong>Answer:</strong> Use <code>collections.Counter</code>:</p>
+<pre><code class="language-python">from collections import Counter
+
+counts = Counter(labels)</code></pre>
+<h3 id="q36-what-is-defaultdict">Q36. What is <code>defaultdict</code>?</h3>
+<p><strong>Answer:</strong> It provides a default value factory for missing keys:</p>
+<pre><code class="language-python">from collections import defaultdict
+
+groups = defaultdict(list)
+groups[&quot;fraud&quot;].append(record)</code></pre>
+<h3 id="q37-what-is-namedtuple-versus-a-dataclass">Q37. What is <code>namedtuple</code> versus a dataclass?</h3>
+<p><strong>Answer:</strong> <code>namedtuple</code> is a lightweight immutable tuple with named fields. Dataclasses provide clearer mutable/immutable data models and validation/representation options.</p>
+<hr>
+<h2 id="3-iterators-generators-and-files">3. Iterators, Generators, and Files</h2>
+<h3 id="q38-what-is-the-difference-between-an-iterable-and-an-iterator">Q38. What is the difference between an iterable and an iterator?</h3>
+<p><strong>Answer:</strong> An iterable can return an iterator through <code>iter()</code>. An iterator implements <code>__iter__</code> and <code>__next__</code>. Iterators are consumed once.</p>
+<h3 id="q39-what-is-a-generator">Q39. What is a generator?</h3>
+<p><strong>Answer:</strong> A generator is a lazily evaluated function using <code>yield</code>:</p>
+<pre><code class="language-python">def read_batches(rows, size):
+    batch = []
+    for row in rows:
+        batch.append(row)
+        if len(batch) == size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch</code></pre>
+<h3 id="q40-what-is-a-generator-expression">Q40. What is a generator expression?</h3>
+<p><strong>Answer:</strong> It creates a lazy iterator:</p>
+<pre><code class="language-python">total = sum(item[&quot;score&quot;] for item in records)</code></pre>
+<h3 id="q41-what-is-yield-from">Q41. What is <code>yield from</code>?</h3>
+<p><strong>Answer:</strong> It delegates iteration to another generator or iterable and is useful for nested traversal.</p>
+<h3 id="q42-why-use-context-managers">Q42. Why use context managers?</h3>
+<p><strong>Answer:</strong> Context managers guarantee cleanup through <code>__enter__</code> and <code>__exit__</code>, or <code>@contextmanager</code>.</p>
+<pre><code class="language-python">with open(&quot;requests.jsonl&quot;, encoding=&quot;utf-8&quot;) as file:
+    for line in file:
+        ...</code></pre>
+<h3 id="q43-how-do-you-read-jsonl">Q43. How do you read JSONL?</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-python">import json
+
+with open(&quot;data.jsonl&quot;, encoding=&quot;utf-8&quot;) as file:
+    records = [json.loads(line) for line in file if line.strip()]</code></pre>
+<p>For large files, stream line by line rather than loading the complete file.</p>
+<h3 id="q44-how-do-you-handle-file-encoding-safely">Q44. How do you handle file encoding safely?</h3>
+<p><strong>Answer:</strong> Specify <code>encoding=&quot;utf-8&quot;</code> and handle malformed text explicitly. For binary model artifacts use <code>rb</code>/<code>wb</code>.</p>
+<h3 id="q45-what-is-a-csv-dialect-issue">Q45. What is a CSV dialect issue?</h3>
+<p><strong>Answer:</strong> CSV files differ in delimiter, quoting, newline, and encoding. Use <code>csv.DictReader</code> or Pandas only after inspecting the source.</p>
+<h3 id="q46-what-is-pathlib">Q46. What is <code>pathlib</code>?</h3>
+<p><strong>Answer:</strong> <code>pathlib.Path</code> provides cross-platform file operations and composable paths:</p>
+<pre><code class="language-python">from pathlib import Path
+
+path = Path(&quot;artifacts&quot;) / &quot;model.pkl&quot;</code></pre>
+<h3 id="q47-what-is-lazy-evaluation-and-why-does-it-matter">Q47. What is lazy evaluation and why does it matter?</h3>
+<p><strong>Answer:</strong> Lazy evaluation defers work until a value is consumed, reducing memory and enabling pipelines. It can also delay errors and hold resources open. Convert to a concrete collection only when needed.</p>
+<hr>
+<h2 id="4-functions-and-functional-python">4. Functions and Functional Python</h2>
+<h3 id="q48-what-is-args-and-kwargs-with-annotations">Q48. What is <code>*args</code> and <code>**kwargs</code> with annotations?</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-python">def predict_many(texts: list[str], **options: object) -&gt; list[dict]:
+    ...</code></pre>
+<p>The base <code>object</code> type is broad; TypedDict or Pydantic models are clearer for structured options.</p>
+<h3 id="q49-what-are-decorators">Q49. What are decorators?</h3>
+<p><strong>Answer:</strong> A decorator wraps a function or class:</p>
+<pre><code class="language-python">import functools
+
+def timed(func):
+    @functools.wraps(func)
+    async def wrapper(*args, **kwargs):
+        return await func(*args, **kwargs)
+    return wrapper</code></pre>
+<p>Preserve metadata and avoid changing async/sync behavior unexpectedly.</p>
+<h3 id="q50-what-are-partial-functions">Q50. What are partial functions?</h3>
+<p><strong>Answer:</strong> <code>functools.partial</code> prebinds arguments:</p>
+<pre><code class="language-python">from functools import partial
+
+classify_high_risk = partial(classify, threshold=0.9)</code></pre>
+<h3 id="q51-what-is-functoolscache">Q51. What is <code>functools.cache</code>?</h3>
+<p><strong>Answer:</strong> It caches return values by call arguments. It is suitable for deterministic pure functions and bounded memory needs. Production caches require size limits and invalidation.</p>
+<h3 id="q52-what-is-lru_cache">Q52. What is <code>lru_cache</code>?</h3>
+<p><strong>Answer:</strong> <code>lru_cache(maxsize=...)</code> caches recent results and evicts least-recently-used entries. It is thread-safe but unsuitable for unbounded or context-sensitive values.</p>
+<h3 id="q53-what-is-recursion-and-recursion-limit">Q53. What is recursion and recursion limit?</h3>
+<p><strong>Answer:</strong> Recursion calls a function from itself until a base case. Python has a limit to prevent stack overflow. Many recursive designs should use iterative traversal or dynamic programming.</p>
+<h3 id="q54-what-is-memoization">Q54. What is memoization?</h3>
+<p><strong>Answer:</strong> Memoization stores results of expensive function calls. It is effective for overlapping subproblems or deterministic preprocessing; invalidation and memory use still matter.</p>
+<hr>
+<h2 id="5-exceptions-and-logging">5. Exceptions and Logging</h2>
+<h3 id="q55-how-does-exception-handling-work">Q55. How does exception handling work?</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-python">try:
+    response = call_model()
+except TimeoutError:
+    retry_or_fallback()
+except ValueError as exc:
+    raise InputValidationError(...) from exc
+finally:
+    release_resource()</code></pre>
+<p>Catch the narrowest relevant exception and preserve chaining.</p>
+<h3 id="q56-what-is-the-difference-between-raising-and-re-raising">Q56. What is the difference between raising and re-raising?</h3>
+<p><strong>Answer:</strong> <code>raise</code> creates or raises an exception. <code>raise</code> inside an active handler re-raises the original exception. <code>raise NewError(...) from exc</code> provides context and traceability.</p>
+<h3 id="q57-what-are-exceptions-versus-return-values">Q57. What are exceptions versus return values?</h3>
+<p><strong>Answer:</strong> Exceptions represent unexpected or non-recoverable control flow. Invalid user input may be an expected validation result and should be represented with a structured response. Avoid exceptions for normal branching.</p>
+<h3 id="q58-how-should-custom-exceptions-be-designed">Q58. How should custom exceptions be designed?</h3>
+<p><strong>Answer:</strong> Create domain exceptions sparingly, with stable names and relevant fields. Map them to HTTP/API status codes at the boundary; do not expose internal exceptions to callers.</p>
+<h3 id="q59-what-is-logging-versus-print">Q59. What is logging versus print?</h3>
+<p><strong>Answer:</strong> Logging supports levels, handlers, formats, filtering, and correlation IDs. Python apps should use <code>logging</code> or structured JSON logging rather than print.</p>
+<h3 id="q60-what-should-not-be-logged">Q60. What should not be logged?</h3>
+<p><strong>Answer:</strong> Secrets, credentials, raw sensitive prompts, private data, and full user text without policy. Log trace IDs, model versions, status codes, latency, token counts, and safe summaries.</p>
+<hr>
+<h2 id="6-oop-protocols-and-data-models">6. OOP, Protocols, and Data Models</h2>
+<h3 id="q61-what-is-a-class-in-python">Q61. What is a class in Python?</h3>
+<p><strong>Answer:</strong> A class defines state and behavior. Instances store object state; methods operate on an instance. Python also allows dynamic attributes unless restricted.</p>
+<h3 id="q62-what-is-__init__">Q62. What is <code>__init__</code>?</h3>
+<p><strong>Answer:</strong> <code>__init__</code> initializes a newly created object. <code>__new__</code> creates the instance and is rarely overridden.</p>
+<h3 id="q63-what-is-inheritance">Q63. What is inheritance?</h3>
+<p><strong>Answer:</strong> Inheritance allows a class to reuse and specialize a base class. Multiple inheritance can create MRO complexity. Favor composition unless an actual is-a relationship exists.</p>
+<h3 id="q64-what-is-polymorphism">Q64. What is polymorphism?</h3>
+<p><strong>Answer:</strong> Objects with compatible behavior can be substituted through method calls. Python favors duck typing.</p>
+<h3 id="q65-what-are-instance-class-and-static-methods">Q65. What are instance, class, and static methods?</h3>
+<p><strong>Answer:</strong> Instance methods receive <code>self</code>; class methods receive <code>cls</code>; static methods receive neither and are ordinary namespaced functions.</p>
+<h3 id="q66-what-is-encapsulation-in-python">Q66. What is encapsulation in Python?</h3>
+<p><strong>Answer:</strong> Python uses naming conventions and properties rather than strict private fields. <code>_field</code> indicates internal use, while <code>__field</code> triggers name mangling.</p>
+<h3 id="q67-what-is-property">Q67. What is <code>@property</code>?</h3>
+<p><strong>Answer:</strong> It exposes computed or validated attributes without ordinary attribute syntax:</p>
+<pre><code class="language-python">@property
+def threshold(self):
+    return self._threshold</code></pre>
+<h3 id="q68-what-are-dunder-methods">Q68. What are dunder methods?</h3>
+<p><strong>Answer:</strong> Methods such as <code>__len__</code>, <code>__iter__</code>, <code>__call__</code>, and <code>__enter__</code> implement Python protocols. They enable natural iteration, context management, and container behavior.</p>
+<h3 id="q69-what-is-dataclass">Q69. What is <code>@dataclass</code>?</h3>
+<p><strong>Answer:</strong> A dataclass generates initialization and representation methods:</p>
+<pre><code class="language-python">from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class InferenceRequest:
+    text: str
+    model: str = &quot;default&quot;</code></pre>
+<p>Frozen dataclasses prevent field reassignment but nested objects may remain mutable.</p>
+<h3 id="q70-what-is-a-protocol">Q70. What is a protocol?</h3>
+<p><strong>Answer:</strong> A structural protocol defines behavior without inheritance:</p>
+<pre><code class="language-python">from typing import Protocol
+
+class Predictor(Protocol):
+    def predict(self, text: str) -&gt; float: ...</code></pre>
+<p>Static checkers can validate compatible classes.</p>
+<h3 id="q71-what-is-an-abstract-base-class">Q71. What is an abstract base class?</h3>
+<p><strong>Answer:</strong> An ABC declares interfaces and may implement shared behavior. A protocol is structural and more Pythonic for dependency typing.</p>
+<h3 id="q72-what-is-composition">Q72. What is composition?</h3>
+<p><strong>Answer:</strong> Composition creates complex behavior by containing independent objects. It is often easier to test and replace than deep inheritance hierarchies.</p>
+<h3 id="q73-what-is-a-singleton-and-why-can-it-be-risky">Q73. What is a singleton and why can it be risky?</h3>
+<p><strong>Answer:</strong> A singleton guarantees one instance. It complicates testing, lifecycle, concurrency, and process isolation. A dependency container or application state object is often safer.</p>
+<hr>
+<h2 id="7-typing-and-testing">7. Typing and Testing</h2>
+<h3 id="q74-what-are-type-hints">Q74. What are type hints?</h3>
+<p><strong>Answer:</strong> Hints describe expected types without changing runtime behavior:</p>
+<pre><code class="language-python">def rank(query: str, limit: int = 10) -&gt; list[dict[str, object]]:
+    ...</code></pre>
+<p>Tools such as mypy or pyright enforce them; Pydantic validates runtime data.</p>
+<h3 id="q75-what-are-optional-union-and">Q75. What are <code>Optional</code>, <code>Union</code>, and <code>|</code>?</h3>
+<p><strong>Answer:</strong> <code>Optional[str]</code> means <code>str | None</code>. <code>Union[int, float]</code> accepts either type. Modern Python generally uses <code>str | None</code> and <code>int | float</code>.</p>
+<h3 id="q76-what-is-any">Q76. What is <code>Any</code>?</h3>
+<p><strong>Answer:</strong> <code>Any</code> disables type checking for a value. It is useful at migration boundaries but should not be the default for a public AI service contract.</p>
+<h3 id="q77-what-is-typeddict">Q77. What is <code>TypedDict</code>?</h3>
+<p><strong>Answer:</strong> TypedDict describes dictionary structure:</p>
+<pre><code class="language-python">from typing import TypedDict
+
+class Result(TypedDict):
+    label: str
+    score: float</code></pre>
+<h3 id="q78-what-is-literal">Q78. What is <code>Literal</code>?</h3>
+<p><strong>Answer:</strong> <code>Literal</code> restricts values:</p>
+<pre><code class="language-python">from typing import Literal
+
+def route(mode: Literal[&quot;chat&quot;, &quot;embed&quot;]) -&gt; str:
+    ...</code></pre>
+<h3 id="q79-what-is-pytest">Q79. What is Pytest?</h3>
+<p><strong>Answer:</strong> Pytest discovers test functions and supports fixtures, parametrization, mocking, and async plugins.</p>
+<pre><code class="language-python">import pytest
+
+@pytest.mark.parametrize(&quot;text&quot;, [&quot;&quot;, &quot;   &quot;])
+def test_rejects_blank_text(text):
+    assert not text.strip()</code></pre>
+<h3 id="q80-what-is-mocking">Q80. What is mocking?</h3>
+<p><strong>Answer:</strong> Mocking replaces external dependencies in unit tests, such as model calls or databases. Assert behavior and inputs, not irrelevant implementation details.</p>
+<h3 id="q81-how-do-you-test-async-code">Q81. How do you test async code?</h3>
+<p><strong>Answer:</strong> Use an async test framework/plugin and await async dependencies. Do not mix blocking calls inside an async test or endpoint.</p>
+<h3 id="q82-what-is-a-fixture">Q82. What is a fixture?</h3>
+<p><strong>Answer:</strong> A fixture creates reusable test setup and cleanup. It may manage database sessions, temporary files, API clients, or fake model dependencies.</p>
+<h3 id="q83-what-is-test-coverage">Q83. What is test coverage?</h3>
+<p><strong>Answer:</strong> Coverage measures which code lines or branches execute. It does not prove behavior or production quality. Prioritize critical branches and representative failure cases.</p>
+<hr>
+<h2 id="8-concurrency-and-async-python">8. Concurrency and Async Python</h2>
+<h3 id="q84-what-is-a-thread">Q84. What is a thread?</h3>
+<p><strong>Answer:</strong> Threads execute within one process and share memory. They help I/O tasks but do not provide parallel CPU execution in standard CPython for GIL-bound code.</p>
+<h3 id="q85-what-is-a-process">Q85. What is a process?</h3>
+<p><strong>Answer:</strong> Processes have separate memory and Python runtimes. They can achieve CPU parallelism and isolate crashes. Interprocess communication and startup cost require care.</p>
+<h3 id="q86-what-is-the-gil">Q86. What is the GIL?</h3>
+<p><strong>Answer:</strong> CPython&#x27;s Global Interpreter Lock allows only one thread to execute Python bytecode at a time. Native libraries, I/O, and separate processes can still parallelize.</p>
+<h3 id="q87-what-is-asyncawait">Q87. What is <code>async</code>/<code>await</code>?</h3>
+<p><strong>Answer:</strong> Async functions run under an event loop and yield while waiting for I/O:</p>
+<pre><code class="language-python">import asyncio
+
+async def main():
+    response = await client.post(&quot;/infer&quot;, json={&quot;text&quot;: &quot;hello&quot;})</code></pre>
+<p>It does not accelerate CPU-bound NumPy/Python work.</p>
+<h3 id="q88-what-is-a-coroutine">Q88. What is a coroutine?</h3>
+<p><strong>Answer:</strong> A coroutine is an async function call that can be awaited. Calling <code>async def</code> without awaiting does not execute it.</p>
+<h3 id="q89-what-is-a-task">Q89. What is a task?</h3>
+<p><strong>Answer:</strong> <code>asyncio.create_task(coro)</code> schedules concurrent execution in the event loop:</p>
+<pre><code class="language-python">tasks = [asyncio.create_task(call_one(item)) for item in items]
+results = await asyncio.gather(*tasks)</code></pre>
+<p>Use bounded concurrency for external services or GPUs.</p>
+<h3 id="q90-what-is-the-difference-between-asynciogather-and-taskgroup">Q90. What is the difference between <code>asyncio.gather</code> and <code>TaskGroup</code>?</h3>
+<p><strong>Answer:</strong> Both run tasks concurrently. <code>TaskGroup</code> provides structured concurrency and cancels/aggregates failure behavior more cleanly on supported Python versions.</p>
+<h3 id="q91-what-is-a-semaphore">Q91. What is a semaphore?</h3>
+<p><strong>Answer:</strong> A semaphore limits concurrent operations:</p>
+<pre><code class="language-python">gate = asyncio.Semaphore(10)
+async with gate:
+    return await call_model()</code></pre>
+<h3 id="q92-what-is-blocking-the-event-loop">Q92. What is blocking the event loop?</h3>
+<p><strong>Answer:</strong> A CPU-heavy or synchronous I/O call stops other tasks from making progress. Use async-native libraries or move blocking work to a thread/process pool.</p>
+<h3 id="q93-how-do-you-run-blocking-code-safely">Q93. How do you run blocking code safely?</h3>
+<p><strong>Answer:</strong> <code>await asyncio.to_thread(function, *args)</code> is suitable for blocking I/O. <code>run_in_executor</code> is available for process/thread pools, but CPU-heavy ML preprocessing should use appropriate worker scaling.</p>
+<h3 id="q94-what-is-a-queue">Q94. What is a queue?</h3>
+<p><strong>Answer:</strong> Queues buffer work between producers and consumers. <code>asyncio.Queue</code> is for async tasks in one process; distributed brokers are required across processes or services.</p>
+<h3 id="q95-what-is-backpressure">Q95. What is backpressure?</h3>
+<p><strong>Answer:</strong> Backpressure prevents producers from overwhelming consumers. Implement bounded queues, semaphores, queue-depth limits, or rate limiting.</p>
+<h3 id="q96-what-is-a-thread-safe-data-structure">Q96. What is a thread-safe data structure?</h3>
+<p><strong>Answer:</strong> It is safe for concurrent access. Python containers&#x27; individual operations may be thread-safe under CPython but compound operations need explicit locks.</p>
+<h3 id="q97-how-should-shared-model-state-be-handled">Q97. How should shared model state be handled?</h3>
+<p><strong>Answer:</strong> Load models once in application lifespan or process startup. Ensure the library is thread/process safe and avoid mutable per-request state. GPU models may need a dedicated worker pool.</p>
+<hr>
+<h2 id="9-serialization-and-binary-formats">9. Serialization and Binary Formats</h2>
+<h3 id="q98-what-is-serialization">Q98. What is serialization?</h3>
+<p><strong>Answer:</strong> Serialization converts objects to/from a representation for storage or transport. JSON is human-readable; pickle and joblib are Python-specific; protobuf and Arrow provide typed/efficient alternatives.</p>
+<h3 id="q99-why-avoid-pickle-from-untrusted-sources">Q99. Why avoid <code>pickle</code> from untrusted sources?</h3>
+<p><strong>Answer:</strong> Pickle can execute arbitrary code during deserialization. Only load artifacts from trusted, integrity-protected sources and use safer formats for externally supplied data.</p>
+<h3 id="q100-what-is-json">Q100. What is JSON?</h3>
+<p><strong>Answer:</strong> JSON supports strings, numbers, arrays, objects, booleans, and null. It cannot directly represent NumPy arrays or arbitrary Python objects, so convert explicitly.</p>
+<h3 id="q101-how-do-you-serialize-numpy-arrays">Q101. How do you serialize NumPy arrays?</h3>
+<p><strong>Answer:</strong> Convert to lists for simple JSON APIs or use binary formats such as NumPy&#x27;s NPY/NPZ, Arrow, or Protocol Buffers for ML artifacts and bulk transfer.</p>
+<h3 id="q102-what-is-pydantic">Q102. What is Pydantic?</h3>
+<p><strong>Answer:</strong> Pydantic validates and parses Python data classes at runtime. It is common with FastAPI for request/response schemas, nested models, and enum constraints.</p>
+<h3 id="q102-what-should-a-pydantic-v1v2-migration-consider">Q102. What should a Pydantic v1/v2 migration consider?</h3>
+<p><strong>Answer:</strong> Know whether a codebase uses Pydantic v1 or v2. APIs such <code>.dict()</code>/<code>.json()</code> versus <code>.model_dump()</code>/<code>.model_dump_json()</code>, <code>Config</code> versus <code>model_config</code>, and validators differ. Check the framework&#x27;s pinned versions.</p>
+<hr>
+<h2 id="10-numpy-and-pandas-for-ai">10. NumPy and Pandas for AI</h2>
+<h3 id="q103-what-is-vectorization">Q103. What is vectorization?</h3>
+<p><strong>Answer:</strong> Vectorization expresses operations over arrays so native code performs work instead of Python loops. It improves speed and readability for numerical workloads.</p>
+<h3 id="q104-what-is-broadcasting">Q104. What is broadcasting?</h3>
+<p><strong>Answer:</strong> Arrays with compatible dimensions expand automatically. Dimensions are compared from the right and each must equal or be one.</p>
+<h3 id="q105-what-is-dtype">Q105. What is dtype?</h3>
+<p><strong>Answer:</strong> A dtype defines element type and memory representation. Mixing or silently converting types can lose precision or cost memory.</p>
+<h3 id="q106-what-is-npnan-versus-none">Q106. What is <code>np.nan</code> versus <code>None</code>?</h3>
+<p><strong>Answer:</strong> <code>np.nan</code> is a numeric missing marker. <code>None</code> is a Python object. Pandas and NumPy conversions can mix representations; validate missingness before inference.</p>
+<h3 id="q107-what-is-pandas-indexing">Q107. What is Pandas indexing?</h3>
+<p><strong>Answer:</strong> <code>.loc</code> uses labels and <code>.iloc</code> uses positions. Compound selection should use clear boolean masks.</p>
+<h3 id="q108-what-is-a-pandas-view-versus-copy">Q108. What is a Pandas view versus copy?</h3>
+<p><strong>Answer:</strong> Views share underlying data; copies do not. Use <code>.copy()</code> where mutation of the source would be surprising. Pandas can emit <code>SettingWithCopyWarning</code>.</p>
+<h3 id="q109-how-do-you-prevent-a-pandas-merge-from-multiplying-rows">Q109. How do you prevent a Pandas merge from multiplying rows?</h3>
+<p><strong>Answer:</strong> Identify keys, validate uniqueness, check key coverage, and specify <code>validate=&quot;one_to_one&quot;</code>, <code>&quot;many_to_one&quot;</code>, or <code>&quot;many_to_many&quot;</code> before merging.</p>
+<h3 id="q110-how-do-you-handle-data-leakage-in-pandas-preprocessing">Q110. How do you handle data leakage in Pandas preprocessing?</h3>
+<p><strong>Answer:</strong> Fit preprocessing only on training data and use pipelines or explicit train/test boundaries. Never compute target-derived statistics across the full dataset before splitting.</p>
+<h3 id="q111-what-is-chunked-pandas-processing">Q111. What is chunked Pandas processing?</h3>
+<p><strong>Answer:</strong> Pandas can read CSV or database data in chunks:</p>
+<pre><code class="language-python">for chunk in pd.read_csv(&quot;large.csv&quot;, chunksize=100_000):
+    process(chunk)</code></pre>
+<p>It avoids loading the complete file at once.</p>
+<h3 id="q112-what-is-polars-and-when-might-it-replace-pandas">Q112. What is Polars and when might it replace Pandas?</h3>
+<p><strong>Answer:</strong> Polars is a high-performance lazy/eager dataframe library optimized for modern hardware and parallel execution. It can help large analytic pipelines, while Pandas remains more established in ML ecosystems.</p>
+<hr>
+<h2 id="11-http-and-api-fundamentals">11. HTTP and API Fundamentals</h2>
+<h3 id="q113-what-are-http-methods">Q113. What are HTTP methods?</h3>
+<p><strong>Answer:</strong> <code>GET</code> reads, <code>POST</code> creates or executes, <code>PUT</code> replaces, <code>PATCH</code> updates partially, and <code>DELETE</code> removes. AI inference is often <code>POST</code> because it performs computation and sends a body.</p>
+<h3 id="q114-what-is-an-idempotent-endpoint">Q114. What is an idempotent endpoint?</h3>
+<p><strong>Answer:</strong> Repeated identical requests produce the same effect. <code>GET</code>, <code>PUT</code>, and <code>DELETE</code> are expected to be idempotent. Add an idempotency key to retried inference jobs or writes.</p>
+<h3 id="q115-what-are-common-status-codes">Q115. What are common status codes?</h3>
+<p><strong>Answer:</strong></p>
+<ul><li>200 success</li><li>202 accepted for asynchronous work</li><li>400 malformed or invalid input</li><li>401 missing/invalid authentication</li><li>403 insufficient authorization</li><li>404 resource not found</li><li>409 conflict</li><li>413 payload too large</li><li>429 rate limited</li><li>422 validation failure</li><li>500 internal failure</li><li>503 unavailable</li></ul>
+<h3 id="q116-what-is-a-422-error-in-fastapi">Q116. What is a 422 error in FastAPI?</h3>
+<p><strong>Answer:</strong> FastAPI/Pydantic returns 422 for request validation failures by default. It includes field location and validation messages. The format should be stable and not expose internals.</p>
+<h3 id="q117-what-are-headers-used-for-in-ai-apis">Q117. What are headers used for in AI APIs?</h3>
+<p><strong>Answer:</strong> Authentication, tenant identity, trace/correlation IDs, idempotency keys, content type, streaming negotiation, and provider-specific routing.</p>
+<h3 id="q118-what-is-cors">Q118. What is CORS?</h3>
+<p><strong>Answer:</strong> CORS controls browser access across origins. Set exact allowed origins for browser frontends and never use unrestricted credentials combinations casually.</p>
+<h3 id="q119-what-is-sse">Q119. What is SSE?</h3>
+<p><strong>Answer:</strong> Server-Sent Events stream server-to-client text over HTTP. It is useful for LLM token updates and progress. Use event names, reconnect identifiers, and heartbeats as appropriate.</p>
+<h3 id="q120-what-is-websocket-streaming">Q120. What is WebSocket streaming?</h3>
+<p><strong>Answer:</strong> WebSockets provide bidirectional persistent connections. They fit interactive agents or voice, but require lifecycle, heartbeat, backpressure, and reconnection handling.</p>
+<hr>
+<h2 id="12-fastapi-for-ai-services">12. FastAPI for AI Services</h2>
+<h3 id="q121-how-does-fastapi-differ-from-flask-for-ai-apis">Q121. How does FastAPI differ from Flask for AI APIs?</h3>
+<p><strong>Answer:</strong> FastAPI uses ASGI, native async support, Pydantic validation, dependency injection, and OpenAPI generation. Flask is synchronous-first in its core but supports async routes/plugins. FastAPI is a strong default for typed inference APIs.</p>
+<h3 id="q122-what-is-asgi">Q122. What is ASGI?</h3>
+<p><strong>Answer:</strong> ASGI is the async Python web-server interface used by FastAPI. It supports request/response, WebSockets, lifespan events, and streaming.</p>
+<h3 id="q123-how-do-you-define-a-basic-endpoint">Q123. How do you define a basic endpoint?</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-python">from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+class Prompt(BaseModel):
+    text: str
+
+@app.post(&quot;/infer&quot;)
+def infer(body: Prompt):
+    return {&quot;result&quot;: model.predict(body.text)}</code></pre>
+<p>For I/O-bound calls, use <code>async def</code>; for CPU-bound work, use workers or thread/process pools.</p>
+<h3 id="q124-what-is-fastapi-dependency-injection">Q124. What is FastAPI dependency injection?</h3>
+<p><strong>Answer:</strong> Dependencies are reusable functions/classes supplying configuration, database sessions, authentication, model clients, and rate limits:</p>
+<pre><code class="language-python">def get_predictor() -&gt; Predictor:
+    return app.state.predictor
+
+@app.post(&quot;/infer&quot;)
+def infer(body: Prompt, predictor=Depends(get_predictor)):
+    ...</code></pre>
+<h3 id="q125-how-should-models-be-loaded">Q125. How should models be loaded?</h3>
+<p><strong>Answer:</strong> Load once during lifespan or application startup, store in app state, and expose a dependency for test replacement:</p>
+<pre><code class="language-python">@asynccontextmanager
+async def lifespan(app):
+    app.state.predictor = Predictor.load(...)
+    yield
+    await app.state.predictor.close()</code></pre>
+<p>Do not load a large model on every request.</p>
+<h3 id="q126-how-do-you-validate-input">Q126. How do you validate input?</h3>
+<p><strong>Answer:</strong> Use Pydantic fields, constraints, enums, nested models, custom validators, payload limits, and normalizers. Separate user-facing validation from model/registry errors.</p>
+<pre><code class="language-python">from pydantic import BaseModel, Field
+
+class Prompt(BaseModel):
+    text: str = Field(min_length=1, max_length=10000)</code></pre>
+<h3 id="q127-how-do-you-create-custom-errors">Q127. How do you create custom errors?</h3>
+<p><strong>Answer:</strong> Add an exception handler and return a stable schema:</p>
+<pre><code class="language-python">from fastapi import HTTPException
+
+raise HTTPException(status_code=503, detail=&quot;model unavailable&quot;)</code></pre>
+<p>For multiple endpoints, use custom exceptions plus centralized handlers.</p>
+<h3 id="q128-how-do-you-stream-an-llm-response-in-fastapi">Q128. How do you stream an LLM response in FastAPI?</h3>
+<p><strong>Answer:</strong> Use <code>StreamingResponse</code> with an async generator:</p>
+<pre><code class="language-python">from fastapi.responses import StreamingResponse
+
+@app.post(&quot;/chat&quot;)
+async def chat(body: Prompt):
+    async def tokens():
+        async for token in model.stream(body.text):
+            yield f&quot;data: {json.dumps({&#x27;delta&#x27;: token})}\n\n&quot;
+    return StreamingResponse(tokens(), media_type=&quot;text/event-stream&quot;)</code></pre>
+<p>Handle disconnects, partial output, buffering, timeout, and client cancellation.</p>
+<h3 id="q129-what-is-streamingresponse">Q129. What is <code>StreamingResponse</code>?</h3>
+<p><strong>Answer:</strong> It sends content progressively instead of constructing the complete response in memory. It is useful for text generation but can weaken certain response-level middleware and retries.</p>
+<h3 id="q130-how-do-you-implement-sse-formatting-safely">Q130. How do you implement SSE formatting safely?</h3>
+<p><strong>Answer:</strong> JSON-encode event data, separate event names from payload, emit heartbeats for proxy stability, and remove or redact unsafe content. Ensure each event is small and newline-safe.</p>
+<h3 id="q131-how-do-you-prevent-blocking-the-fastapi-event-loop">Q131. How do you prevent blocking the FastAPI event loop?</h3>
+<p><strong>Answer:</strong> Use async HTTP/database clients and run blocking Python calls in <code>asyncio.to_thread</code>. For GPU-heavy or subprocess work, use a separate worker pool/process and bounded queues.</p>
+<h3 id="q132-how-do-you-configure-request-timeouts">Q132. How do you configure request timeouts?</h3>
+<p><strong>Answer:</strong> Set model/provider, server, and upstream timeouts independently. Return a 504 or fallback state, cancel downstream work, and avoid retrying irreversible actions.</p>
+<h3 id="q133-how-do-you-implement-retries-in-fastapi">Q133. How do you implement retries in FastAPI?</h3>
+<p><strong>Answer:</strong> Retry only transient failures, use exponential backoff and jitter, cap attempts, preserve idempotency, and propagate an explicit retry state. Model calls often use per-provider retry budgets.</p>
+<h3 id="q134-how-do-you-implement-background-jobs">Q134. How do you implement background jobs?</h3>
+<p><strong>Answer:</strong> Use <code>202 Accepted</code> and a durable job queue for long work. FastAPI <code>BackgroundTasks</code> is suitable for short cleanup but is not a distributed queue or crash recovery mechanism.</p>
+<h3 id="q135-how-do-you-configure-cors">Q135. How do you configure CORS?</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-python">from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[&quot;https://app.example.com&quot;],
+    allow_methods=[&quot;POST&quot;, &quot;GET&quot;],
+    allow_headers=[&quot;Authorization&quot;, &quot;Content-Type&quot;, &quot;X-Trace-ID&quot;],
+)</code></pre>
+<p>Keep origins and credentials policy narrow.</p>
+<h3 id="q136-how-do-you-implement-authentication-and-authorization">Q136. How do you implement authentication and authorization?</h3>
+<p><strong>Answer:</strong> Authentication verifies identity. Authorization verifies action and data scope. Use bearer/OIDC/API-key middleware or dependencies, validate tenant and resource scope, and reject access before retrieval or tool execution.</p>
+<h3 id="q137-how-do-you-integrate-api-keys-for-model-providers">Q137. How do you integrate API keys for model providers?</h3>
+<p><strong>Answer:</strong> Store provider keys in a secret manager or environment variable, mount them with least privilege, and never return/log them. Rotate keys and support separate dev/prod identities.</p>
+<h3 id="q138-what-is-middleware-in-fastapi">Q138. What is middleware in FastAPI?</h3>
+<p><strong>Answer:</strong> Middleware wraps every request/response for tracing, metrics, auth, compression, timeout, or tenant context. Avoid doing expensive synchronous work in middleware.</p>
+<h3 id="q139-how-do-you-propagate-correlation-ids">Q139. How do you propagate correlation IDs?</h3>
+<p><strong>Answer:</strong> Accept or generate a trace ID, add it to request state/logging context, and propagate it to retrieval, model providers, tools, and response headers.</p>
+<h3 id="q140-how-do-you-expose-health-checks">Q140. How do you expose health checks?</h3>
+<p><strong>Answer:</strong> Separate liveness and readiness. Liveness confirms the process is alive; readiness confirms dependencies and models are loaded and usable.</p>
+<h3 id="q141-how-do-you-generate-openapi-schemas">Q141. How do you generate OpenAPI schemas?</h3>
+<p><strong>Answer:</strong> Pydantic fields and FastAPI decorators generate OpenAPI. Configure tags, summaries, response models, and security schemes. Remove internal/unavailable routes in production where appropriate.</p>
+<h3 id="q142-how-do-you-disable-or-protect-api-docs">Q142. How do you disable or protect API docs?</h3>
+<p><strong>Answer:</strong> Configure <code>docs_url=None</code>, <code>redoc_url=None</code>, and <code>openapi_url=None</code> for sensitive public services or protect them behind authentication. Internal environments may expose docs with access control.</p>
+<h3 id="q143-how-do-you-define-response-models">Q143. How do you define response models?</h3>
+<p><strong>Answer:</strong> <code>response_model=</code> constrains and filters the response. This prevents accidental secret/internal field leakage and provides typed API documentation.</p>
+<h3 id="q144-how-do-you-handle-large-file-uploads">Q144. How do you handle large file uploads?</h3>
+<p><strong>Answer:</strong> Enforce size limits, stream uploads, validate extension and content, scan files, store quarantined content, and parse asynchronously. Do not load the full document into memory unless needed.</p>
+<h3 id="q145-how-do-you-implement-rate-limiting">Q145. How do you implement rate limiting?</h3>
+<p><strong>Answer:</strong> Limit by tenant, API key, user, and IP with a distributed store. Include burst rules and <code>Retry-After</code> headers. Do not rely solely on application-instance in-memory counters.</p>
+<h3 id="q146-how-do-you-ensure-idempotency-for-inference-jobs">Q146. How do you ensure idempotency for inference jobs?</h3>
+<p><strong>Answer:</strong> Accept an idempotency key, store status/result by tenant and key, validate key reuse with the same request, and return a stable response. Transactionally update job state.</p>
+<h3 id="q147-how-do-you-run-fastapi-in-production">Q147. How do you run FastAPI in production?</h3>
+<p><strong>Answer:</strong> Use a production ASGI server such as Uvicorn/Gunicorn, set worker count based on CPU/GPU and memory, use graceful shutdown, reverse proxy/TLS, readiness probes, and centralized logs.</p>
+<h3 id="q148-how-many-fastapi-workers-should-use-a-gpu-model">Q148. How many FastAPI workers should use a GPU model?</h3>
+<p><strong>Answer:</strong> There is no universal number. Account for VRAM, concurrent sequence memory, batch size, and model library thread behavior. Often one model-serving process per GPU or bounded model replicas are safer than many independent copies.</p>
+<h3 id="q149-how-do-you-test-fastapi-endpoints">Q149. How do you test FastAPI endpoints?</h3>
+<p><strong>Answer:</strong> Use <code>TestClient</code> or async HTTP transport and replace model/provider dependencies. Test validation, auth, streaming, exceptions, and shutdown/lifespan separately.</p>
+<h3 id="q150-how-do-you-implement-graceful-shutdown">Q150. How do you implement graceful shutdown?</h3>
+<p><strong>Answer:</strong> Stop accepting new work, drain active requests/jobs, close clients, release model/GPU resources, flush telemetry, and enforce a maximum drain period.</p>
+<hr>
+<h2 id="13-flask-for-ai-services">13. Flask for AI Services</h2>
+<h3 id="q151-when-is-flask-suitable-for-an-ai-service">Q151. When is Flask suitable for an AI service?</h3>
+<p><strong>Answer:</strong> Flask is suitable for smaller typed services, existing Flask applications, synchronous model inference, batch endpoints, webhooks, and low operational complexity.</p>
+<h3 id="q152-how-do-you-define-a-flask-ai-endpoint">Q152. How do you define a Flask AI endpoint?</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-python">from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.post(&quot;/infer&quot;)
+def infer():
+    data = request.get_json(silent=True) or {}
+    return jsonify(result=predict(data[&quot;text&quot;]))</code></pre>
+<p>Validate keys and types explicitly.</p>
+<h3 id="q153-how-do-you-load-a-model-once-in-flask">Q153. How do you load a model once in Flask?</h3>
+<p><strong>Answer:</strong> Initialize models before request handling in an app factory, extension, or <code>before_serving</code> lifecycle mechanism. Store it in <code>app.extensions</code> or app state and close resources on shutdown.</p>
+<h3 id="q154-how-does-flask-handle-synchronous-and-async-routes">Q154. How does Flask handle synchronous and async routes?</h3>
+<p><strong>Answer:</strong> Flask 2 supports async views through async support, but sync functions and blocking libraries require a worker strategy. Review Flask and dependency versions before choosing async behavior.</p>
+<h3 id="q155-how-do-you-stream-responses-in-flask">Q155. How do you stream responses in Flask?</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-python">@app.get(&quot;/stream&quot;)
+def stream():
+    def generate():
+        for token in model.stream(&quot;hello&quot;):
+            yield f&quot;data: {json.dumps({&#x27;delta&#x27;: token})}\n\n&quot;
+    return Response(generate(), mimetype=&quot;text/event-stream&quot;)</code></pre>
+<p>Set proxy buffering appropriately and handle client disconnects.</p>
+<h3 id="q156-how-do-you-run-flask-production-server">Q156. How do you run Flask production server?</h3>
+<p><strong>Answer:</strong> Use Gunicorn or another WSGI server, not Flask&#x27;s development server. Configure workers/processes, timeouts, TLS/reverse proxy, and graceful shutdown.</p>
+<h3 id="q157-how-do-you-create-an-app-factory-in-flask">Q157. How do you create an app factory in Flask?</h3>
+<p><strong>Answer:</strong> An app factory returns a configured app:</p>
+<pre><code class="language-python">def create_app(config=None):
+    app = Flask(__name__)
+    app.config.update(config or {})
+    register_routes(app)
+    return app</code></pre>
+<p>It improves testability and supports multiple environments.</p>
+<h3 id="q158-how-do-you-test-flask-endpoints">Q158. How do you test Flask endpoints?</h3>
+<p><strong>Answer:</strong> Use the Flask test client or an ASGI/HTTP client bridge, inject fake model dependencies, and test status, JSON schema, validation, auth, and error handling.</p>
+<h3 id="q159-how-do-you-add-request-context-to-logs-in-flask">Q159. How do you add request context to logs in Flask?</h3>
+<p><strong>Answer:</strong> Use <code>g</code> or middleware to store trace/user/tenant identifiers, and attach them to structured log records. Never log raw secret headers or sensitive payloads.</p>
+<h3 id="q160-how-do-you-use-flask-blueprints-for-ai-services">Q160. How do you use Flask Blueprints for AI services?</h3>
+<p><strong>Answer:</strong> Blueprints group routes such as <code>/chat</code>, <code>/embed</code>, <code>/batch</code>, and <code>/health</code>. Keep model dependencies in application/extension state and avoid global mutable route state.</p>
+<hr>
+<h2 id="14-serving-libraries-and-gpu-workloads">14. Serving Libraries and GPU Workloads</h2>
+<h3 id="q161-what-is-uvicorn-and-gunicorn">Q161. What is uvicorn and gunicorn?</h3>
+<p><strong>Answer:</strong> Uvicorn is an ASGI server. Gunicorn is a process manager supporting WSGI workers and, with Uvicorn workers, ASGI applications. Gunicorn handles process lifecycle; Uvicorn handles async request execution.</p>
+<h3 id="q162-how-do-you-calculate-worker-count">Q162. How do you calculate worker count?</h3>
+<p><strong>Answer:</strong> Consider CPU cores, async I/O, memory, model replicas, GPU VRAM, and concurrency. Load-test P95/P99 latency and throughput. For CPU-bound sync endpoints, more workers often help until memory/contention limits dominate.</p>
+<h3 id="q163-what-is-multiprocessing-pickle">Q163. What is multiprocessing pickle?</h3>
+<p><strong>Answer:</strong> Multiprocessing may serialize objects across processes. Large ML models should be inherited or loaded per worker rather than serialized for every call. Startup and memory overhead matter.</p>
+<h3 id="q164-how-do-you-implement-a-bounded-thread-pool-for-model-inference">Q164. How do you implement a bounded thread pool for model inference?</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-python">from concurrent.futures import ThreadPoolExecutor
+import asyncio
+
+executor = ThreadPoolExecutor(max_workers=4)
+loop = asyncio.get_running_loop()
+result = await loop.run_in_executor(executor, model.predict, text)</code></pre>
+<p>Prefer dependency-owned executors and explicit shutdown.</p>
+<h3 id="q165-what-is-batching-for-ai-inference">Q165. What is batching for AI inference?</h3>
+<p><strong>Answer:</strong> Dynamic batching groups requests within a small delay to improve GPU utilization. It adds bounded latency and requires tensor padding, timeout, max-batch, and result association logic.</p>
+<h3 id="q166-what-is-a-warm-up-request">Q166. What is a warm-up request?</h3>
+<p><strong>Answer:</strong> A warm-up runs representative inference after model load to initialize kernels, caches, and compilation. It reduces cold-start latency but must not hide memory or shape issues.</p>
+<h3 id="q167-what-is-cold-start">Q167. What is cold start?</h3>
+<p><strong>Answer:</strong> Cold start includes process/model startup, library initialization, and first-run compilation. Use warm instances, readiness gates, smaller models, caching, or lazy loading carefully.</p>
+<h3 id="q168-how-do-you-handle-cuda-out-of-memory-errors">Q168. How do you handle CUDA out-of-memory errors?</h3>
+<p><strong>Answer:</strong> Reduce batch/sequence size, release unused state, set limits, route by workload, use quantization/offload, and isolate replicas. Return a structured overload state rather than silently retrying.</p>
+<h3 id="q169-how-do-you-choose-sync-or-async-model-calls">Q169. How do you choose sync or async model calls?</h3>
+<p><strong>Answer:</strong> Use async for I/O and streaming-capable providers. Use sync/worker execution for CPU/GPU libraries that block. Do not expose an async endpoint that calls a long synchronous dependency without offloading.</p>
+<h3 id="q170-what-is-onnx-runtime-integration">Q170. What is ONNX Runtime integration?</h3>
+<p><strong>Answer:</strong> ONNX Runtime executes standardized exported models on CPU/GPU providers. It can reduce framework overhead and improve portability. Validate numerical and preprocessing parity against the source model.</p>
+<h3 id="q171-what-is-a-model-client-abstraction">Q171. What is a model client abstraction?</h3>
+<p><strong>Answer:</strong> A client interface isolates providers and transports:</p>
+<pre><code class="language-python">class EmbeddingClient(Protocol):
+    async def embed(self, text: str) -&gt; list[float]: ...</code></pre>
+<p>It enables fallback, mocks, retries, and provider replacement.</p>
+<hr>
+<h2 id="15-ai-endpoint-patterns">15. AI Endpoint Patterns</h2>
+<h3 id="q172-how-should-an-inference-endpoint-be-designed">Q172. How should an inference endpoint be designed?</h3>
+<p><strong>Answer:</strong> Include request ID, tenant context, model/prompt version, validated input, timeout, structured output, fallback, metrics, and audit-safe logging. Version the API independently from the model.</p>
+<h3 id="q173-how-do-you-support-ab-model-routing">Q173. How do you support A/B model routing?</h3>
+<p><strong>Answer:</strong> Hash a stable tenant/user ID or sample randomly, enforce experiment eligibility, return variant metadata, and route logs to the same experiment system. Keep deterministic behavior for a given user.</p>
+<h3 id="q174-how-do-you-implement-model-fallback">Q174. How do you implement model fallback?</h3>
+<p><strong>Answer:</strong> Fallback on provider failure or policy-defined quality/timeout conditions. Prefer another model/provider or rules. Confirm privacy and authorization; do not silently change task semantics.</p>
+<h3 id="q175-how-do-you-implement-circuit-breaking">Q175. How do you implement circuit breaking?</h3>
+<p><strong>Answer:</strong> Track failures and open the circuit after a threshold. Reject or fallback without hitting the dependency during cooldown, then probe recovery. Reset counters and fallback state safely.</p>
+<h3 id="q176-how-do-you-implement-rate-limiting-for-expensive-inference">Q176. How do you implement rate limiting for expensive inference?</h3>
+<p><strong>Answer:</strong> Limit before entering queues or model execution. Use tenant token budgets, concurrency limits, and request cost estimates. Return structured retry information.</p>
+<h3 id="q177-how-do-you-implement-queue-backed-inference">Q177. How do you implement queue-backed inference?</h3>
+<p><strong>Answer:</strong> Validate and persist a job, publish it to a broker, return 202 plus job ID, and support status/result endpoints. Workers update lease, attempt, output, and expiry fields safely.</p>
+<h3 id="q178-how-do-you-handle-cancellation">Q178. How do you handle cancellation?</h3>
+<p><strong>Answer:</strong> Stop downstream generation when client disconnect or timeout occurs. For provider SDKs, propagate cancellation/abort; for jobs, mark cancellation and prevent side effects.</p>
+<h3 id="q179-how-do-you-make-tool-calls-safe">Q179. How do you make tool calls safe?</h3>
+<p><strong>Answer:</strong> Validate JSON arguments, use strict schemas, authorize tool and tenant, run read-only tools by default, require approval for side effects, and enforce timeouts and audit logs.</p>
+<h3 id="q180-how-do-you-implement-rag-endpoint-boundaries">Q180. How do you implement RAG endpoint boundaries?</h3>
+<p><strong>Answer:</strong> Receive a query and options, enforce retrieval tenant filters/ACL, retrieve, rerank, construct bounded context, call the model, verify claims/citations, and return sources separately from generated text.</p>
+<h3 id="q181-how-do-you-implement-embeddings-endpoints">Q181. How do you implement embeddings endpoints?</h3>
+<p><strong>Answer:</strong> Normalize input, enforce total token limits/batch size, validate dimensions, use provider batching, and return vectors with model/version metadata. Avoid mixing embedding models in the same index.</p>
+<h3 id="q182-how-do-you-implement-moderation">Q182. How do you implement moderation?</h3>
+<p><strong>Answer:</strong> Moderate both input and output, with policy-specific tiers and human escalation. Use the moderation result before retrieval/tool calls and preserve privacy. Do not rely on a single classifier.</p>
+<h3 id="q183-how-do-you-implement-output-schema-enforcement">Q183. How do you implement output schema enforcement?</h3>
+<p><strong>Answer:</strong> Use Pydantic structured models and provider structured-output tools when available. For unsupported providers, use constrained prompts plus parsing and validation; retry only safely.</p>
+<h3 id="q184-how-do-you-implement-json-parsing-for-model-output">Q184. How do you implement JSON parsing for model output?</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-python">import json
+from pydantic import ValidationError
+
+try:
+    payload = json.loads(raw)
+    result = Result.model_validate(payload)
+except (json.JSONDecodeError, ValidationError):
+    raise OutputValidationError(&quot;invalid model output&quot;)</code></pre>
+<p>Do not execute model-produced code or blindly evaluate JSON.</p>
+<h3 id="q185-how-do-you-isolate-tenant-data">Q185. How do you isolate tenant data?</h3>
+<p><strong>Answer:</strong> Place tenant ID in every request/state/store key, enforce it at retrieval, cache, tool, database, and logs, and test cross-tenant negative cases. Never trust prompt-only tenancy.</p>
+<h3 id="q186-how-do-you-implement-caching-for-ai-responses">Q186. How do you implement caching for AI responses?</h3>
+<p><strong>Answer:</strong> Cache exact, normalized, tenant-safe requests or stable prefix results. Include model, prompt, retrieval index, tenant policy, and options in the cache key. Set TTL and bypass for sensitive requests.</p>
+<h3 id="q187-how-do-you-prevent-cache-poisoning-in-rag">Q187. How do you prevent cache poisoning in RAG?</h3>
+<p><strong>Answer:</strong> Store only authorized, validated, versioned content. Include document tenant/ACL and index version in keys. Prevent users from overwriting trusted cache entries.</p>
+<h3 id="q188-how-do-you-implement-graceful-degradation">Q188. How do you implement graceful degradation?</h3>
+<p><strong>Answer:</strong> Expose ordered fallbacks: cache, narrower retrieval, smaller model, rules, or human escalation. Attach quality/degraded status and never represent fallback as full service.</p>
+<hr>
+<h2 id="16-observability-and-security">16. Observability and Security</h2>
+<h3 id="q189-what-metrics-should-an-ai-service-expose">Q189. What metrics should an AI service expose?</h3>
+<p><strong>Answer:</strong> Request count, status, latency P50/P95/P99, queue depth, error/retry/circuit state, token usage, model/provider, cache hit rate, GPU utilization, batch size, and quality/guardrail samples.</p>
+<h3 id="q190-what-is-a-trace-in-ai-systems">Q190. What is a trace in AI systems?</h3>
+<p><strong>Answer:</strong> A trace links retrieval, prompt construction, model calls, tools, retries, and final response under one correlation ID. It must redact sensitive fields and support sampling.</p>
+<h3 id="q191-how-do-you-monitor-streaming-latency">Q191. How do you monitor streaming latency?</h3>
+<p><strong>Answer:</strong> Measure time to first token, inter-token latency, complete latency, cancellation rate, incomplete streams, bytes/tokens emitted, and provider-specific error stages.</p>
+<h3 id="q192-how-do-you-monitor-model-quality-in-production">Q192. How do you monitor model quality in production?</h3>
+<p><strong>Answer:</strong> Use online guardrails, feedback, human review, sampled offline evaluation, claim/citation checks, slice metrics, and user outcomes. Avoid relying only on automated LLM-as-a-judge.</p>
+<h3 id="q193-how-do-you-protect-secrets">Q193. How do you protect secrets?</h3>
+<p><strong>Answer:</strong> Use environment injection or a secret manager, least privilege, short-lived credentials, auditing, and secret scanning. Never place provider keys in source, logs, URLs, or prompts.</p>
+<h3 id="q194-how-do-you-defend-against-prompt-injection">Q194. How do you defend against prompt injection?</h3>
+<p><strong>Answer:</strong> Treat retrieved/user content as untrusted data. Separate instructions, apply ACL before retrieval, constrain output/tools, validate tool arguments, limit privileges, and verify sensitive claims/actions.</p>
+<h3 id="q195-how-do-you-defend-against-ssrf-through-model-tools">Q195. How do you defend against SSRF through model tools?</h3>
+<p><strong>Answer:</strong> Allowlist schemes and destinations, block metadata/private ranges, disable redirects or revalidate them, enforce DNS/IP checks, and run tools with least network privilege.</p>
+<h3 id="q196-how-do-you-prevent-excessive-cost">Q196. How do you prevent excessive cost?</h3>
+<p><strong>Answer:</strong> Apply token/context budgets, concurrency limits, caching, model routing, output limits, per-tenant quotas, provider budgets, autoscaling rules, and cost alerts.</p>
+<h3 id="q197-how-do-you-implement-audit-logs">Q197. How do you implement audit logs?</h3>
+<p><strong>Answer:</strong> Record actor, tenant, model/prompt/tool versions, authorization decision, request intent, action and outcome, timestamps, and trace ID. Store immutable copies with access control and retention.</p>
+<h3 id="q198-how-do-you-redact-prompt-logs">Q198. How do you redact prompt logs?</h3>
+<p><strong>Answer:</strong> Redact PII/secrets before logging, hash identifiers if needed, keep raw content only in approved storage, and permit policy-based sampling. Validate redaction with tests.</p>
+<hr>
+<h2 id="17-testing-and-deployment">17. Testing and Deployment</h2>
+<h3 id="q199-what-belongs-in-unit-tests-for-ml-services">Q199. What belongs in unit tests for ML services?</h3>
+<p><strong>Answer:</strong> Input validation, output parsing, retry logic, auth, fallback, tool authorization, cache behavior, and model-client adapters using fake implementations.</p>
+<h3 id="q200-what-belongs-in-integration-tests">Q200. What belongs in integration tests?</h3>
+<p><strong>Answer:</strong> Real service startup/lifespan, database/queue/provider emulation, serialization, streaming, authorization, retrieval filters, and shutdown behavior.</p>
+<h3 id="q201-how-do-you-test-a-streaming-endpoint">Q201. How do you test a streaming endpoint?</h3>
+<p><strong>Answer:</strong> Assert status and media type, consume chunks incrementally, verify event format, cancellation, malformed provider stream, timeout, partial output, and no secrets.</p>
+<h3 id="q202-what-is-contract-testing">Q202. What is contract testing?</h3>
+<p><strong>Answer:</strong> Contract tests validate the expected request/response behavior of provider integrations. It catches provider API and schema drift independently of full end-to-end tests.</p>
+<h3 id="q203-how-do-you-test-prompt-changes">Q203. How do you test prompt changes?</h3>
+<p><strong>Answer:</strong> Version prompts, maintain a representative regression dataset, evaluate task slices and refusal behavior, compare old/new outputs, and deploy through canary.</p>
+<h3 id="q204-how-do-you-test-model-upgrades">Q204. How do you test model upgrades?</h3>
+<p><strong>Answer:</strong> Run offline parity/regression suites, shadow traffic, output schema tests, latency/cost benchmarks, guardrail/safety suites, and canary rollout.</p>
+<h3 id="q205-what-belongs-in-docker-for-a-python-ai-service">Q205. What belongs in Docker for a Python AI service?</h3>
+<p><strong>Answer:</strong> Locked dependencies, non-root user, minimal base image, model artifact handling, environment configuration, health command, timeouts, and graceful signal support.</p>
+<h3 id="q206-what-is-preloading-versus-lazy-loading">Q206. What is preloading versus lazy loading?</h3>
+<p><strong>Answer:</strong> Preloading improves readiness but increases startup and memory. Lazy loading can handle rare models with smaller startup but creates cold-start latency and concurrency races.</p>
+<h3 id="q207-what-is-a-canary-release-for-an-ai-endpoint">Q207. What is a canary release for an AI endpoint?</h3>
+<p><strong>Answer:</strong> Route a small tenant/user slice to a new model/provider/prompt, compare quality, latency, cost, and guardrails, then expand or rollback.</p>
+<h3 id="q208-what-is-rollback-in-an-ai-service">Q208. What is rollback in an AI service?</h3>
+<p><strong>Answer:</strong> Rollback restores a known prompt, model, retrieval index, and API behavior. It should be versioned, tested, observable, and fast even if model artifacts are large.</p>
+<h3 id="q209-what-is-immutable-deployment">Q209. What is immutable deployment?</h3>
+<p><strong>Answer:</strong> Each deployment uses immutable image/artifact IDs and configuration. It avoids modifying live servers and makes incident tracing and rollback reliable.</p>
+<h3 id="q210-what-is-a-feature-flag-for-ai-behavior">Q210. What is a feature flag for AI behavior?</h3>
+<p><strong>Answer:</strong> A flag enables routing, fallback, streaming, or prompt/model variants without redeploying. Include tenant, percentage, kill switch, expiry, audit, and default-off policies.</p>
+<hr>
+<h2 id="18-senior-level-interview-scenarios">18. Senior-Level Interview Scenarios</h2>
+<h3 id="q211-design-a-fastapi-chat-service">Q211. Design a FastAPI chat service.</h3>
+<p><strong>Answer:</strong> Clarify throughput, context, auth, latency, streaming, providers, and retention. Use Pydantic schemas, lifespan model loading, RAG dependencies, provider abstraction, streaming, cancellation, tenant isolation, and async telemetry.</p>
+<p>Add queue limits, rate limits, cache/prefix reuse, circuit breakers, audit redaction, prompt/version metadata, health/readiness, and canary rollout.</p>
+<h3 id="q212-design-a-batch-document-classification-api">Q212. Design a batch document classification API.</h3>
+<p><strong>Answer:</strong> Accept a durable job or object IDs instead of sending huge bodies. Validate file type/size, quarantine and parse asynchronously, preserve idempotency, process bounded batches, and expose status/results.</p>
+<p>For cloud scale, use a queue and worker autoscaling; for in-process scale, use bounded executors and batch inference.</p>
+<h3 id="q213-design-an-embeddings-service">Q213. Design an embeddings service.</h3>
+<p><strong>Answer:</strong> Normalize text and tokenize within limits, batch by token budget, use retries and timeout, return dimension/model metadata, and expose a deterministic idempotent API.</p>
+<p>Version the embedding model and index together. Cache by tenant-safe content/model key and monitor drift and dimension mismatches.</p>
+<h3 id="q214-design-an-enterprise-rag-api">Q214. Design an enterprise RAG API.</h3>
+<p><strong>Answer:</strong> Authenticate, retrieve only ACL-authorized chunks, run hybrid retrieval/reranking, construct bounded context, call a grounded model, validate/cite claims, and enforce tool output restrictions.</p>
+<p>Separate retrieval and generation metrics; expose document lineage; support index/document freshness and tenant isolation.</p>
+<h3 id="q215-what-happens-when-provider-latency-spikes">Q215. What happens when provider latency spikes?</h3>
+<p><strong>Answer:</strong> Time out the provider, cancel downstream work, open/budget the circuit, use cached/fallback model/rules, shed load, and emit alerts. Preserve user-facing status and avoid repeated retries.</p>
+<h3 id="q216-how-do-you-scale-100-concurrent-llm-requests">Q216. How do you scale 100 concurrent LLM requests?</h3>
+<p><strong>Answer:</strong> Measure memory/sequence cost first. Add bounded queues, continuous/dynamic batching, provider concurrency limits, caching, model replicas, streaming, autoscaling, and per-tenant limits.</p>
+<p>GPU replica count is constrained by VRAM and KV-cache tail; CPU proxy workers may be independent of model workers.</p>
+<h3 id="q217-how-do-you-prevent-memory-growth-in-an-llm-api">Q217. How do you prevent memory growth in an LLM API?</h3>
+<p><strong>Answer:</strong> Bound request bodies/context, stream rather than buffer output, release provider/KV state, limit concurrent sequences, use bounded queues/caches, monitor per-process memory, and restart/rotate only as a controlled safeguard.</p>
+<h3 id="q218-how-do-you-handle-python-dependency-drift">Q218. How do you handle Python dependency drift?</h3>
+<p><strong>Answer:</strong> Lock direct/transitive dependencies, build immutable containers, pin ML/Pydantic/framework versions, test upgrades, scan vulnerabilities, and use a versioned artifact registry.</p>
+<h3 id="q219-how-do-you-choose-fastapi-versus-flask-for-a-team">Q219. How do you choose FastAPI versus Flask for a team?</h3>
+<p><strong>Answer:</strong> Choose FastAPI for typed APIs, async I/O, OpenAPI, streaming, and dependency injection. Choose Flask for existing synchronous applications and simple operator familiarity. The more important decision is lifecycle, serving, observability, and deployment consistency.</p>
+<h3 id="q220-how-do-you-migrate-a-flask-model-endpoint-to-fastapi">Q220. How do you migrate a Flask model endpoint to FastAPI?</h3>
+<p><strong>Answer:</strong> Define a shared predictor client and schemas, add endpoint contract tests, run both in shadow/canary, migrate auth/tracing/health, preserve status/error semantics, and decommission only after stable rollback and metrics.</p>
+<hr>
+<h2 id="19-rapid-review">19. Rapid Review</h2>
+<ul><li><strong>Mutable default arguments:</strong> avoid.</li><li><strong><code>is</code> vs <code>==</code>:</strong> identity vs value.</li><li><strong>List vs tuple:</strong> mutable vs immutable.</li><li><strong>Iterator vs iterable:</strong> consumed vs capable of returning iterator.</li><li><strong>Generator:</strong> lazy and memory-efficient.</li><li><strong>Context manager:</strong> guarantees cleanup.</li><li><strong>Decorator:</strong> wraps behavior; preserve metadata.</li><li><strong>Exception:</strong> catch narrow errors and chain causes.</li><li><strong>Dataclass:</strong> clear typed state.</li><li><strong>Protocol:</strong> structural interface.</li><li><strong>GIL:</strong> serializes CPython bytecode, not I/O/native libraries.</li><li><strong>Async:</strong> for I/O/streaming, not CPU-heavy Python.</li><li><strong>Semaphore:</strong> bounded concurrency.</li><li><strong>Pydantic:</strong> runtime request validation.</li><li><strong>FastAPI:</strong> ASGI, async, dependency injection, OpenAPI.</li><li><strong>Flask:</strong> simple WSGI/sync-first ecosystem.</li><li><strong>Lifespan:</strong> load and close shared model resources once.</li><li><strong>Streaming:</strong> use async generator and cancellation handling.</li><li><strong>BackgroundTasks:</strong> short in-process work only.</li><li><strong>Queue:</strong> durable distributed jobs.</li><li><strong>Circuit breaker:</strong> stop repeated calls to unhealthy dependencies.</li><li><strong>Idempotency:</strong> safe retry and duplicate control.</li><li><strong>Correlation ID:</strong> trace one request across systems.</li><li><strong>Health:</strong> liveness versus readiness.</li><li><strong>Secrets:</strong> never prompt, URL, source, or log.</li><li><strong>Cache key:</strong> include model, prompt, tenant, options, index version.</li><li><strong>A/B:</strong> stable routing and outcome attribution.</li><li><strong>Fallback:</strong> explicit degraded quality.</li><li><strong>GPU:</strong> model replicas and VRAM dominate worker design.</li><li><strong>Production:</strong> load-test P95/P99, cost, memory, cancellation, and rollback.</li></ul></div>
+    </article>
+  </main>
+  <footer class="site-footer"><span>AakStudy</span><span>Made for focused review, on any screen.</span></footer>
+</body>
+</html>

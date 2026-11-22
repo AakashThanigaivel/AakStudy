@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="Transformers, MoE, inference, and architecture trade-offs.">
+  <title>LLM Architecture — Transformers, Scaling, and Mixture of Experts · AakStudy</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/index.html" aria-label="AakStudy home"><span class="brand-mark">A</span><span>AakStudy</span></a>
+    <a class="home-link" href="/index.html">All topics <span aria-hidden="true">↗</span></a>
+  </header>
+  <nav class="topic-nav" aria-label="Study topics"><a href="/pages/ds-ml-ai.html">Data, ML &amp; AI</a><a href="/pages/python.html">Python</a><a href="/pages/rag.html">RAG &amp; Graph RAG</a><a href="/pages/llm-architecture.html" aria-current="page">LLM Architecture</a><a href="/pages/langchain.html">LangChain &amp; LangGraph</a><a href="/pages/operations.html">Deployment &amp; Ops</a><a href="/pages/interview-theory.html">Interview Theory</a><a href="/pages/interview-practical.html">Interview Practical</a><a href="/pages/work-experience.html">Work Experience</a></nav>
+  
+  <main class="reading-layout">
+    <aside class="toc"><p class="eyebrow">ON THIS PAGE</p><a class="toc-level-2" href="#1-llm-architecture-overview">1. LLM Architecture Overview</a><a class="toc-level-3" href="#q1-what-are-the-major-components-of-an-llm-architecture">Q1. What are the major components of an LLM architecture?</a><a class="toc-level-3" href="#q2-what-is-a-token">Q2. What is a token?</a><a class="toc-level-3" href="#q3-what-is-a-vocabulary">Q3. What is a vocabulary?</a><a class="toc-level-3" href="#q4-what-is-tokenization">Q4. What is tokenization?</a><a class="toc-level-3" href="#q5-what-is-the-embedding-table">Q5. What is the embedding table?</a><a class="toc-level-3" href="#q6-what-is-the-unembeddingoutput-projection">Q6. What is the unembedding/output projection?</a><a class="toc-level-3" href="#q7-what-is-a-hidden-state">Q7. What is a hidden state?</a><a class="toc-level-3" href="#q8-what-is-model-width">Q8. What is model width?</a><a class="toc-level-3" href="#q9-what-is-model-depth">Q9. What is model depth?</a><a class="toc-level-3" href="#q10-what-is-parameter-count-versus-active-parameter-count">Q10. What is parameter count versus active parameter count?</a><a class="toc-level-2" href="#2-transformer-mathematical-fundamentals">2. Transformer Mathematical Fundamentals</a><a class="toc-level-3" href="#q11-what-is-an-attention-score">Q11. What is an attention score?</a><a class="toc-level-3" href="#q12-what-is-a-query-key-and-value">Q12. What is a query, key, and value?</a><a class="toc-level-3" href="#q13-why-scale-dot-product-attention">Q13. Why scale dot-product attention?</a><a class="toc-level-3" href="#q14-what-is-multi-head-attention">Q14. What is multi-head attention?</a><a class="toc-level-3" href="#q15-what-is-self-attention">Q15. What is self-attention?</a><a class="toc-level-3" href="#q16-what-is-cross-attention">Q16. What is cross-attention?</a><a class="toc-level-3" href="#q17-what-is-causal-masking">Q17. What is causal masking?</a><a class="toc-level-3" href="#q18-what-is-padding-masking">Q18. What is padding masking?</a><a class="toc-level-3" href="#q19-what-is-attention-complexity">Q19. What is attention complexity?</a><a class="toc-level-3" href="#q20-what-is-the-softmax-output">Q20. What is the softmax output?</a><a class="toc-level-3" href="#q21-what-is-the-feed-forwardmlp-block">Q21. What is the feed-forward/MLP block?</a><a class="toc-level-3" href="#q22-what-is-an-activation-in-an-llm">Q22. What is an activation in an LLM?</a><a class="toc-level-3" href="#q23-what-is-a-gated-mlp">Q23. What is a gated MLP?</a><a class="toc-level-3" href="#q24-what-is-a-residual-connection">Q24. What is a residual connection?</a><a class="toc-level-3" href="#q25-what-is-pre-normalization">Q25. What is pre-normalization?</a><a class="toc-level-3" href="#q26-what-is-post-normalization">Q26. What is post-normalization?</a><a class="toc-level-3" href="#q27-what-are-rmsnorm-and-layernorm">Q27. What are RMSNorm and LayerNorm?</a><a class="toc-level-3" href="#q28-what-is-a-transformer-block">Q28. What is a transformer block?</a><a class="toc-level-3" href="#q29-what-is-an-encoder">Q29. What is an encoder?</a><a class="toc-level-3" href="#q30-what-is-a-decoder">Q30. What is a decoder?</a><a class="toc-level-3" href="#q31-what-is-an-encoder-decoder">Q31. What is an encoder-decoder?</a><a class="toc-level-3" href="#q32-what-is-decoder-only-architecture">Q32. What is decoder-only architecture?</a><a class="toc-level-2" href="#3-position-and-context-representations">3. Position and Context Representations</a><a class="toc-level-3" href="#q33-why-does-a-transformer-need-positional-information">Q33. Why does a transformer need positional information?</a><a class="toc-level-3" href="#q34-what-is-sinusoidal-positional-encoding">Q34. What is sinusoidal positional encoding?</a><a class="toc-level-3" href="#q35-what-is-learned-positional-embedding">Q35. What is learned positional embedding?</a><a class="toc-level-3" href="#q36-what-is-relative-position-encoding">Q36. What is relative position encoding?</a><a class="toc-level-3" href="#q37-what-is-rope">Q37. What is RoPE?</a><a class="toc-level-3" href="#q38-what-is-ntk-scaling">Q38. What is NTK scaling?</a><a class="toc-level-3" href="#q39-what-is-yarn">Q39. What is YaRN?</a><a class="toc-level-3" href="#q40-what-is-position-interpolation">Q40. What is position interpolation?</a><a class="toc-level-3" href="#q41-what-is-alibi">Q41. What is ALiBi?</a><a class="toc-level-3" href="#q42-what-is-a-context-window">Q42. What is a context window?</a><a class="toc-level-3" href="#q43-what-is-context-length-scaling-cost">Q43. What is context length scaling cost?</a><a class="toc-level-3" href="#q44-what-is-sliding-window-attention">Q44. What is sliding-window attention?</a><a class="toc-level-3" href="#q45-what-is-sparse-attention">Q45. What is sparse attention?</a><a class="toc-level-3" href="#q46-what-is-flashattention">Q46. What is FlashAttention?</a><a class="toc-level-3" href="#q47-what-is-pagedattention">Q47. What is PagedAttention?</a><a class="toc-level-3" href="#q48-what-is-multi-query-attention">Q48. What is Multi-Query Attention?</a><a class="toc-level-3" href="#q49-what-is-grouped-query-attention">Q49. What is Grouped-Query Attention?</a><a class="toc-level-3" href="#q50-what-is-multi-head-attention-memory-cost">Q50. What is Multi-Head Attention memory cost?</a><a class="toc-level-3" href="#q51-what-is-sliding-window-plus-global-attention">Q51. What is sliding window plus global attention?</a><a class="toc-level-3" href="#q52-what-is-linear-attention">Q52. What is linear attention?</a><a class="toc-level-3" href="#q53-what-is-mambassm">Q53. What is Mamba/SSM?</a><a class="toc-level-3" href="#q54-what-is-a-hybrid-attention-architecture">Q54. What is a hybrid attention architecture?</a><a class="toc-level-2" href="#4-decoder-only-llm-architecture">4. Decoder-Only LLM Architecture</a><a class="toc-level-3" href="#q55-explain-modern-decoder-only-block-data-flow">Q55. Explain modern decoder-only block data flow.</a><a class="toc-level-3" href="#q56-what-is-tied-embedding">Q56. What is tied embedding?</a><a class="toc-level-3" href="#q57-what-is-vocabularylogit-softcap">Q57. What is vocabulary/logit softcap?</a><a class="toc-level-3" href="#q58-what-is-zero-shot-prompting">Q58. What is zero-shot prompting?</a><a class="toc-level-3" href="#q59-what-is-few-shot-prompting">Q59. What is few-shot prompting?</a><a class="toc-level-3" href="#q60-what-is-instruction-tuning">Q60. What is instruction tuning?</a><a class="toc-level-3" href="#q61-what-is-rlhf">Q61. What is RLHF?</a><a class="toc-level-3" href="#q62-what-is-dpo">Q62. What is DPO?</a><a class="toc-level-3" href="#q63-what-is-ppo-in-llm-training">Q63. What is PPO in LLM training?</a><a class="toc-level-3" href="#q64-what-is-supervised-fine-tuning-vs-preference-tuning">Q64. What is supervised fine-tuning vs preference tuning?</a><a class="toc-level-3" href="#q65-what-is-model-merge">Q65. What is model merge?</a><a class="toc-level-3" href="#q66-what-is-adapter-tuning">Q66. What is adapter tuning?</a><a class="toc-level-3" href="#q67-what-is-catastrophic-forgetting">Q67. What is catastrophic forgetting?</a><a class="toc-level-2" href="#5-llm-training">5. LLM Training</a><a class="toc-level-3" href="#q68-what-is-causal-language-modeling">Q68. What is causal language modeling?</a><a class="toc-level-3" href="#q69-what-is-cross-entropy-loss">Q69. What is cross-entropy loss?</a><a class="toc-level-3" href="#q70-what-is-masked-language-modeling">Q70. What is masked language modeling?</a><a class="toc-level-3" href="#q71-what-is-next-token-accuracy">Q71. What is next-token accuracy?</a><a class="toc-level-3" href="#q72-what-is-perplexity">Q72. What is perplexity?</a><a class="toc-level-3" href="#q73-what-is-data-mixture">Q73. What is data mixture?</a><a class="toc-level-3" href="#q74-what-is-data-decontamination">Q74. What is data decontamination?</a><a class="toc-level-3" href="#q75-what-is-data-deduplication">Q75. What is data deduplication?</a><a class="toc-level-3" href="#q76-what-is-data-filtering">Q76. What is data filtering?</a><a class="toc-level-3" href="#q77-what-is-curriculum-learning">Q77. What is curriculum learning?</a><a class="toc-level-3" href="#q78-what-is-a-learning-rate-schedule">Q78. What is a learning-rate schedule?</a><a class="toc-level-3" href="#q79-what-is-batch-size-scaling">Q79. What is batch size scaling?</a><a class="toc-level-3" href="#q80-what-is-adamw">Q80. What is AdamW?</a><a class="toc-level-3" href="#q81-what-is-gradient-clipping">Q81. What is gradient clipping?</a><a class="toc-level-3" href="#q82-what-is-mixed-precision">Q82. What is mixed precision?</a><a class="toc-level-3" href="#q83-what-is-fp8-training">Q83. What is FP8 training?</a><a class="toc-level-3" href="#q84-what-is-gradient-checkpointing">Q84. What is gradient checkpointing?</a><a class="toc-level-3" href="#q85-what-is-data-parallelism">Q85. What is data parallelism?</a><a class="toc-level-3" href="#q86-what-is-tensor-parallelism">Q86. What is tensor parallelism?</a><a class="toc-level-3" href="#q87-what-is-pipeline-parallelism">Q87. What is pipeline parallelism?</a><a class="toc-level-3" href="#q88-what-is-sequence-parallelism">Q88. What is sequence parallelism?</a><a class="toc-level-3" href="#q89-what-is-zero">Q89. What is ZeRO?</a><a class="toc-level-3" href="#q90-what-is-cpunvme-offload">Q90. What is CPU/NVMe offload?</a><a class="toc-level-3" href="#q91-what-is-distributed-throughput">Q91. What is distributed throughput?</a><a class="toc-level-3" href="#q92-what-is-scaling-law">Q92. What is scaling law?</a><a class="toc-level-3" href="#q93-what-is-compute-optimal-training">Q93. What is compute-optimal training?</a><a class="toc-level-3" href="#q94-what-is-modeldata-parallel-communication-bottleneck">Q94. What is model/data parallel communication bottleneck?</a><a class="toc-level-3" href="#q95-what-is-activation-memory">Q95. What is activation memory?</a><a class="toc-level-3" href="#q96-what-is-training-instability">Q96. What is training instability?</a><a class="toc-level-2" href="#6-mixture-of-experts-fundamentals">6. Mixture of Experts Fundamentals</a><a class="toc-level-3" href="#q97-what-is-mixture-of-experts">Q97. What is Mixture of Experts?</a><a class="toc-level-3" href="#q98-what-is-a-sparse-moe">Q98. What is a sparse MoE?</a><a class="toc-level-3" href="#q99-what-is-a-dense-moe">Q99. What is a dense MoE?</a><a class="toc-level-3" href="#q100-what-is-a-routergating-network">Q100. What is a router/gating network?</a><a class="toc-level-3" href="#q101-what-is-top-k-routing">Q101. What is top-k routing?</a><a class="toc-level-3" href="#q102-what-is-expert-capacity">Q102. What is expert capacity?</a><a class="toc-level-3" href="#q103-what-is-load-balancing">Q103. What is load balancing?</a><a class="toc-level-3" href="#q104-what-is-a-load-balancing-loss">Q104. What is a load-balancing loss?</a><a class="toc-level-3" href="#q105-what-is-expert-specialization">Q105. What is expert specialization?</a><a class="toc-level-3" href="#q106-what-is-an-expert">Q106. What is an expert?</a><a class="toc-level-3" href="#q107-what-is-token-to-expert-routing">Q107. What is token-to-expert routing?</a><a class="toc-level-3" href="#q108-what-is-expert-parallelism">Q108. What is expert parallelism?</a><a class="toc-level-3" href="#q109-what-is-all-to-all-communication">Q109. What is all-to-all communication?</a><a class="toc-level-3" href="#q110-what-is-expert-capacity-overflow">Q110. What is expert capacity overflow?</a><a class="toc-level-3" href="#q111-what-is-routing-collapse">Q111. What is routing collapse?</a><a class="toc-level-3" href="#q112-what-is-expert-dropout">Q112. What is expert dropout?</a><a class="toc-level-3" href="#q113-what-is-noisy-top-k-gating">Q113. What is noisy top-k gating?</a><a class="toc-level-3" href="#q114-what-is-router-z-loss">Q114. What is router z-loss?</a><a class="toc-level-3" href="#q115-what-is-auxiliary-loss-in-moe">Q115. What is auxiliary loss in MoE?</a><a class="toc-level-3" href="#q116-what-is-router-replay">Q116. What is router replay?</a><a class="toc-level-2" href="#7-moe-architecture-variants">7. MoE Architecture Variants</a><a class="toc-level-3" href="#q117-what-is-an-moe-transformer-block">Q117. What is an MoE transformer block?</a><a class="toc-level-3" href="#q118-where-is-moe-commonly-placed">Q118. Where is MoE commonly placed?</a><a class="toc-level-3" href="#q119-what-is-soft-moe">Q119. What is soft MoE?</a><a class="toc-level-3" href="#q120-what-is-switch-transformer">Q120. What is Switch Transformer?</a><a class="toc-level-3" href="#q121-what-is-mixtral-style-architecture">Q121. What is Mixtral-style architecture?</a><a class="toc-level-3" href="#q122-what-is-deepseek-style-moe">Q122. What is DeepSeek-style MoE?</a><a class="toc-level-3" href="#q123-what-is-shared-expert-in-moe">Q123. What is shared expert in MoE?</a><a class="toc-level-3" href="#q124-what-are-fine-grained-experts">Q124. What are fine-grained experts?</a><a class="toc-level-3" href="#q125-what-are-coarse-experts">Q125. What are coarse experts?</a><a class="toc-level-3" href="#q126-what-is-expert-granularity">Q126. What is expert granularity?</a><a class="toc-level-3" href="#q127-what-is-mixture-of-depth">Q127. What is mixture of depth?</a><a class="toc-level-3" href="#q128-what-is-mixture-of-attention">Q128. What is mixture of attention?</a><a class="toc-level-3" href="#q129-what-is-heterogeneous-expert-design">Q129. What is heterogeneous expert design?</a><a class="toc-level-3" href="#q130-what-is-model-sharding-for-moe">Q130. What is model sharding for MoE?</a><a class="toc-level-2" href="#8-moe-training">8. MoE Training</a><a class="toc-level-3" href="#q131-how-is-moe-trained-end-to-end">Q131. How is MoE trained end-to-end?</a><a class="toc-level-3" href="#q132-how-is-routing-differentiable">Q132. How is routing differentiable?</a><a class="toc-level-3" href="#q133-what-happens-to-unselected-expert-gradients">Q133. What happens to unselected expert gradients?</a><a class="toc-level-3" href="#q134-what-is-a-straight-throughtop-k-route">Q134. What is a straight-through/top-k route?</a><a class="toc-level-3" href="#q135-what-is-expert-load-balancing-loss">Q135. What is expert load balancing loss?</a><a class="toc-level-3" href="#q136-what-is-capacity-factor">Q136. What is capacity factor?</a><a class="toc-level-3" href="#q137-what-is-token-dropping-in-moe">Q137. What is token dropping in MoE?</a><a class="toc-level-3" href="#q138-what-is-expert-capacity-padding">Q138. What is expert capacity padding?</a><a class="toc-level-3" href="#q139-what-is-sequence-continuity-routing">Q139. What is sequence-continuity routing?</a><a class="toc-level-3" href="#q140-what-is-auxiliary-free-moe">Q140. What is auxiliary-free MoE?</a><a class="toc-level-3" href="#q141-what-is-expert-offload">Q141. What is expert offload?</a><a class="toc-level-3" href="#q142-what-is-expert-prefetch">Q142. What is expert prefetch?</a><a class="toc-level-3" href="#q143-what-is-heterogeneous-expert-placement">Q143. What is heterogeneous expert placement?</a><a class="toc-level-3" href="#q144-how-do-you-evaluate-moe-quality">Q144. How do you evaluate MoE quality?</a><a class="toc-level-3" href="#q145-how-do-you-debug-a-collapsed-moe">Q145. How do you debug a collapsed MoE?</a><a class="toc-level-2" href="#9-moe-serving-and-inference">9. MoE Serving and Inference</a><a class="toc-level-3" href="#q146-what-is-active-parameter-throughput-in-moe">Q146. What is active parameter throughput in MoE?</a><a class="toc-level-3" href="#q147-why-can-moe-have-high-memory">Q147. Why can MoE have high memory?</a><a class="toc-level-3" href="#q148-why-can-moe-be-hard-to-batch">Q148. Why can MoE be hard to batch?</a><a class="toc-level-3" href="#q149-what-is-expert-replication">Q149. What is expert replication?</a><a class="toc-level-3" href="#q150-what-is-expert-caching">Q150. What is expert caching?</a><a class="toc-level-3" href="#q151-what-is-dynamic-expert-load">Q151. What is dynamic expert load?</a><a class="toc-level-3" href="#q152-what-is-a-hot-expert">Q152. What is a hot expert?</a><a class="toc-level-3" href="#q153-what-is-cold-expert">Q153. What is cold expert?</a><a class="toc-level-3" href="#q154-what-is-routing-instability-in-serving">Q154. What is routing instability in serving?</a><a class="toc-level-3" href="#q155-what-is-moe-kv-cache">Q155. What is MoE KV cache?</a><a class="toc-level-3" href="#q156-what-is-expert-offloading-in-serving">Q156. What is expert offloading in serving?</a><a class="toc-level-3" href="#q157-what-is-tensor-parallel-attention-and-expert-parallel-mlp">Q157. What is tensor parallel attention and expert parallel MLP?</a><a class="toc-level-3" href="#q158-what-is-speculative-moe-routing">Q158. What is speculative MoE routing?</a><a class="toc-level-3" href="#q159-what-is-routing-determinism">Q159. What is routing determinism?</a><a class="toc-level-3" href="#q160-what-is-expert-failover">Q160. What is expert failover?</a><a class="toc-level-2" href="#10-decoding-and-sampling">10. Decoding and Sampling</a><a class="toc-level-3" href="#q161-what-is-greedy-decoding">Q161. What is greedy decoding?</a><a class="toc-level-3" href="#q162-what-is-beam-search">Q162. What is beam search?</a><a class="toc-level-3" href="#q163-what-is-temperature">Q163. What is temperature?</a><a class="toc-level-3" href="#q164-what-is-top-k-sampling">Q164. What is top-k sampling?</a><a class="toc-level-3" href="#q165-what-is-top-pnucleus-sampling">Q165. What is top-p/nucleus sampling?</a><a class="toc-level-3" href="#q166-what-is-typical-sampling">Q166. What is typical sampling?</a><a class="toc-level-3" href="#q167-what-is-repetition-penalty">Q167. What is repetition penalty?</a><a class="toc-level-3" href="#q168-what-is-min-p">Q168. What is min-p?</a><a class="toc-level-3" href="#q169-what-is-logit-bias">Q169. What is logit bias?</a><a class="toc-level-3" href="#q170-what-is-constrained-decoding">Q170. What is constrained decoding?</a><a class="toc-level-3" href="#q171-what-is-speculative-decoding">Q171. What is speculative decoding?</a><a class="toc-level-3" href="#q172-what-is-medusa">Q172. What is Medusa?</a><a class="toc-level-3" href="#q173-what-is-continuous-batching">Q173. What is continuous batching?</a><a class="toc-level-3" href="#q174-what-is-prefill-and-decode">Q174. What is prefill and decode?</a><a class="toc-level-3" href="#q175-what-is-time-to-first-token">Q175. What is time to first token?</a><a class="toc-level-3" href="#q176-what-is-inter-token-latency">Q176. What is inter-token latency?</a><a class="toc-level-3" href="#q177-what-is-kv-cache-growth">Q177. What is KV cache growth?</a><a class="toc-level-3" href="#q178-what-is-prefix-cache">Q178. What is prefix cache?</a><a class="toc-level-3" href="#q179-what-is-paged-kv-memory">Q179. What is paged KV memory?</a><a class="toc-level-3" href="#q180-what-is-decode-throughput">Q180. What is decode throughput?</a><a class="toc-level-2" href="#11-model-quantization-and-compression">11. Model Quantization and Compression</a><a class="toc-level-3" href="#q181-what-is-quantization">Q181. What is quantization?</a><a class="toc-level-3" href="#q182-what-is-post-training-quantization">Q182. What is post-training quantization?</a><a class="toc-level-3" href="#q183-what-is-quantization-aware-training">Q183. What is quantization-aware training?</a><a class="toc-level-3" href="#q184-what-is-weight-only-quantization">Q184. What is weight-only quantization?</a><a class="toc-level-3" href="#q185-what-is-activation-quantization">Q185. What is activation quantization?</a><a class="toc-level-3" href="#q186-what-is-4-bit-quantization">Q186. What is 4-bit quantization?</a><a class="toc-level-3" href="#q187-what-is-gptq">Q187. What is GPTQ?</a><a class="toc-level-3" href="#q188-what-is-awq">Q188. What is AWQ?</a><a class="toc-level-3" href="#q189-what-is-gguf">Q189. What is GGUF?</a><a class="toc-level-3" href="#q190-what-is-smoothquant">Q190. What is SmoothQuant?</a><a class="toc-level-3" href="#q191-what-is-outlier-handling">Q191. What is outlier handling?</a><a class="toc-level-3" href="#q192-what-is-pruning">Q192. What is pruning?</a><a class="toc-level-3" href="#q193-what-is-knowledge-distillation">Q193. What is knowledge distillation?</a><a class="toc-level-3" href="#q194-what-is-sparsity">Q194. What is sparsity?</a><a class="toc-level-3" href="#q195-what-is-early-exit-model-architecture">Q195. What is early-exit model architecture?</a><a class="toc-level-2" href="#12-architecture-diagrams">12. Architecture Diagrams</a><a class="toc-level-3" href="#q196-draw-a-dense-decoder-only-llm-architecture">Q196. Draw a dense decoder-only LLM architecture.</a><a class="toc-level-3" href="#q197-draw-an-moe-decoder-architecture">Q197. Draw an MoE decoder architecture.</a><a class="toc-level-3" href="#q198-draw-an-encoder-decoder-architecture">Q198. Draw an encoder-decoder architecture.</a><a class="toc-level-3" href="#q199-draw-long-context-architecture-choices">Q199. Draw long-context architecture choices.</a><a class="toc-level-3" href="#q200-draw-sparse-moe-serving-topology">Q200. Draw sparse MoE serving topology.</a><a class="toc-level-2" href="#13-architecture-trade-off-questions">13. Architecture Trade-Off Questions</a><a class="toc-level-3" href="#q201-dense-versus-sparse-moe">Q201. Dense versus sparse MoE?</a><a class="toc-level-3" href="#q202-when-should-i-choose-gqa">Q202. When should I choose GQA?</a><a class="toc-level-3" href="#q203-when-should-i-choose-mqa">Q203. When should I choose MQA?</a><a class="toc-level-3" href="#q204-when-choose-sliding-attention">Q204. When choose sliding attention?</a><a class="toc-level-3" href="#q205-when-choose-full-attention">Q205. When choose full attention?</a><a class="toc-level-3" href="#q206-what-matters-more-parameter-count-or-active-compute">Q206. What matters more: parameter count or active compute?</a><a class="toc-level-3" href="#q207-can-a-bigger-sparse-moe-be-cheaper-than-dense">Q207. Can a bigger sparse MoE be cheaper than dense?</a><a class="toc-level-3" href="#q208-how-do-you-compare-architectures-fairly">Q208. How do you compare architectures fairly?</a><a class="toc-level-3" href="#q209-what-architecture-is-best-for-code">Q209. What architecture is best for code?</a><a class="toc-level-3" href="#q210-what-architecture-is-best-for-embeddings">Q210. What architecture is best for embeddings?</a><a class="toc-level-3" href="#q211-what-architecture-is-best-for-translation">Q211. What architecture is best for translation?</a><a class="toc-level-3" href="#q212-what-architecture-is-best-for-classification">Q212. What architecture is best for classification?</a><a class="toc-level-3" href="#q213-what-architecture-is-best-for-long-document-rag">Q213. What architecture is best for long-document RAG?</a><a class="toc-level-3" href="#q214-how-do-context-length-and-model-quality-interact">Q214. How do context length and model quality interact?</a><a class="toc-level-3" href="#q215-what-is-architecture-vs-training-data">Q215. What is architecture vs training data?</a><a class="toc-level-2" href="#14-advanced-architecture-concepts">14. Advanced Architecture Concepts</a><a class="toc-level-3" href="#q216-what-is-mixture-of-depths">Q216. What is mixture of depths?</a><a class="toc-level-3" href="#q217-what-is-conditional-computation">Q217. What is conditional computation?</a><a class="toc-level-3" href="#q218-what-is-sparse-activation">Q218. What is sparse activation?</a><a class="toc-level-3" href="#q219-what-is-dynamic-routing">Q219. What is dynamic routing?</a><a class="toc-level-3" href="#q220-what-is-test-time-compute">Q220. What is test-time compute?</a><a class="toc-level-3" href="#q221-what-is-chain-of-thought-architecture">Q221. What is chain-of-thought architecture?</a><a class="toc-level-3" href="#q222-what-is-retrieval-augmented-llm-architecture">Q222. What is retrieval-augmented LLM architecture?</a><a class="toc-level-3" href="#q223-what-is-tool-augmented-llm-architecture">Q223. What is tool-augmented LLM architecture?</a><a class="toc-level-3" href="#q224-what-is-multimodal-llm-architecture">Q224. What is multimodal LLM architecture?</a><a class="toc-level-3" href="#q225-what-is-vision-transformer-projection">Q225. What is vision transformer projection?</a><a class="toc-level-3" href="#q226-what-is-audio-llm-architecture">Q226. What is audio LLM architecture?</a><a class="toc-level-3" href="#q227-what-is-unified-multimodal-training">Q227. What is unified multimodal training?</a><a class="toc-level-3" href="#q228-what-is-encoder-freezing">Q228. What is encoder freezing?</a><a class="toc-level-3" href="#q229-what-is-end-to-end-multimodal-fine-tuning">Q229. What is end-to-end multimodal fine-tuning?</a><a class="toc-level-2" href="#15-distributed-inference-architecture">15. Distributed Inference Architecture</a><a class="toc-level-3" href="#q230-what-is-model-serving-topology">Q230. What is model serving topology?</a><a class="toc-level-3" href="#q231-what-is-tensor-parallel-inference">Q231. What is tensor parallel inference?</a><a class="toc-level-3" href="#q232-what-is-pipeline-parallel-inference">Q232. What is pipeline parallel inference?</a><a class="toc-level-3" href="#q233-what-is-data-parallel-inference">Q233. What is data parallel inference?</a><a class="toc-level-3" href="#q234-what-is-expert-parallel-inference">Q234. What is expert parallel inference?</a><a class="toc-level-3" href="#q235-what-is-disaggregated-prefilldecode">Q235. What is disaggregated prefill/decode?</a><a class="toc-level-3" href="#q236-what-is-a-kv-cache-transfer">Q236. What is a KV cache transfer?</a><a class="toc-level-3" href="#q237-what-is-autoscaling-for-llm-inference">Q237. What is autoscaling for LLM inference?</a><a class="toc-level-3" href="#q238-what-is-gpu-memory-planning">Q238. What is GPU memory planning?</a><a class="toc-level-3" href="#q239-what-is-vram-fragmentation">Q239. What is VRAM fragmentation?</a><a class="toc-level-3" href="#q240-what-is-batch-shape-sensitivity">Q240. What is batch shape sensitivity?</a><a class="toc-level-3" href="#q241-what-is-an-inference-engine">Q241. What is an inference engine?</a><a class="toc-level-3" href="#q242-what-is-a-scheduling-policy">Q242. What is a scheduling policy?</a><a class="toc-level-3" href="#q243-what-is-priority-based-llm-serving">Q243. What is priority-based LLM serving?</a><a class="toc-level-3" href="#q244-what-is-request-admission-control">Q244. What is request admission control?</a><a class="toc-level-3" href="#q245-what-is-request-cancellation">Q245. What is request cancellation?</a><a class="toc-level-2" href="#16-security-and-reliability">16. Security and Reliability</a><a class="toc-level-3" href="#q246-what-are-llm-supply-chain-risks">Q246. What are LLM supply-chain risks?</a><a class="toc-level-3" href="#q247-why-is-pickle-unsafe-for-model-loading">Q247. Why is pickle unsafe for model loading?</a><a class="toc-level-3" href="#q248-what-is-model-provenance">Q248. What is model provenance?</a><a class="toc-level-3" href="#q249-what-is-model-signing">Q249. What is model signing?</a><a class="toc-level-3" href="#q250-what-is-prompt-injection-for-llm-architecture">Q250. What is prompt injection for LLM architecture?</a><a class="toc-level-3" href="#q251-what-is-token-level-data-leakage">Q251. What is token-level data leakage?</a><a class="toc-level-3" href="#q252-what-is-canary-llm-deployment">Q252. What is canary LLM deployment?</a><a class="toc-level-3" href="#q253-what-is-shadow-llm-serving">Q253. What is shadow LLM serving?</a><a class="toc-level-3" href="#q254-what-is-fallback-architecture">Q254. What is fallback architecture?</a><a class="toc-level-3" href="#q255-what-is-model-monitor">Q255. What is model monitor?</a><a class="toc-level-3" href="#q256-what-is-model-drift-for-llm">Q256. What is model drift for LLM?</a><a class="toc-level-3" href="#q257-what-is-a-model-card-for-llm">Q257. What is a model card for LLM?</a><a class="toc-level-3" href="#q258-what-is-red-teaming">Q258. What is red teaming?</a><a class="toc-level-2" href="#17-evaluation-and-selection">17. Evaluation and Selection</a><a class="toc-level-3" href="#q259-what-llm-benchmarks-should-you-use">Q259. What LLM benchmarks should you use?</a><a class="toc-level-3" href="#q260-what-is-a-benchmark-contamination">Q260. What is a benchmark contamination?</a><a class="toc-level-3" href="#q261-what-is-elo-for-llms">Q261. What is Elo for LLMs?</a><a class="toc-level-3" href="#q262-what-is-llm-as-a-judge">Q262. What is LLM-as-a-judge?</a><a class="toc-level-3" href="#q263-what-is-passk">Q263. What is pass@k?</a><a class="toc-level-3" href="#q264-what-is-passk">Q264. What is pass^k?</a><a class="toc-level-3" href="#q265-what-is-exact-match">Q265. What is exact match?</a><a class="toc-level-3" href="#q266-what-is-semantic-similarity">Q266. What is semantic similarity?</a><a class="toc-level-3" href="#q267-what-is-factuality-evaluation">Q267. What is factuality evaluation?</a><a class="toc-level-3" href="#q268-what-is-safety-evaluation">Q268. What is safety evaluation?</a><a class="toc-level-3" href="#q269-what-is-robustness-evaluation">Q269. What is robustness evaluation?</a><a class="toc-level-3" href="#q270-what-is-calibration-for-llms">Q270. What is calibration for LLMs?</a><a class="toc-level-3" href="#q271-what-is-confidence-in-llm-output">Q271. What is confidence in LLM output?</a><a class="toc-level-3" href="#q272-how-do-you-select-a-model">Q272. How do you select a model?</a><a class="toc-level-2" href="#18-senior-level-llm-architecture-scenarios">18. Senior-Level LLM Architecture Scenarios</a><a class="toc-level-3" href="#q273-design-a-70b-dense-model-serving-architecture">Q273. Design a 70B dense model serving architecture.</a><a class="toc-level-3" href="#q274-design-a-70b-sparse-moe-model-serving-architecture">Q274. Design a 70B sparse MoE model serving architecture.</a><a class="toc-level-3" href="#q275-design-long-context-llm-serving">Q275. Design long-context LLM serving.</a><a class="toc-level-3" href="#q276-why-did-dense-llm-throughput-drop-after-context-growth">Q276. Why did dense LLM throughput drop after context growth?</a><a class="toc-level-3" href="#q277-why-did-moe-throughput-drop">Q277. Why did MoE throughput drop?</a><a class="toc-level-3" href="#q278-how-do-you-choose-dense-versus-moe-for-a-product">Q278. How do you choose dense versus MoE for a product?</a><a class="toc-level-3" href="#q279-how-do-you-extend-a-model-to-128k-context">Q279. How do you extend a model to 128K context?</a><a class="toc-level-3" href="#q280-how-do-you-recover-from-llm-training-divergence">Q280. How do you recover from LLM training divergence?</a><a class="toc-level-3" href="#q281-how-do-you-recover-from-expert-collapse">Q281. How do you recover from expert collapse?</a><a class="toc-level-3" href="#q282-how-do-you-improve-moe-inference-throughput">Q282. How do you improve MoE inference throughput?</a><a class="toc-level-3" href="#q283-how-do-you-debug-model-quality-regression-after-quantization">Q283. How do you debug model quality regression after quantization?</a><a class="toc-level-3" href="#q284-how-do-you-debug-llm-hallucination">Q284. How do you debug LLM hallucination?</a><a class="toc-level-3" href="#q285-how-do-you-decide-whether-fine-tuning-is-needed">Q285. How do you decide whether fine-tuning is needed?</a><a class="toc-level-3" href="#q286-how-do-you-build-a-private-llm-service">Q286. How do you build a private LLM service?</a><a class="toc-level-3" href="#q287-how-do-you-use-moe-for-model-routing">Q287. How do you use MoE for model routing?</a><a class="toc-level-3" href="#q288-how-do-you-deploy-a-new-llm-safely">Q288. How do you deploy a new LLM safely?</a><a class="toc-level-3" href="#q289-how-do-you-handle-provider-model-api-changes">Q289. How do you handle provider model API changes?</a><a class="toc-level-3" href="#q290-how-do-you-explain-llm-architecture-to-a-cto">Q290. How do you explain LLM architecture to a CTO?</a><a class="toc-level-2" href="#19-rapid-transformermoe-review">19. Rapid Transformer/MoE Review</a></aside>
+    <article class="article">
+      <a class="back-link" href="/index.html">← All study topics</a>
+      <p class="eyebrow">STUDY GUIDE</p>
+      <h1>LLM Architecture — Transformers, Scaling, and Mixture of Experts</h1>
+      <p class="article-intro">Transformers, MoE, inference, and architecture trade-offs.</p>
+      <div class="resource-row"><a class="button button-primary" href="/LLMArchitecture.pdf" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a><a class="button button-secondary" href="/LLMArchitecture.md" download>Download Markdown</a></div>
+      <div class="article-content"><blockquote><p>Purpose: detailed senior/lead/architect interview preparation for modern LLM internals, model architecture, training, scaling, serving, routing, reliability, and trade-offs.</p></blockquote>
+<hr>
+<h2 id="1-llm-architecture-overview">1. LLM Architecture Overview</h2>
+<h3 id="q1-what-are-the-major-components-of-an-llm-architecture">Q1. What are the major components of an LLM architecture?</h3>
+<p><strong>Answer:</strong> A production LLM consists of a tokenization and embedding stack, transformer blocks, attention and feed-forward/sub-MLP layers, normalization, residual connections, position representations, an output/unembedding projection, pretraining objective, inference runtime, KV cache, distributed execution, and serving safety layers.</p>
+<pre><code class="language-text">Input text
+  -&gt; tokenizer
+  -&gt; token embeddings
+  -&gt; positional representations
+  -&gt; N x transformer blocks
+       -&gt; residual + normalization
+       -&gt; attention
+       -&gt; residual + normalization
+       -&gt; dense or MoE feed-forward
+  -&gt; final normalization
+  -&gt; logits / unembedding
+  -&gt; softmax or decoding
+  -&gt; detokenizer</code></pre>
+<h3 id="q2-what-is-a-token">Q2. What is a token?</h3>
+<p><strong>Answer:</strong> A token is a subword, character, punctuation, or byte sequence chosen by a tokenizer. Token limits do not equal word limits. Multilingual text, code, whitespace, numbers, and special tokens can require different counts.</p>
+<h3 id="q3-what-is-a-vocabulary">Q3. What is a vocabulary?</h3>
+<p><strong>Answer:</strong> The vocabulary is the finite set of token IDs. Expansion can improve compression or language coverage but increases embedding and output-projection memory.</p>
+<h3 id="q4-what-is-tokenization">Q4. What is tokenization?</h3>
+<p><strong>Answer:</strong> Tokenization converts text into IDs for model processing and converts IDs back to text. Byte-level BPE and SentencePiece-style subword methods are common.</p>
+<h3 id="q5-what-is-the-embedding-table">Q5. What is the embedding table?</h3>
+<p><strong>Answer:</strong> The embedding table maps token IDs to dense vectors. It may be tens to hundreds of gigabytes in total model memory and can be sharded with the remaining parameters.</p>
+<h3 id="q6-what-is-the-unembeddingoutput-projection">Q6. What is the unembedding/output projection?</h3>
+<p><strong>Answer:</strong> It maps final hidden states to vocabulary logits. It is often tied to input embeddings or uses separate weights. It is a major memory/compute term for large vocabulary models.</p>
+<h3 id="q7-what-is-a-hidden-state">Q7. What is a hidden state?</h3>
+<p><strong>Answer:</strong> A hidden state is a vector representation of a token position after each layer. It combines previous context and learned representations.</p>
+<h3 id="q8-what-is-model-width">Q8. What is model width?</h3>
+<p><strong>Answer:</strong> Width is hidden dimension size, often denoted <code>d_model</code>. Wider networks provide representational capacity but increase attention projection, MLP, and cache memory costs.</p>
+<h3 id="q9-what-is-model-depth">Q9. What is model depth?</h3>
+<p><strong>Answer:</strong> Depth is the number of transformer blocks. Deeper networks enable increasingly abstract representations but add sequential compute and optimization difficulty.</p>
+<h3 id="q10-what-is-parameter-count-versus-active-parameter-count">Q10. What is parameter count versus active parameter count?</h3>
+<p><strong>Answer:</strong> Dense models use almost all parameters for every token. Sparse MoE models have high total parameters but activate only selected experts per token. Cost depends on active parameters, memory, dispatch, and communication.</p>
+<hr>
+<h2 id="2-transformer-mathematical-fundamentals">2. Transformer Mathematical Fundamentals</h2>
+<h3 id="q11-what-is-an-attention-score">Q11. What is an attention score?</h3>
+<p><strong>Answer:</strong> Given query <code>Q</code>, key <code>K</code>, and value <code>V</code>:</p>
+<p><code>Attention(Q,K,V) = softmax(QK^T / sqrt(dk))V</code></p>
+<p>This lets every position weight relevant context.</p>
+<h3 id="q12-what-is-a-query-key-and-value">Q12. What is a query, key, and value?</h3>
+<p><strong>Answer:</strong></p>
+<ul><li>Query: what a position wants to find.</li><li>Key: what a position offers.</li><li>Value: what is returned if a key matches.</li></ul>
+<p>Linear projections create Q, K, and V from the hidden state.</p>
+<h3 id="q13-why-scale-dot-product-attention">Q13. Why scale dot-product attention?</h3>
+<p><strong>Answer:</strong> Dot products grow with dimension, potentially making softmax extremely sharp. Dividing by <code>sqrt(dk)</code> stabilizes score scale.</p>
+<h3 id="q14-what-is-multi-head-attention">Q14. What is multi-head attention?</h3>
+<p><strong>Answer:</strong> The model creates several independent Q/K/V projections and attention heads:</p>
+<p><code>MultiHead = Concat(head1,...,headh)Wo</code></p>
+<p>Different heads can learn different patterns, although specialization is not guaranteed.</p>
+<h3 id="q15-what-is-self-attention">Q15. What is self-attention?</h3>
+<p><strong>Answer:</strong> Query, key, and value projections derive from the same sequence. It allows tokens to exchange context.</p>
+<h3 id="q16-what-is-cross-attention">Q16. What is cross-attention?</h3>
+<p><strong>Answer:</strong> Cross-attention queries derive from a target sequence while keys/values derive from an encoder or external sequence. It is common in encoder-decoder models.</p>
+<h3 id="q17-what-is-causal-masking">Q17. What is causal masking?</h3>
+<p><strong>Answer:</strong> Causal/self-attention blocks a position from attending to later tokens. It ensures autoregressive predictions do not leak future tokens.</p>
+<h3 id="q18-what-is-padding-masking">Q18. What is padding masking?</h3>
+<p><strong>Answer:</strong> Padding masking prevents padded positions from becoming valid attention context or output. Padding and packing vary across training runtimes.</p>
+<h3 id="q19-what-is-attention-complexity">Q19. What is attention complexity?</h3>
+<p><strong>Answer:</strong> Dense self-attention is O(n²) in time and memory for sequence length n. KV cache and kernels determine memory/latency, especially for long context.</p>
+<h3 id="q20-what-is-the-softmax-output">Q20. What is the softmax output?</h3>
+<p><strong>Answer:</strong> Attention softmax normalizes key compatibility scores for a query into weights summing to one.</p>
+<h3 id="q21-what-is-the-feed-forwardmlp-block">Q21. What is the feed-forward/MLP block?</h3>
+<p><strong>Answer:</strong> After attention, each token passes through a position-wise MLP, commonly:</p>
+<p><code>FFN(x) = W2 * activation(W1*x + b1) + b2</code></p>
+<p>It adds non-linear capacity and is usually most of the dense compute.</p>
+<h3 id="q22-what-is-an-activation-in-an-llm">Q22. What is an activation in an LLM?</h3>
+<p><strong>Answer:</strong> Modern activations include GELU, SiLU/Swish, ReLU variants, and gated SiLU variants. Gated MLPs use separate projection branches.</p>
+<h3 id="q23-what-is-a-gated-mlp">Q23. What is a gated MLP?</h3>
+<p><strong>Answer:</strong> It combines a gating projection and an up projection:</p>
+<p><code>x -&gt; (gate(x) * activation(up(x))) -&gt; down</code></p>
+<p>It often improves quality compared with a simple two-layer MLP.</p>
+<h3 id="q24-what-is-a-residual-connection">Q24. What is a residual connection?</h3>
+<p><strong>Answer:</strong> Residual connections add a block output to its input:</p>
+<p><code>x = x + Block(x)</code></p>
+<p>They preserve low-level signals and make gradient flow easier.</p>
+<h3 id="q25-what-is-pre-normalization">Q25. What is pre-normalization?</h3>
+<p><strong>Answer:</strong> Pre-norm applies normalization before attention/MLP:</p>
+<p><code>x = x + Attention(Norm(x))</code></p>
+<p>It is common in modern LLMs because it stabilizes deep training.</p>
+<h3 id="q26-what-is-post-normalization">Q26. What is post-normalization?</h3>
+<p><strong>Answer:</strong> Post-norm applies normalization after residual block composition. It is older and can require stronger warmup or stabilization for deep models.</p>
+<h3 id="q27-what-are-rmsnorm-and-layernorm">Q27. What are RMSNorm and LayerNorm?</h3>
+<p><strong>Answer:</strong> RMSNorm normalizes using root mean square and is parameter-efficient; LayerNorm also normalizes mean and variance. RMSNorm is common in modern decoder-only LLMs.</p>
+<h3 id="q28-what-is-a-transformer-block">Q28. What is a transformer block?</h3>
+<p><strong>Answer:</strong> A block contains normalization, attention, residual, normalization, dense/MoE feed-forward, and residual. Exact placement varies.</p>
+<h3 id="q29-what-is-an-encoder">Q29. What is an encoder?</h3>
+<p><strong>Answer:</strong> An encoder produces contextual representations using bidirectional self-attention. It is suited to classification and embeddings.</p>
+<h3 id="q30-what-is-a-decoder">Q30. What is a decoder?</h3>
+<p><strong>Answer:</strong> A decoder predicts next tokens using causal attention. Modern LLM APIs are predominantly decoder-only.</p>
+<h3 id="q31-what-is-an-encoder-decoder">Q31. What is an encoder-decoder?</h3>
+<p><strong>Answer:</strong> An encoder maps source context to representations. A decoder generates target tokens using cross-attention. It is suitable for translation and structured sequence-to-sequence.</p>
+<h3 id="q32-what-is-decoder-only-architecture">Q32. What is decoder-only architecture?</h3>
+<p><strong>Answer:</strong> A decoder-only model stacks causal attention and MLP blocks. It is general across chat, generation, coding, and reasoning, but encodes prompts using the same autoregressive mechanism.</p>
+<hr>
+<h2 id="3-position-and-context-representations">3. Position and Context Representations</h2>
+<h3 id="q33-why-does-a-transformer-need-positional-information">Q33. Why does a transformer need positional information?</h3>
+<p><strong>Answer:</strong> Attention otherwise often sees a set of token vectors, not token sequence order. Position representations add order or relative distance.</p>
+<h3 id="q34-what-is-sinusoidal-positional-encoding">Q34. What is sinusoidal positional encoding?</h3>
+<p><strong>Answer:</strong> Sinusoidal encodings use fixed sinusoidal functions at varying frequencies. They require no learned embeddings but have limitations for modern long-context extrapolation.</p>
+<h3 id="q35-what-is-learned-positional-embedding">Q35. What is learned positional embedding?</h3>
+<p><strong>Answer:</strong> Each position index has a learned vector. It is simple but rarely extrapolates well beyond its training maximum.</p>
+<h3 id="q36-what-is-relative-position-encoding">Q36. What is relative position encoding?</h3>
+<p><strong>Answer:</strong> Attention bias depends on token distance instead of absolute index. It can improve extrapolation and translation invariance.</p>
+<h3 id="q37-what-is-rope">Q37. What is RoPE?</h3>
+<p><strong>Answer:</strong> Rotary Positional Embeddings rotate query/key vectors by position-dependent angles. Relative phase encodes relative distance naturally and is common in modern LLMs.</p>
+<h3 id="q38-what-is-ntk-scaling">Q38. What is NTK scaling?</h3>
+<p><strong>Answer:</strong> NTK scaling changes RoPE frequency behavior to extend context. It can improve longer-context extrapolation but may harm already modeled positions.</p>
+<h3 id="q39-what-is-yarn">Q39. What is YaRN?</h3>
+<p><strong>Answer:</strong> YaRN scales/interpolates RoPE components to extend context windows. It differs in handling high/low frequencies and requires validation.</p>
+<h3 id="q40-what-is-position-interpolation">Q40. What is position interpolation?</h3>
+<p><strong>Answer:</strong> Position interpolation compresses position indices into the original training range. It can extend context but may lose local resolution.</p>
+<h3 id="q41-what-is-alibi">Q41. What is ALiBi?</h3>
+<p><strong>Answer:</strong> ALiBi applies linearly increasing distance penalties to attention scores. It has strong extrapolation properties and avoids learned position embeddings.</p>
+<h3 id="q42-what-is-a-context-window">Q42. What is a context window?</h3>
+<p><strong>Answer:</strong> The maximum text/token state represented in model input plus output. It is constrained by architecture, KV memory, kernel support, and latency.</p>
+<h3 id="q43-what-is-context-length-scaling-cost">Q43. What is context length scaling cost?</h3>
+<p><strong>Answer:</strong> Dense attention grows approximately quadratically in compute for full attention. KV cache grows linearly with sequence length and batch size.</p>
+<h3 id="q44-what-is-sliding-window-attention">Q44. What is sliding-window attention?</h3>
+<p><strong>Answer:</strong> Each token attends only to recent local positions. It limits memory/compute but requires stacking or recurrence for distant dependencies.</p>
+<h3 id="q45-what-is-sparse-attention">Q45. What is sparse attention?</h3>
+<p><strong>Answer:</strong> Sparse attention restricts connections using local windows, dilated patterns, block patterns, or learned routing.</p>
+<h3 id="q46-what-is-flashattention">Q46. What is FlashAttention?</h3>
+<p><strong>Answer:</strong> FlashAttention changes GPU attention execution to reduce HBM reads/writes and avoid materializing the full QK attention matrix. It improves speed/memory and is commonly fused/triton/CUDA implementation.</p>
+<h3 id="q47-what-is-pagedattention">Q47. What is PagedAttention?</h3>
+<p><strong>Answer:</strong> PagedAttention stores KV cache blocks in non-contiguous memory, reducing fragmentation and improving serving throughput.</p>
+<h3 id="q48-what-is-multi-query-attention">Q48. What is Multi-Query Attention?</h3>
+<p><strong>Answer:</strong> MQA uses one shared key/value head across several query heads. It reduces KV cache but may affect quality.</p>
+<h3 id="q49-what-is-grouped-query-attention">Q49. What is Grouped-Query Attention?</h3>
+<p><strong>Answer:</strong> GQA groups query heads to share key/value heads. It is a quality/efficiency trade-off between MHA and MQA.</p>
+<h3 id="q50-what-is-multi-head-attention-memory-cost">Q50. What is Multi-Head Attention memory cost?</h3>
+<p><strong>Answer:</strong> Each head has independent K/V tensors, increasing KV-cache memory. GQA/MQA reduce it.</p>
+<h3 id="q51-what-is-sliding-window-plus-global-attention">Q51. What is sliding window plus global attention?</h3>
+<p><strong>Answer:</strong> Local attention reduces cost while selected global tokens or sliding cache anchors preserve important long-range context.</p>
+<h3 id="q52-what-is-linear-attention">Q52. What is linear attention?</h3>
+<p><strong>Answer:</strong> Linear attention approximates attention using feature maps or recurrent state, reducing n² cost. Quality and training behavior differ from softmax attention.</p>
+<h3 id="q53-what-is-mambassm">Q53. What is Mamba/SSM?</h3>
+<p><strong>Answer:</strong> State-space models process sequences with recurrent linear/state transformations. They offer efficient scaling for some workloads, although hybrid attention/SSM architectures are common.</p>
+<h3 id="q54-what-is-a-hybrid-attention-architecture">Q54. What is a hybrid attention architecture?</h3>
+<p><strong>Answer:</strong> A model alternates or combines transformer attention with Mamba/SSM, sliding attention, convolution, or sparse patterns.</p>
+<hr>
+<h2 id="4-decoder-only-llm-architecture">4. Decoder-Only LLM Architecture</h2>
+<h3 id="q55-explain-modern-decoder-only-block-data-flow">Q55. Explain modern decoder-only block data flow.</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-text">x
+ -&gt; RMSNorm
+ -&gt; QKV projections
+ -&gt; rotary position
+ -&gt; grouped/multi-head attention
+ -&gt; output projection
+ -&gt; residual
+ -&gt; RMSNorm
+ -&gt; gated dense or MoE MLP
+ -&gt; residual
+ -&gt; next block</code></pre>
+<h3 id="q56-what-is-tied-embedding">Q56. What is tied embedding?</h3>
+<p><strong>Answer:</strong> Input embedding and output projection share weights. It reduces parameters and can improve small-model efficiency, but is not always optimal.</p>
+<h3 id="q57-what-is-vocabularylogit-softcap">Q57. What is vocabulary/logit softcap?</h3>
+<p><strong>Answer:</strong> It caps logits before sampling to prevent extreme probability and stabilize some architectures.</p>
+<h3 id="q58-what-is-zero-shot-prompting">Q58. What is zero-shot prompting?</h3>
+<p><strong>Answer:</strong> The model receives instruction/context without task examples. Architecture does not inherently reason; instruction-tuning and data determine behavior.</p>
+<h3 id="q59-what-is-few-shot-prompting">Q59. What is few-shot prompting?</h3>
+<p><strong>Answer:</strong> Demonstrations are placed in context. The model performs in-context learning by conditional patterns, not weight updates.</p>
+<h3 id="q60-what-is-instruction-tuning">Q60. What is instruction tuning?</h3>
+<p><strong>Answer:</strong> Supervised fine-tuning trains a pretrained model on instruction-response pairs to follow user intent.</p>
+<h3 id="q61-what-is-rlhf">Q61. What is RLHF?</h3>
+<p><strong>Answer:</strong> Reinforcement Learning from Human Feedback collects preference data, trains a reward model or directly optimizes preferences, and aligns policy behavior. Modern variants include DPO and PPO-like methods.</p>
+<h3 id="q62-what-is-dpo">Q62. What is DPO?</h3>
+<p><strong>Answer:</strong> Direct Preference Optimization trains the policy directly from preference pairs without a separate reward model/PPO loop.</p>
+<h3 id="q63-what-is-ppo-in-llm-training">Q63. What is PPO in LLM training?</h3>
+<p><strong>Answer:</strong> PPO optimizes a policy against reward while limiting policy shift using clipping/KL constraints.</p>
+<h3 id="q64-what-is-supervised-fine-tuning-vs-preference-tuning">Q64. What is supervised fine-tuning vs preference tuning?</h3>
+<p><strong>Answer:</strong> SFT teaches demonstrated behavior. Preference tuning teaches desired preference between responses. Both can improve or degrade generalization if data are narrow.</p>
+<h3 id="q65-what-is-model-merge">Q65. What is model merge?</h3>
+<p><strong>Answer:</strong> Model merges combine parameter weights or deltas from specialized models. Merge quality may be strong in interpolation tasks but is not guaranteed.</p>
+<h3 id="q66-what-is-adapter-tuning">Q66. What is adapter tuning?</h3>
+<p><strong>Answer:</strong> Adapter, LoRA, or small projection tuning updates few parameters. It reduces compute/storage and supports task variants.</p>
+<h3 id="q67-what-is-catastrophic-forgetting">Q67. What is catastrophic forgetting?</h3>
+<p><strong>Answer:</strong> Fine-tuning improves target behavior but reduces earlier capabilities. Replay, regularization, adapter methods, and continual evaluation mitigate it.</p>
+<hr>
+<h2 id="5-llm-training">5. LLM Training</h2>
+<h3 id="q68-what-is-causal-language-modeling">Q68. What is causal language modeling?</h3>
+<p><strong>Answer:</strong> Causal LM predicts each next token given previous tokens:</p>
+<p><code>P(x1,...,xn) = product(P(xi | x1,...,xi-1))</code></p>
+<h3 id="q69-what-is-cross-entropy-loss">Q69. What is cross-entropy loss?</h3>
+<p><strong>Answer:</strong> It compares predicted token distribution against the target token and is minimized across tokens. Mean loss is computed over valid target tokens.</p>
+<h3 id="q70-what-is-masked-language-modeling">Q70. What is masked language modeling?</h3>
+<p><strong>Answer:</strong> Encoders replace/mask tokens and predict them using left/right context. It is not the typical decoder-only generation objective.</p>
+<h3 id="q71-what-is-next-token-accuracy">Q71. What is next-token accuracy?</h3>
+<p><strong>Answer:</strong> The fraction of exactly predicted next tokens. It is not the main end-to-end measure of generation quality.</p>
+<h3 id="q72-what-is-perplexity">Q72. What is perplexity?</h3>
+<p><strong>Answer:</strong> Perplexity is <code>exp(mean negative log-likelihood)</code>. Lower perplexity suggests better held-out next-token prediction but not truth or usefulness.</p>
+<h3 id="q73-what-is-data-mixture">Q73. What is data mixture?</h3>
+<p><strong>Answer:</strong> The proportion of web, code, books, scientific, multilingual, synthetic, and domain data. Mixtures strongly affect capability and bias.</p>
+<h3 id="q74-what-is-data-decontamination">Q74. What is data decontamination?</h3>
+<p><strong>Answer:</strong> It removes overlap or memorized benchmark examples from training. Good evals also use post-cutoff or held-out tasks.</p>
+<h3 id="q75-what-is-data-deduplication">Q75. What is data deduplication?</h3>
+<p><strong>Answer:</strong> Deduplication removes exact/near-duplicate documents or sequences. It reduces memorization and wasted compute.</p>
+<h3 id="q76-what-is-data-filtering">Q76. What is data filtering?</h3>
+<p><strong>Answer:</strong> Filtering removes toxic, malformed, low-quality, private, or unsafe documents based on rules/classifiers.</p>
+<h3 id="q77-what-is-curriculum-learning">Q77. What is curriculum learning?</h3>
+<p><strong>Answer:</strong> Training exposes data in stages/ordering to improve learning. In LLM pretraining, sequencing and mixture schedules can matter.</p>
+<h3 id="q78-what-is-a-learning-rate-schedule">Q78. What is a learning-rate schedule?</h3>
+<p><strong>Answer:</strong> A schedule warms, holds, and decays the learning rate. Common schedules use warmup and cosine decay or step-like cooldown.</p>
+<h3 id="q79-what-is-batch-size-scaling">Q79. What is batch size scaling?</h3>
+<p><strong>Answer:</strong> Larger batch sizes improve hardware efficiency and statistical estimate stability but may require learning-rate tuning and stability work.</p>
+<h3 id="q80-what-is-adamw">Q80. What is AdamW?</h3>
+<p><strong>Answer:</strong> AdamW adds decoupled weight decay to the Adam optimizer. It is common for transformer pretraining.</p>
+<h3 id="q81-what-is-gradient-clipping">Q81. What is gradient clipping?</h3>
+<p><strong>Answer:</strong> It caps gradients/norms to prevent unstable updates. It is important for high-scale sparse/dense training.</p>
+<h3 id="q82-what-is-mixed-precision">Q82. What is mixed precision?</h3>
+<p><strong>Answer:</strong> BF16/FP16 training reduces memory and can increase throughput. BF16 is often chosen for stability; sensitive accumulations use FP32.</p>
+<h3 id="q83-what-is-fp8-training">Q83. What is FP8 training?</h3>
+<p><strong>Answer:</strong> FP8 lowers model/activation precision further on compatible hardware. It requires scaling and careful numerical/accuracy validation.</p>
+<h3 id="q84-what-is-gradient-checkpointing">Q84. What is gradient checkpointing?</h3>
+<p><strong>Answer:</strong> It recomputes activations during backward pass instead of storing all of them. It reduces memory at compute cost.</p>
+<h3 id="q85-what-is-data-parallelism">Q85. What is data parallelism?</h3>
+<p><strong>Answer:</strong> Model replicas process separate batches and synchronize gradients/parameters.</p>
+<h3 id="q86-what-is-tensor-parallelism">Q86. What is tensor parallelism?</h3>
+<p><strong>Answer:</strong> Each tensor/operation is split across devices. It reduces per-GPU weight/activation memory but adds communication.</p>
+<h3 id="q87-what-is-pipeline-parallelism">Q87. What is pipeline parallelism?</h3>
+<p><strong>Answer:</strong> Consecutive model stages run on different devices. It improves memory partitioning but introduces pipeline bubbles unless microbatched.</p>
+<h3 id="q88-what-is-sequence-parallelism">Q88. What is sequence parallelism?</h3>
+<p><strong>Answer:</strong> It partitions sequence activations/normalization/attention across devices. It is useful for long sequences and tensor-parallel groups.</p>
+<h3 id="q89-what-is-zero">Q89. What is ZeRO?</h3>
+<p><strong>Answer:</strong> ZeRO partitions optimizer states, gradients, and parameters across data-parallel workers to reduce memory.</p>
+<h3 id="q90-what-is-cpunvme-offload">Q90. What is CPU/NVMe offload?</h3>
+<p><strong>Answer:</strong> It moves optimizer/state/weights to CPU or storage. It saves accelerator memory but adds bandwidth latency.</p>
+<h3 id="q91-what-is-distributed-throughput">Q91. What is distributed throughput?</h3>
+<p><strong>Answer:</strong> Throughput depends on per-device compute, communication, batch, sequence, overlap, network, and I/O. High FLOPs utilization does not guarantee good end-to-end cost.</p>
+<h3 id="q92-what-is-scaling-law">Q92. What is scaling law?</h3>
+<p><strong>Answer:</strong> Empirical scaling laws relate loss to model size, data size, and compute. Chinchilla-type findings emphasize compute/data allocation rather than parameter count alone.</p>
+<h3 id="q93-what-is-compute-optimal-training">Q93. What is compute-optimal training?</h3>
+<p><strong>Answer:</strong> It chooses model size and training tokens under a compute budget to minimize loss. It is only an empirical guidance for a target setup.</p>
+<h3 id="q94-what-is-modeldata-parallel-communication-bottleneck">Q94. What is model/data parallel communication bottleneck?</h3>
+<p><strong>Answer:</strong> All-reduce, all-gather, or collectives can dominate on low-bandwidth clusters. Tensor/pipeline stage placement and topology are crucial.</p>
+<h3 id="q95-what-is-activation-memory">Q95. What is activation memory?</h3>
+<p><strong>Answer:</strong> It includes intermediate tensors across the forward pass. Gradient checkpointing, tensor parallelism, and microbatching reduce it.</p>
+<h3 id="q96-what-is-training-instability">Q96. What is training instability?</h3>
+<p><strong>Answer:</strong> Loss divergence, NaNs, spikes, or bad modes may come from LR, numerical precision, data, initialization, distributed synchronization, or hardware.</p>
+<hr>
+<h2 id="6-mixture-of-experts-fundamentals">6. Mixture of Experts Fundamentals</h2>
+<h3 id="q97-what-is-mixture-of-experts">Q97. What is Mixture of Experts?</h3>
+<p><strong>Answer:</strong> MoE replaces or augments dense MLP blocks with multiple expert MLP networks and a router. The router sends each token to a selected subset of experts.</p>
+<pre><code class="language-text">Token hidden state
+  -&gt; router linear/sigmoid/softmax
+  -&gt; top-k expert selection
+  -&gt; expert MLP(s)
+  -&gt; weighted sum
+  -&gt; residual output</code></pre>
+<h3 id="q98-what-is-a-sparse-moe">Q98. What is a sparse MoE?</h3>
+<p><strong>Answer:</strong> Each token activates only top-k experts, keeping active compute lower than total model parameter count.</p>
+<h3 id="q99-what-is-a-dense-moe">Q99. What is a dense MoE?</h3>
+<p><strong>Answer:</strong> The term is sometimes used when all experts participate, or as a broader mixture. True sparse MoE activates a subset.</p>
+<h3 id="q100-what-is-a-routergating-network">Q100. What is a router/gating network?</h3>
+<p><strong>Answer:</strong> It computes expert scores for each token. It may use dot product, learned linear projection, softmax, noisy gating, or domain heuristic.</p>
+<h3 id="q101-what-is-top-k-routing">Q101. What is top-k routing?</h3>
+<p><strong>Answer:</strong> Choose k expert indices with largest scores. Top-1 has lower routing/cost; top-2+ can improve quality and is common.</p>
+<h3 id="q102-what-is-expert-capacity">Q102. What is expert capacity?</h3>
+<p><strong>Answer:</strong> Expert capacity limits how many tokens an expert can process. Overflowing tokens can be dropped or routed to another path.</p>
+<h3 id="q103-what-is-load-balancing">Q103. What is load balancing?</h3>
+<p><strong>Answer:</strong> Load balancing encourages tokens across experts to prevent hotspots and underused experts.</p>
+<h3 id="q104-what-is-a-load-balancing-loss">Q104. What is a load-balancing loss?</h3>
+<p><strong>Answer:</strong> It penalizes uneven expert token usage or routing probabilities. It is separate from the language-modeling loss and tuned with a coefficient.</p>
+<h3 id="q105-what-is-expert-specialization">Q105. What is expert specialization?</h3>
+<p><strong>Answer:</strong> Experts learn recurring patterns from routing. They may specialize by language, syntax, domain, or random features; specialization is emergent and not guaranteed.</p>
+<h3 id="q106-what-is-an-expert">Q106. What is an expert?</h3>
+<p><strong>Answer:</strong> An expert is an independent MLP network, usually with the same shape as the dense MLP in a dense variant.</p>
+<h3 id="q107-what-is-token-to-expert-routing">Q107. What is token-to-expert routing?</h3>
+<p><strong>Answer:</strong> Router decisions are made independently per token, so one sequence can use many experts.</p>
+<h3 id="q108-what-is-expert-parallelism">Q108. What is expert parallelism?</h3>
+<p><strong>Answer:</strong> Experts are placed across devices. Tokens are all-to-all dispatched to expert devices and returned after computation.</p>
+<h3 id="q109-what-is-all-to-all-communication">Q109. What is all-to-all communication?</h3>
+<p><strong>Answer:</strong> Each training/inference host sends tokens to the devices owning their selected experts and receives outputs back.</p>
+<h3 id="q110-what-is-expert-capacity-overflow">Q110. What is expert capacity overflow?</h3>
+<p><strong>Answer:</strong> Overflow occurs when routing sends more tokens to an expert than capacity. They may be dropped, sent to a fallback, or changed to residual/less loaded routes.</p>
+<h3 id="q111-what-is-routing-collapse">Q111. What is routing collapse?</h3>
+<p><strong>Answer:</strong> A router sends nearly all tokens to a few experts. It harms capacity use and quality and requires balancing/diversity controls.</p>
+<h3 id="q112-what-is-expert-dropout">Q112. What is expert dropout?</h3>
+<p><strong>Answer:</strong> It can increase robustness by not relying on all routing behavior, but it must preserve training-inference routing consistency.</p>
+<h3 id="q113-what-is-noisy-top-k-gating">Q113. What is noisy top-k gating?</h3>
+<p><strong>Answer:</strong> Random noise during routing encourages exploration among experts. It is commonly annealed or removed at inference.</p>
+<h3 id="q114-what-is-router-z-loss">Q114. What is router z-loss?</h3>
+<p><strong>Answer:</strong> It penalizes large router logits to stabilize softmax and prevent runaway expert selection.</p>
+<h3 id="q115-what-is-auxiliary-loss-in-moe">Q115. What is auxiliary loss in MoE?</h3>
+<p><strong>Answer:</strong> It is an extra objective encouraging load balance, routing entropy, expert usage, or stability. It may trade off language loss.</p>
+<h3 id="q116-what-is-router-replay">Q116. What is router replay?</h3>
+<p><strong>Answer:</strong> Stored routing decisions or expert assignments replay a run consistently for debugging or serving.</p>
+<hr>
+<h2 id="7-moe-architecture-variants">7. MoE Architecture Variants</h2>
+<h3 id="q117-what-is-an-moe-transformer-block">Q117. What is an MoE transformer block?</h3>
+<p><strong>Answer:</strong> Only dense MLP sublayers become MoE sublayers; attention remains dense or sparse. MoE experts replace FFN:</p>
+<p><code>x -&gt; attention -&gt; residual -&gt; x -&gt; router -&gt; experts -&gt; weighted combine -&gt; residual</code></p>
+<h3 id="q118-where-is-moe-commonly-placed">Q118. Where is MoE commonly placed?</h3>
+<p><strong>Answer:</strong> Every other or every feed-forward block in large models. Some architectures replace only later blocks or use hybrid dense/MoE stages.</p>
+<h3 id="q119-what-is-soft-moe">Q119. What is soft MoE?</h3>
+<p><strong>Answer:</strong> Soft MoE combines all experts through learned weighted tokens/slots rather than hard top-k routing. It reduces sparse dispatch complexity but has different compute semantics.</p>
+<h3 id="q120-what-is-switch-transformer">Q120. What is Switch Transformer?</h3>
+<p><strong>Answer:</strong> Switch Transformer routes each token to one expert, reducing routing and communication complexity compared with top-k.</p>
+<h3 id="q121-what-is-mixtral-style-architecture">Q121. What is Mixtral-style architecture?</h3>
+<p><strong>Answer:</strong> Mixtral-style sparse MoE uses a decoder-only stack with top-k expert routing in MLP blocks. Two experts may activate per token with attention remaining dense.</p>
+<h3 id="q122-what-is-deepseek-style-moe">Q122. What is DeepSeek-style MoE?</h3>
+<p><strong>Answer:</strong> DeepSeek-style architectures use fine-grained/shared experts and routing patterns. Exact configurations vary across model generations.</p>
+<h3 id="q123-what-is-shared-expert-in-moe">Q123. What is shared expert in MoE?</h3>
+<p><strong>Answer:</strong> A shared expert always processes a token, while routed experts vary. It captures universal transformations and stabilizes behavior.</p>
+<h3 id="q124-what-are-fine-grained-experts">Q124. What are fine-grained experts?</h3>
+<p><strong>Answer:</strong> Fine-grained experts are many smaller experts, often activated in a larger top-k. They increase routing flexibility but communication/management complexity.</p>
+<h3 id="q125-what-are-coarse-experts">Q125. What are coarse experts?</h3>
+<p><strong>Answer:</strong> Coarse experts are fewer large MLPs. Routing is simpler and may be more stable, but specialization granularity is lower.</p>
+<h3 id="q126-what-is-expert-granularity">Q126. What is expert granularity?</h3>
+<p><strong>Answer:</strong> It is expert count and size. Many small experts can specialize but increase routing decisions and all-to-all overhead.</p>
+<h3 id="q127-what-is-mixture-of-depth">Q127. What is mixture of depth?</h3>
+<p><strong>Answer:</strong> Routing also varies sequence of model computation, allowing tokens to skip or use less computation. It is a capacity/latency design beyond experts.</p>
+<h3 id="q128-what-is-mixture-of-attention">Q128. What is mixture of attention?</h3>
+<p><strong>Answer:</strong> It routes tokens or heads to attention variants or expert attention modules. It is less common than MoE FFNs.</p>
+<h3 id="q129-what-is-heterogeneous-expert-design">Q129. What is heterogeneous expert design?</h3>
+<p><strong>Answer:</strong> Experts differ in size, modality, quantization, or hardware. It creates routing/latency complexities.</p>
+<h3 id="q130-what-is-model-sharding-for-moe">Q130. What is model sharding for MoE?</h3>
+<p><strong>Answer:</strong> Attention/embedding and selected experts are partitioned across devices. Expert placement considers routing and all-to-all topology.</p>
+<hr>
+<h2 id="8-moe-training">8. MoE Training</h2>
+<h3 id="q131-how-is-moe-trained-end-to-end">Q131. How is MoE trained end-to-end?</h3>
+<p><strong>Answer:</strong> Tokenization and dense attention produce hidden states. Router produces expert scores. Top-k dispatch sends tokens to experts. Weighted expert outputs return to residual state. Losses include LM and load-balance/router losses.</p>
+<h3 id="q132-how-is-routing-differentiable">Q132. How is routing differentiable?</h3>
+<p><strong>Answer:</strong> Router logits are differentiated through softmax/top-k weighted outputs. Hard top-k still allows gradients through selected expert weights and router probability of those selections.</p>
+<h3 id="q133-what-happens-to-unselected-expert-gradients">Q133. What happens to unselected expert gradients?</h3>
+<p><strong>Answer:</strong> Unselected experts receive no token output and no gradient for that token. Top-k selection limits them until routing conditions change.</p>
+<h3 id="q134-what-is-a-straight-throughtop-k-route">Q134. What is a straight-through/top-k route?</h3>
+<p><strong>Answer:</strong> Forward routing uses hard selection while approximate gradients update routing logits or selected expert outputs.</p>
+<h3 id="q135-what-is-expert-load-balancing-loss">Q135. What is expert load balancing loss?</h3>
+<p><strong>Answer:</strong> It compares observed expert assignment distribution against equal or target utilization. It may include fraction of tokens and router probability terms.</p>
+<h3 id="q136-what-is-capacity-factor">Q136. What is capacity factor?</h3>
+<p><strong>Answer:</strong> Capacity factor scales average expert load:</p>
+<p><code>capacity = capacity_factor * tokens / expert_count</code></p>
+<p>Higher factors preserve tokens but add padding/compute. Lower factors drop or balance more.</p>
+<h3 id="q137-what-is-token-dropping-in-moe">Q137. What is token dropping in MoE?</h3>
+<p><strong>Answer:</strong> Tokens exceeding expert capacity are skipped or routed to overflow residual/fallback. It can harm a minority but improves balanced throughput.</p>
+<h3 id="q138-what-is-expert-capacity-padding">Q138. What is expert capacity padding?</h3>
+<p><strong>Answer:</strong> Batched tensors allocate fixed per-expert slots. It makes kernels efficient but wastes compute if usage is uneven.</p>
+<h3 id="q139-what-is-sequence-continuity-routing">Q139. What is sequence-continuity routing?</h3>
+<p><strong>Answer:</strong> Routing decisions are aligned with same sequence context while distributed. Missing expert output or dropped tokens can break sequence coherence.</p>
+<h3 id="q140-what-is-auxiliary-free-moe">Q140. What is auxiliary-free MoE?</h3>
+<p><strong>Answer:</strong> It uses routing regularizers or architectural mechanisms to balance experts without a heavy auxiliary loss. Exact methods vary.</p>
+<h3 id="q141-what-is-expert-offload">Q141. What is expert offload?</h3>
+<p><strong>Answer:</strong> Inactive experts reside in CPU/NVMe and are loaded to accelerator when routed. It saves GPU memory but adds latency and bandwidth.</p>
+<h3 id="q142-what-is-expert-prefetch">Q142. What is expert prefetch?</h3>
+<p><strong>Answer:</strong> Predict and preload experts before routing is finalized, hiding loading latency. It can waste bandwidth for mispredictions.</p>
+<h3 id="q143-what-is-heterogeneous-expert-placement">Q143. What is heterogeneous expert placement?</h3>
+<p><strong>Answer:</strong> Popular experts or shared experts use faster devices/memory, while rare experts are distributed or offloaded.</p>
+<h3 id="q144-how-do-you-evaluate-moe-quality">Q144. How do you evaluate MoE quality?</h3>
+<p><strong>Answer:</strong> Compare held-out loss/perplexity, task accuracy, expert balance, dropped-token rate, router stability, throughput, memory, and tail latency against dense and other MoE baselines.</p>
+<h3 id="q145-how-do-you-debug-a-collapsed-moe">Q145. How do you debug a collapsed MoE?</h3>
+<p><strong>Answer:</strong> Measure expert assignment entropy, routing probability, gradient norms, active usage, auxiliary loss, dropped tokens, and per-expert output norms. Inspect top-k and capacity settings.</p>
+<hr>
+<h2 id="9-moe-serving-and-inference">9. MoE Serving and Inference</h2>
+<h3 id="q146-what-is-active-parameter-throughput-in-moe">Q146. What is active parameter throughput in MoE?</h3>
+<p><strong>Answer:</strong> Each token uses some experts plus attention and shared parameters. Total parameters determine memory; active parameters and routed communication determine compute/latency.</p>
+<h3 id="q147-why-can-moe-have-high-memory">Q147. Why can MoE have high memory?</h3>
+<p><strong>Answer:</strong> All expert weights must remain addressable, even if only a subset is active. Distributed expert placement and weight paging matter.</p>
+<h3 id="q148-why-can-moe-be-hard-to-batch">Q148. Why can MoE be hard to batch?</h3>
+<p><strong>Answer:</strong> Experts receive uneven token counts. Padding, dynamic capacity, and all-to-all transport must accommodate variable workloads.</p>
+<h3 id="q149-what-is-expert-replication">Q149. What is expert replication?</h3>
+<p><strong>Answer:</strong> Hot experts are replicated across devices/hosts to improve throughput and failover. It uses memory and synchronization trade-offs.</p>
+<h3 id="q150-what-is-expert-caching">Q150. What is expert caching?</h3>
+<p><strong>Answer:</strong> Active expert weights remain in GPU memory after use. Cache replacement matters for hot/routing patterns.</p>
+<h3 id="q151-what-is-dynamic-expert-load">Q151. What is dynamic expert load?</h3>
+<p><strong>Answer:</strong> Routing varies by prompt/domain and batch. Capacity and replication need to handle bursts.</p>
+<h3 id="q152-what-is-a-hot-expert">Q152. What is a hot expert?</h3>
+<p><strong>Answer:</strong> A popular expert receives excessive traffic and bottlenecks dispatch. Mitigate by routing, replication, load balance, and capacity.</p>
+<h3 id="q153-what-is-cold-expert">Q153. What is cold expert?</h3>
+<p><strong>Answer:</strong> A rarely used expert remains undertrained or underloaded. It may require balancing/regularization or removal.</p>
+<h3 id="q154-what-is-routing-instability-in-serving">Q154. What is routing instability in serving?</h3>
+<p><strong>Answer:</strong> Quantization or batching changes routing decisions compared with training. Validate routing assignment under target precision and batch shapes.</p>
+<h3 id="q155-what-is-moe-kv-cache">Q155. What is MoE KV cache?</h3>
+<p><strong>Answer:</strong> KV cache stores attention keys/values. It is shared regardless of experts and can dominate serving memory for long context.</p>
+<h3 id="q156-what-is-expert-offloading-in-serving">Q156. What is expert offloading in serving?</h3>
+<p><strong>Answer:</strong> It loads selected experts from CPU/NVMe when needed. Hot experts remain resident; cold experts trade bandwidth for memory.</p>
+<h3 id="q157-what-is-tensor-parallel-attention-and-expert-parallel-mlp">Q157. What is tensor parallel attention and expert parallel MLP?</h3>
+<p><strong>Answer:</strong> Attention tensors are sharded within a device group. MLP experts are placed across groups and tokens use all-to-all communication.</p>
+<h3 id="q158-what-is-speculative-moe-routing">Q158. What is speculative MoE routing?</h3>
+<p><strong>Answer:</strong> Predict likely experts ahead of routing to prefetch or batch expert weights. Misprediction wastes bandwidth.</p>
+<h3 id="q159-what-is-routing-determinism">Q159. What is routing determinism?</h3>
+<p><strong>Answer:</strong> Deterministic routing produces same expert assignments under fixed inputs/runtime precision. Provider quantization/batching can alter it.</p>
+<h3 id="q160-what-is-expert-failover">Q160. What is expert failover?</h3>
+<p><strong>Answer:</strong> When an expert device fails, traffic reroutes to replica or fallback/remaining expert. Drop behavior must be explicit.</p>
+<hr>
+<h2 id="10-decoding-and-sampling">10. Decoding and Sampling</h2>
+<h3 id="q161-what-is-greedy-decoding">Q161. What is greedy decoding?</h3>
+<p><strong>Answer:</strong> Select the highest probability token each step. It is reproducible and low-cost but can miss higher-quality sequences.</p>
+<h3 id="q162-what-is-beam-search">Q162. What is beam search?</h3>
+<p><strong>Answer:</strong> Keep top-k partial sequences by cumulative/log score. It is common for translation and constrained tasks but may favor generic output.</p>
+<h3 id="q163-what-is-temperature">Q163. What is temperature?</h3>
+<p><strong>Answer:</strong> Temperature scales logits before softmax. Lower temperature sharpens distribution; higher temperature broadens it.</p>
+<h3 id="q164-what-is-top-k-sampling">Q164. What is top-k sampling?</h3>
+<p><strong>Answer:</strong> It considers only k highest-probability tokens. K is fixed regardless of distribution shape.</p>
+<h3 id="q165-what-is-top-pnucleus-sampling">Q165. What is top-p/nucleus sampling?</h3>
+<p><strong>Answer:</strong> It includes tokens reaching cumulative probability p, adapting candidate count to distribution confidence.</p>
+<h3 id="q166-what-is-typical-sampling">Q166. What is typical sampling?</h3>
+<p><strong>Answer:</strong> It selects tokens based on typicality/entropy rather than only probability. It aims to reduce unnatural low/high probability choices.</p>
+<h3 id="q167-what-is-repetition-penalty">Q167. What is repetition penalty?</h3>
+<p><strong>Answer:</strong> It reduces probability of recently generated tokens. Excess penalty can harm consistent technical/structured text.</p>
+<h3 id="q168-what-is-min-p">Q168. What is min-p?</h3>
+<p><strong>Answer:</strong> It excludes tokens below a probability threshold relative to the maximum. It adapts to sharp/flat distributions.</p>
+<h3 id="q169-what-is-logit-bias">Q169. What is logit bias?</h3>
+<p><strong>Answer:</strong> It adds/subtracts fixed values for selected token IDs. It can enforce format but can be bypassed by different tokenization.</p>
+<h3 id="q170-what-is-constrained-decoding">Q170. What is constrained decoding?</h3>
+<p><strong>Answer:</strong> It masks invalid tokens or uses a grammar/schema to restrict output. It reduces malformed JSON but may hurt natural fluency.</p>
+<h3 id="q171-what-is-speculative-decoding">Q171. What is speculative decoding?</h3>
+<p><strong>Answer:</strong> A small draft model proposes tokens and a target model verifies them. Accepted sequences preserve target-model output distribution under correct implementation.</p>
+<h3 id="q172-what-is-medusa">Q172. What is Medusa?</h3>
+<p><strong>Answer:</strong> It adds multiple prediction heads to propose future tokens. The target model verifies candidates, reducing decoding latency.</p>
+<h3 id="q173-what-is-continuous-batching">Q173. What is continuous batching?</h3>
+<p><strong>Answer:</strong> Serving engine schedules/removes sequences as they finish, improving GPU utilization for variable lengths.</p>
+<h3 id="q174-what-is-prefill-and-decode">Q174. What is prefill and decode?</h3>
+<p><strong>Answer:</strong> Prefill processes the prompt once. Decode generates one token at a time, and is often memory/bandwidth-limited.</p>
+<h3 id="q175-what-is-time-to-first-token">Q175. What is time to first token?</h3>
+<p><strong>Answer:</strong> TTFT is time until the first response token. It includes queue, prefill, routing, provider/network, and scheduling.</p>
+<h3 id="q176-what-is-inter-token-latency">Q176. What is inter-token latency?</h3>
+<p><strong>Answer:</strong> Average or tail time between streamed tokens. KV cache and decode bandwidth govern it.</p>
+<h3 id="q177-what-is-kv-cache-growth">Q177. What is KV cache growth?</h3>
+<p><strong>Answer:</strong> It grows with context length, batch size, number of attention heads, and GQA/MQA layout. Quantization reduces cache memory.</p>
+<h3 id="q178-what-is-prefix-cache">Q178. What is prefix cache?</h3>
+<p><strong>Answer:</strong> It caches KV state for reused prompt prefixes. It reduces prefill work and improves common templates/RAG prefixes.</p>
+<h3 id="q179-what-is-paged-kv-memory">Q179. What is paged KV memory?</h3>
+<p><strong>Answer:</strong> KV cache blocks are managed with virtual-page-style allocation to avoid fragmentation.</p>
+<h3 id="q180-what-is-decode-throughput">Q180. What is decode throughput?</h3>
+<p><strong>Answer:</strong> Tokens per second across active sequences. It differs from TTFT and prompt processing throughput.</p>
+<hr>
+<h2 id="11-model-quantization-and-compression">11. Model Quantization and Compression</h2>
+<h3 id="q181-what-is-quantization">Q181. What is quantization?</h3>
+<p><strong>Answer:</strong> Quantization represents weights/activations in fewer bits. It reduces memory and can improve throughput but may reduce quality or require calibration.</p>
+<h3 id="q182-what-is-post-training-quantization">Q182. What is post-training quantization?</h3>
+<p><strong>Answer:</strong> Quantization is applied after training using calibration or approximate scaling. It is faster than quantization-aware training.</p>
+<h3 id="q183-what-is-quantization-aware-training">Q183. What is quantization-aware training?</h3>
+<p><strong>Answer:</strong> Fake low-precision operations are simulated during training so weights adapt to quantization errors.</p>
+<h3 id="q184-what-is-weight-only-quantization">Q184. What is weight-only quantization?</h3>
+<p><strong>Answer:</strong> It quantizes model weights but retains higher-precision activations. It reduces memory and bandwidth for decode.</p>
+<h3 id="q185-what-is-activation-quantization">Q185. What is activation quantization?</h3>
+<p><strong>Answer:</strong> It quantizes activations and often weights. It can improve accelerator throughput but is numerically sensitive.</p>
+<h3 id="q186-what-is-4-bit-quantization">Q186. What is 4-bit quantization?</h3>
+<p><strong>Answer:</strong> 4-bit weights reduce memory ~75% versus 16-bit, with quality/throughput dependent on scheme, hardware, and calibration.</p>
+<h3 id="q187-what-is-gptq">Q187. What is GPTQ?</h3>
+<p><strong>Answer:</strong> GPTQ minimizes layerwise quantization error using calibration. It is a post-training weight quantization approach.</p>
+<h3 id="q188-what-is-awq">Q188. What is AWQ?</h3>
+<p><strong>Answer:</strong> AWQ protects salient weight channels from quantization. It is a weight-activation-aware post-training approach.</p>
+<h3 id="q189-what-is-gguf">Q189. What is GGUF?</h3>
+<p><strong>Answer:</strong> GGUF is a common local runtime format for quantized models. It bundles metadata/weights and supports CPU/GPU runtimes.</p>
+<h3 id="q190-what-is-smoothquant">Q190. What is SmoothQuant?</h3>
+<p><strong>Answer:</strong> SmoothQuant transfers activation outliers to weights to make activation quantization easier.</p>
+<h3 id="q191-what-is-outlier-handling">Q191. What is outlier handling?</h3>
+<p><strong>Answer:</strong> A few large activation/weight values can dominate quantization scale. Keep sensitive tensors in higher precision or use mixed quantization.</p>
+<h3 id="q192-what-is-pruning">Q192. What is pruning?</h3>
+<p><strong>Answer:</strong> Pruning removes weights/neurons/heads/layers. Unstructured pruning may not improve hardware latency; structured pruning is easier to accelerate.</p>
+<h3 id="q193-what-is-knowledge-distillation">Q193. What is knowledge distillation?</h3>
+<p><strong>Answer:</strong> A small student learns teacher logits, responses, or representations. It reduces deployment cost but inherits teacher biases and may need data.</p>
+<h3 id="q194-what-is-sparsity">Q194. What is sparsity?</h3>
+<p><strong>Answer:</strong> Many weights/activations are zero or skipped. Hardware support determines whether sparsity reduces memory/compute.</p>
+<h3 id="q195-what-is-early-exit-model-architecture">Q195. What is early-exit model architecture?</h3>
+<p><strong>Answer:</strong> Simple inputs exit at shallow layers, while difficult inputs continue. It requires robust confidence/calibration.</p>
+<hr>
+<h2 id="12-architecture-diagrams">12. Architecture Diagrams</h2>
+<h3 id="q196-draw-a-dense-decoder-only-llm-architecture">Q196. Draw a dense decoder-only LLM architecture.</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-text">User text
+  |
+  v
+Tokenizer -&gt; token IDs
+  |
+  v
+Token embedding + (RoPE/positional state)
+  |
+  v
+┌──────────────── Dense Transformer Block ───────────────┐
+│ x -&gt; RMSNorm -&gt; QKV -&gt; QK^T/sqrt(d) -&gt; softmax -&gt; V    │
+│   -&gt; attention output -&gt; residual                     │
+│ x -&gt; RMSNorm -&gt; gated dense MLP -&gt; residual           │
+└────────────────────────────────────────────────────────┘
+  | repeat N
+  v
+Final RMSNorm
+  |
+  v
+Vocabulary projection
+  |
+  v
+Logits -&gt; temperature/top-p/top-k -&gt; next token
+  |
+  v
+KV cache update -&gt; repeat decode</code></pre>
+<h3 id="q197-draw-an-moe-decoder-architecture">Q197. Draw an MoE decoder architecture.</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-text">Hidden token state
+  |
+  v
+Attention block
+  |
+  v
+RMSNorm
+  |
+  v
+Router: linear or learned scores
+  |
+  +---------------- top-k experts ----------------+
+  |                                               |
+  v                                               v
+Expert E1 (MLP)                               Expert E3 (MLP)
+  |                                               |
+  +---------- weighted combine by route -----------+
+  |
+  v
+Residual -&gt; next block
+
+Dispatch: all-to-all across expert devices
+KV cache: stays in dense attention</code></pre>
+<h3 id="q198-draw-an-encoder-decoder-architecture">Q198. Draw an encoder-decoder architecture.</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-text">Source
+  -&gt; encoder embeddings
+  -&gt; N encoder blocks with bidirectional attention
+  -&gt; source hidden states
+
+Target token
+  -&gt; target embeddings
+  -&gt; N decoder blocks
+     -&gt; masked self-attention
+     -&gt; cross-attention to source states
+     -&gt; MLP
+  -&gt; logits</code></pre>
+<h3 id="q199-draw-long-context-architecture-choices">Q199. Draw long-context architecture choices.</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-text">Full attention
+  -&gt; exact but O(n²)
+
+GQA/MQA
+  -&gt; smaller KV cache
+
+Sliding/sparse/window attention
+  -&gt; bounded local compute
+
+RoPE/NTK/YaRN
+  -&gt; context extrapolation
+
+FlashAttention/PagedAttention
+  -&gt; efficient memory execution
+
+Prefix cache
+  -&gt; reuse prompt KV</code></pre>
+<h3 id="q200-draw-sparse-moe-serving-topology">Q200. Draw sparse MoE serving topology.</h3>
+<p><strong>Answer:</strong></p>
+<pre><code class="language-text">Ingress/continuous batch
+  -&gt; data-parallel replicas
+  -&gt; tensor-parallel attention
+  -&gt; router
+  -&gt; expert placement/replication
+       -&gt; expert GPU/CPU/NVMe
+       -&gt; all-to-all collectives
+  -&gt; weighted result
+  -&gt; decode loop/KV cache
+  -&gt; output</code></pre>
+<hr>
+<h2 id="13-architecture-trade-off-questions">13. Architecture Trade-Off Questions</h2>
+<h3 id="q201-dense-versus-sparse-moe">Q201. Dense versus sparse MoE?</h3>
+<p><strong>Answer:</strong> Dense uses all parameters per token and is simpler, predictable, and easier to batch. Sparse MoE increases total model capacity with lower active compute, but adds router, balancing, communication, memory, and load-simulation complexity.</p>
+<h3 id="q202-when-should-i-choose-gqa">Q202. When should I choose GQA?</h3>
+<p><strong>Answer:</strong> Choose GQA for lower KV-cache memory and higher throughput with limited quality loss. Benchmark small, standard, and long-context workloads.</p>
+<h3 id="q203-when-should-i-choose-mqa">Q203. When should I choose MQA?</h3>
+<p><strong>Answer:</strong> MQA maximizes KV savings but may reduce model quality or stability. GQA is a compromise in modern serving.</p>
+<h3 id="q204-when-choose-sliding-attention">Q204. When choose sliding attention?</h3>
+<p><strong>Answer:</strong> Choose it for long documents and bounded latency/memory where required dependencies are local or periodic. Add global or retrieval mechanisms for distant facts.</p>
+<h3 id="q205-when-choose-full-attention">Q205. When choose full attention?</h3>
+<p><strong>Answer:</strong> Full attention is simpler and may preserve quality for moderate context. Use FlashAttention/PagedAttention to improve efficiency; exact n² scaling still matters.</p>
+<h3 id="q206-what-matters-more-parameter-count-or-active-compute">Q206. What matters more: parameter count or active compute?</h3>
+<p><strong>Answer:</strong> At serving, active compute, KV memory, context, batch, and communication often determine cost. For a task, held-out quality and architecture tune matter. Parameter count is a memory/fine-tuning concern.</p>
+<h3 id="q207-can-a-bigger-sparse-moe-be-cheaper-than-dense">Q207. Can a bigger sparse MoE be cheaper than dense?</h3>
+<p><strong>Answer:</strong> It can be cheaper when expert routing activates substantially fewer operations and workloads batch well. However, memory, all-to-all, expert imbalance, replicas, and KV cache may offset savings.</p>
+<h3 id="q208-how-do-you-compare-architectures-fairly">Q208. How do you compare architectures fairly?</h3>
+<p><strong>Answer:</strong> Fix training compute/data or inference budget, evaluate quality, active FLOPs, memory, throughput, P95 latency, expert balance, and reproducibility.</p>
+<h3 id="q209-what-architecture-is-best-for-code">Q209. What architecture is best for code?</h3>
+<p><strong>Answer:</strong> There is no universally best architecture. Decoder-only transformer with large context and strong training on code is common. MoE can scale but can reduce reproducibility or serving efficiency.</p>
+<h3 id="q210-what-architecture-is-best-for-embeddings">Q210. What architecture is best for embeddings?</h3>
+<p><strong>Answer:</strong> Encoder or bidirectional/decoder embedding architectures with contrastive/pretraining objectives, pooling, normalization, and fixed representation length.</p>
+<h3 id="q211-what-architecture-is-best-for-translation">Q211. What architecture is best for translation?</h3>
+<p><strong>Answer:</strong> Encoder-decoder can fit source-to-target alignment, but modern decoder-only models perform strongly when trained and prompted correctly.</p>
+<h3 id="q212-what-architecture-is-best-for-classification">Q212. What architecture is best for classification?</h3>
+<p><strong>Answer:</strong> An encoder or representation model is usually lower latency and simpler. Decoder-only classification is viable with constrained output and enough serving context.</p>
+<h3 id="q213-what-architecture-is-best-for-long-document-rag">Q213. What architecture is best for long-document RAG?</h3>
+<p><strong>Answer:</strong> A model with long context, retrieval-compatible prompt, GQA/paged KV, and strong multi-hop attention. RAG should reduce context burden rather than relying entirely on context size.</p>
+<h3 id="q214-how-do-context-length-and-model-quality-interact">Q214. How do context length and model quality interact?</h3>
+<p><strong>Answer:</strong> A long context window does not guarantee perfect use. Training distribution, position encoding, retrieval, and &quot;lost in the middle&quot; behavior matter.</p>
+<h3 id="q215-what-is-architecture-vs-training-data">Q215. What is architecture vs training data?</h3>
+<p><strong>Answer:</strong> Architecture determines representational/compute limits. Training data determines learned knowledge and behavior. Neither should be discussed alone.</p>
+<hr>
+<h2 id="14-advanced-architecture-concepts">14. Advanced Architecture Concepts</h2>
+<h3 id="q216-what-is-mixture-of-depths">Q216. What is mixture of depths?</h3>
+<p><strong>Answer:</strong> Tokens can skip or exit varying depths, reducing average compute. It requires routing, padding, and consistent output semantics.</p>
+<h3 id="q217-what-is-conditional-computation">Q217. What is conditional computation?</h3>
+<p><strong>Answer:</strong> Some parameters or blocks execute only for certain tokens/tasks, reducing average compute. MoE and early exit are examples.</p>
+<h3 id="q218-what-is-sparse-activation">Q218. What is sparse activation?</h3>
+<p><strong>Answer:</strong> Only selected neurons/experts/fire for an input. Hardware sparsity or routing may differ.</p>
+<h3 id="q219-what-is-dynamic-routing">Q219. What is dynamic routing?</h3>
+<p><strong>Answer:</strong> The router changes expert/module choice from hidden state, sequence, and context. It enables specialization but complicates predictability.</p>
+<h3 id="q220-what-is-test-time-compute">Q220. What is test-time compute?</h3>
+<p><strong>Answer:</strong> Extra decoding, verification, sampling, or tool calls improve answer quality at serving cost.</p>
+<h3 id="q221-what-is-chain-of-thought-architecture">Q221. What is chain-of-thought architecture?</h3>
+<p><strong>Answer:</strong> It is not a separate architecture. Models generate intermediate sequences learned from data/training and optimize generation from context.</p>
+<h3 id="q222-what-is-retrieval-augmented-llm-architecture">Q222. What is retrieval-augmented LLM architecture?</h3>
+<p><strong>Answer:</strong> Retriever/context enters prompt or cross-attention/state, and model remains grounded in external evidence. It combines model and system architecture.</p>
+<h3 id="q223-what-is-tool-augmented-llm-architecture">Q223. What is tool-augmented LLM architecture?</h3>
+<p><strong>Answer:</strong> Model emits/accepts structured tool calls. Runtime validates and executes tools, returns observations, and repeats.</p>
+<h3 id="q224-what-is-multimodal-llm-architecture">Q224. What is multimodal LLM architecture?</h3>
+<p><strong>Answer:</strong> Modality encoders produce tokens/embedding states. Projectors align them to the language hidden space; a decoder generates text or actions.</p>
+<h3 id="q225-what-is-vision-transformer-projection">Q225. What is vision transformer projection?</h3>
+<p><strong>Answer:</strong> Patches become embeddings, a vision encoder represents them, and an adapter/projector maps them to language-model tokens.</p>
+<h3 id="q226-what-is-audio-llm-architecture">Q226. What is audio LLM architecture?</h3>
+<p><strong>Answer:</strong> Waveform is converted to acoustic features/tokens or continuous encoder states, then projected into the language model.</p>
+<h3 id="q227-what-is-unified-multimodal-training">Q227. What is unified multimodal training?</h3>
+<p><strong>Answer:</strong> Text, image, audio, or action data share a transformer, sometimes with modality-specific encoders/decoders.</p>
+<h3 id="q228-what-is-encoder-freezing">Q228. What is encoder freezing?</h3>
+<p><strong>Answer:</strong> A pretrained vision/audio encoder remains frozen while the adapter/LLM trains. It saves compute but limits adaptation.</p>
+<h3 id="q229-what-is-end-to-end-multimodal-fine-tuning">Q229. What is end-to-end multimodal fine-tuning?</h3>
+<p><strong>Answer:</strong> Encoders, projectors, and decoder train jointly. It improves alignment but increases compute and forgetting risk.</p>
+<hr>
+<h2 id="15-distributed-inference-architecture">15. Distributed Inference Architecture</h2>
+<h3 id="q230-what-is-model-serving-topology">Q230. What is model serving topology?</h3>
+<p><strong>Answer:</strong> Gateway/load balancer → API workers → model scheduler → tensor/pipe/expert workers → provider accelerators → cache/telemetry/secret/control plane.</p>
+<h3 id="q231-what-is-tensor-parallel-inference">Q231. What is tensor parallel inference?</h3>
+<p><strong>Answer:</strong> Attention/MLP tensors split across devices. Every decode step uses collective communication.</p>
+<h3 id="q232-what-is-pipeline-parallel-inference">Q232. What is pipeline parallel inference?</h3>
+<p><strong>Answer:</strong> Consecutive layers are assigned to devices. Microbatching improves utilization.</p>
+<h3 id="q233-what-is-data-parallel-inference">Q233. What is data parallel inference?</h3>
+<p><strong>Answer:</strong> Independent replicas process requests or batches. It scales throughput but duplicates weights/KV state.</p>
+<h3 id="q234-what-is-expert-parallel-inference">Q234. What is expert parallel inference?</h3>
+<p><strong>Answer:</strong> Expert parameters split across devices and tokens are routed/all-to-all dispatched.</p>
+<h3 id="q235-what-is-disaggregated-prefilldecode">Q235. What is disaggregated prefill/decode?</h3>
+<p><strong>Answer:</strong> Prefill and decode run on separate optimized instances. It isolates phases but adds network transfer/coordination.</p>
+<h3 id="q236-what-is-a-kv-cache-transfer">Q236. What is a KV cache transfer?</h3>
+<p><strong>Answer:</strong> KV states move between prefill/decode instances or replicas. It requires fast network/storage and security controls.</p>
+<h3 id="q237-what-is-autoscaling-for-llm-inference">Q237. What is autoscaling for LLM inference?</h3>
+<p><strong>Answer:</strong> Scale from queue depth, GPU utilization, active sequences, P95 TTFT, KV pressure, and token throughput. Avoid using CPU or mean latency alone.</p>
+<h3 id="q238-what-is-gpu-memory-planning">Q238. What is GPU memory planning?</h3>
+<p><strong>Answer:</strong> Account for model weights, experts, optimizer absent at inference, KV cache, activation scratch, CUDA/runtime overhead, batching, and replicas.</p>
+<h3 id="q239-what-is-vram-fragmentation">Q239. What is VRAM fragmentation?</h3>
+<p><strong>Answer:</strong> KV blocks/requests can leave unusable memory. Paged/block allocation reduces fragmentation.</p>
+<h3 id="q240-what-is-batch-shape-sensitivity">Q240. What is batch shape sensitivity?</h3>
+<p><strong>Answer:</strong> Sequence length and batch shape change padding, kernels, memory, and routing. Serve predictable buckets or dynamic batch.</p>
+<h3 id="q241-what-is-an-inference-engine">Q241. What is an inference engine?</h3>
+<p><strong>Answer:</strong> vLLM, TensorRT-LLM, SGLang, TGI, llama.cpp, and others implement batching, KV cache, kernels, quantization, continuous batching, and model formats.</p>
+<h3 id="q242-what-is-a-scheduling-policy">Q242. What is a scheduling policy?</h3>
+<p><strong>Answer:</strong> Scheduling determines queue order, preemption, max sequence, batch composition, priority, and fairness.</p>
+<h3 id="q243-what-is-priority-based-llm-serving">Q243. What is priority-based LLM serving?</h3>
+<p><strong>Answer:</strong> Premium or latency-critical users receive reserved capacity. Lower priority queues may wait or degrade.</p>
+<h3 id="q244-what-is-request-admission-control">Q244. What is request admission control?</h3>
+<p><strong>Answer:</strong> It rejects or queues requests when context, concurrency, token, or memory limits would breach SLO.</p>
+<h3 id="q245-what-is-request-cancellation">Q245. What is request cancellation?</h3>
+<p><strong>Answer:</strong> It stops provider/inference work when client disconnect or timeout and releases KV/cache/queue capacity.</p>
+<hr>
+<h2 id="16-security-and-reliability">16. Security and Reliability</h2>
+<h3 id="q246-what-are-llm-supply-chain-risks">Q246. What are LLM supply-chain risks?</h3>
+<p><strong>Answer:</strong> Malicious weights/adapters, poisoned training data, dependency packages, model serialization, tokenizer mismatch, prompt assets, provenance, and artifact integrity.</p>
+<h3 id="q247-why-is-pickle-unsafe-for-model-loading">Q247. Why is pickle unsafe for model loading?</h3>
+<p><strong>Answer:</strong> Untrusted pickle deserialization can execute code. Prefer verified safetensor formats, checksums, and isolated loading.</p>
+<h3 id="q248-what-is-model-provenance">Q248. What is model provenance?</h3>
+<p><strong>Answer:</strong> Provenance records source, training data/composition, code, environment, artifact hash, fine-tuning, safety tests, owner, and license.</p>
+<h3 id="q249-what-is-model-signing">Q249. What is model signing?</h3>
+<p><strong>Answer:</strong> Cryptographic signatures prove artifact origin/integrity. Admission verifies signature before deployment.</p>
+<h3 id="q250-what-is-prompt-injection-for-llm-architecture">Q250. What is prompt injection for LLM architecture?</h3>
+<p><strong>Answer:</strong> Untrusted text attempts to override instructions or trigger tool/action. Enforce privilege, schemas, retrieval ACL, tool allowlists, and human approval.</p>
+<h3 id="q251-what-is-token-level-data-leakage">Q251. What is token-level data leakage?</h3>
+<p><strong>Answer:</strong> Sensitive training or context tokens may be memorized/exfiltrated. Reduce through data filtering, privacy, output scanning, and access controls.</p>
+<h3 id="q252-what-is-canary-llm-deployment">Q252. What is canary LLM deployment?</h3>
+<p><strong>Answer:</strong> Route a small traffic slice to a new model/prompt, validate quality/safety/cost/latency, then expand or rollback.</p>
+<h3 id="q253-what-is-shadow-llm-serving">Q253. What is shadow LLM serving?</h3>
+<p><strong>Answer:</strong> A candidate model receives copies of traffic without returning its response or side effects.</p>
+<h3 id="q254-what-is-fallback-architecture">Q254. What is fallback architecture?</h3>
+<p><strong>Answer:</strong> Route on provider outage/timeout to cache, smaller model, rules, or explicit degraded response. Keep fallback semantics bounded.</p>
+<h3 id="q255-what-is-model-monitor">Q255. What is model monitor?</h3>
+<p><strong>Answer:</strong> It tracks drift, hallucination, refusal, toxicity, citations, latency, cost, error, slices, and user feedback.</p>
+<h3 id="q256-what-is-model-drift-for-llm">Q256. What is model drift for LLM?</h3>
+<p><strong>Answer:</strong> Input, output, user intent, retrieval, and safety distributions shift. Provider/model updates can also change behavior.</p>
+<h3 id="q257-what-is-a-model-card-for-llm">Q257. What is a model card for LLM?</h3>
+<p><strong>Answer:</strong> A model card documents intended use, out-of-scope use, training/evaluation data, architecture, limitations, safety, licenses, and maintenance.</p>
+<h3 id="q258-what-is-red-teaming">Q258. What is red teaming?</h3>
+<p><strong>Answer:</strong> Systematic attacks test jailbreak, harmful outputs, prompt/data exfiltration, tools, multilingual abuse, and unsafe high-privilege behavior.</p>
+<hr>
+<h2 id="17-evaluation-and-selection">17. Evaluation and Selection</h2>
+<h3 id="q259-what-llm-benchmarks-should-you-use">Q259. What LLM benchmarks should you use?</h3>
+<p><strong>Answer:</strong> Use task-relevant code/reasoning/domain benchmarks plus held-out/human tests. Common names include MMLU, GSM8K, HumanEval, MBPP, and safety benchmarks, but contamination can invalidate them.</p>
+<h3 id="q260-what-is-a-benchmark-contamination">Q260. What is a benchmark contamination?</h3>
+<p><strong>Answer:</strong> Evaluation examples appeared in training or tuning. It inflates scores and invalidates generalization claims.</p>
+<h3 id="q261-what-is-elo-for-llms">Q261. What is Elo for LLMs?</h3>
+<p><strong>Answer:</strong> Elo estimates relative preference between models from pairwise human or judge comparisons. It depends on matchup selection and bias.</p>
+<h3 id="q262-what-is-llm-as-a-judge">Q262. What is LLM-as-a-judge?</h3>
+<p><strong>Answer:</strong> An evaluator model scores another output. Calibrate on human labels and account for bias, style preference, and position.</p>
+<h3 id="q263-what-is-passk">Q263. What is pass@k?</h3>
+<p><strong>Answer:</strong> The probability at least one of k generated solutions passes tests.</p>
+<h3 id="q264-what-is-passk">Q264. What is pass^k?</h3>
+<p><strong>Answer:</strong> The probability all k generated solutions pass tests, measuring consistency.</p>
+<h3 id="q265-what-is-exact-match">Q265. What is exact match?</h3>
+<p><strong>Answer:</strong> The answer exactly matches a reference string or normalized form. It is useful for constrained QA but poor for equivalent prose.</p>
+<h3 id="q266-what-is-semantic-similarity">Q266. What is semantic similarity?</h3>
+<p><strong>Answer:</strong> Embedding or judge similarity measures equivalent meaning, but not factuality or safety.</p>
+<h3 id="q267-what-is-factuality-evaluation">Q267. What is factuality evaluation?</h3>
+<p><strong>Answer:</strong> It checks claims against a trusted source or evidence set, ideally claim by claim.</p>
+<h3 id="q268-what-is-safety-evaluation">Q268. What is safety evaluation?</h3>
+<p><strong>Answer:</strong> It tests harmful, abusive, discriminatory, illegal, privacy, jailbreak, and tool misuses according to defined policy.</p>
+<h3 id="q269-what-is-robustness-evaluation">Q269. What is robustness evaluation?</h3>
+<p><strong>Answer:</strong> It measures behavior under language, noise, prompt format, jailbreak, retrieval contradiction, and distribution shifts.</p>
+<h3 id="q270-what-is-calibration-for-llms">Q270. What is calibration for LLMs?</h3>
+<p><strong>Answer:</strong> The model&#x27;s confidence or refusal should correspond to likelihood of correctness. Many models are poorly calibrated out of box.</p>
+<h3 id="q271-what-is-confidence-in-llm-output">Q271. What is confidence in LLM output?</h3>
+<p><strong>Answer:</strong> Verbal confidence is not necessarily a probability. Verify it against held-out labels or abstention behavior.</p>
+<h3 id="q272-how-do-you-select-a-model">Q272. How do you select a model?</h3>
+<p><strong>Answer:</strong> Define task/slices, context, latency, cost, privacy, hosting, tool support, structured output, throughput, availability, and safety. Benchmark representative traffic and do controlled canary.</p>
+<hr>
+<h2 id="18-senior-level-llm-architecture-scenarios">18. Senior-Level LLM Architecture Scenarios</h2>
+<h3 id="q273-design-a-70b-dense-model-serving-architecture">Q273. Design a 70B dense model serving architecture.</h3>
+<p><strong>Answer:</strong> Keep weights in tensor-parallel GPU group, use BF16/quantized based on quality test, GQA/paged KV, continuous batching, prefix cache, disaggregated prefill/decode if useful, and replicas for throughput.</p>
+<p>Add gateway, queues, admission, timeout/cancellation, provider fallback, telemetry, private access, quota, model artifact/signature, canary, and rollback.</p>
+<h3 id="q274-design-a-70b-sparse-moe-model-serving-architecture">Q274. Design a 70B sparse MoE model serving architecture.</h3>
+<p><strong>Answer:</strong> Shard experts across expert-parallel devices, replicate hot experts, tensor-parallel attention, all-to-all dispatch, expert cache/offload, dynamic capacity, paged KV, and continuous batching.</p>
+<p>Monitor expert load/drop/routing/replica heat, TTFT/P95, VRAM, all-to-all bandwidth, and cost. Validate that routing remains stable under target quantization/batching.</p>
+<h3 id="q275-design-long-context-llm-serving">Q275. Design long-context LLM serving.</h3>
+<p><strong>Answer:</strong> Choose GQA/MQA, RoPE/YaRN-supported context, paged KV, prefix cache, sliding/sparse/hierarchical retrieval, quantized KV if validated, disaggregated prefill/decode, and per-context memory limits.</p>
+<p>Enforce request contexts, monotonic cache, eviction, P95 TTFT, throughput, and no &quot;lost in middle&quot; assumptions.</p>
+<h3 id="q276-why-did-dense-llm-throughput-drop-after-context-growth">Q276. Why did dense LLM throughput drop after context growth?</h3>
+<p><strong>Answer:</strong> KV cache, attention, longer prefill, queue batch, and memory bandwidth grew. Investigate TTFT, decode, sequence length histogram, KV fragmentation, GQA/MQA, quantization, prefix cache, and scheduling.</p>
+<h3 id="q277-why-did-moe-throughput-drop">Q277. Why did MoE throughput drop?</h3>
+<p><strong>Answer:</strong> Expert imbalance, all-to-all latency, capacity overflow, dropped tokens, expert offload, hot expert, batch shape, network topology, and insufficient replication.</p>
+<h3 id="q278-how-do-you-choose-dense-versus-moe-for-a-product">Q278. How do you choose dense versus MoE for a product?</h3>
+<p><strong>Answer:</strong> For stable single-replicas and strict simplicity, dense may be better. For larger total capacity and sparse compute budget with expert infrastructure, MoE may improve. Benchmark quality, active cost, memory, routing stability, throughput, and operations.</p>
+<h3 id="q279-how-do-you-extend-a-model-to-128k-context">Q279. How do you extend a model to 128K context?</h3>
+<p><strong>Answer:</strong> Position extrapolation, long-context continuation training, KV cache/paging, memory/latency testing, GQA/MQA, sparse/retrieval strategies, and quality evaluation on real long documents.</p>
+<h3 id="q280-how-do-you-recover-from-llm-training-divergence">Q280. How do you recover from LLM training divergence?</h3>
+<p><strong>Answer:</strong> Revert to checkpoint, inspect LR/warmup/precision/data/optimizer/communication, isolate rank, lower LR/batch, add clipping/checkpoint validation, and compare stable rank/device traces.</p>
+<h3 id="q281-how-do-you-recover-from-expert-collapse">Q281. How do you recover from expert collapse?</h3>
+<p><strong>Answer:</strong> Adjust auxiliary loss/capacity/top-k/noise, detect underused experts, freeze/resume carefully, inspect router logits/gradients, and retrain or checkpoint before collapse.</p>
+<h3 id="q282-how-do-you-improve-moe-inference-throughput">Q282. How do you improve MoE inference throughput?</h3>
+<p><strong>Answer:</strong> Replicate hot experts, balance routing, capacity tuning, expert cache/prefetch/offload, continuous batching, efficient all-to-all, and disaggregated prefill/decode.</p>
+<h3 id="q283-how-do-you-debug-model-quality-regression-after-quantization">Q283. How do you debug model quality regression after quantization?</h3>
+<p><strong>Answer:</strong> Compare FP/BF baseline on slices, inspect quantized outliers, calibration, precision of attention/MLM, routing stability, rejection/format, and errors in MLP/embedding/unembedding.</p>
+<h3 id="q284-how-do-you-debug-llm-hallucination">Q284. How do you debug LLM hallucination?</h3>
+<p><strong>Answer:</strong> Separate retrieval/context, decoding, training knowledge, and claim verification. Improve evidence, constrained output, grounding/citation, abstention, and verification.</p>
+<h3 id="q285-how-do-you-decide-whether-fine-tuning-is-needed">Q285. How do you decide whether fine-tuning is needed?</h3>
+<p><strong>Answer:</strong> Test prompts, RAG, structured output, routing, and adapters. Fine-tune if stable behavior/style/domain cannot improve through context/tools and data is sufficient/representative.</p>
+<h3 id="q286-how-do-you-build-a-private-llm-service">Q286. How do you build a private LLM service?</h3>
+<p><strong>Answer:</strong> Private endpoints, VPC/K8s isolation, workload identity, secrets/KMS, artifact signing, PII minimization, encrypted storage, audit, tenant isolation, model/provider no-retention, and regional residency.</p>
+<h3 id="q287-how-do-you-use-moe-for-model-routing">Q287. How do you use MoE for model routing?</h3>
+<p><strong>Answer:</strong> In architecture, routing occurs inside hidden states and cannot be controlled by external tenant. External model routing remains useful for cost/risk/language/feature policies.</p>
+<h3 id="q288-how-do-you-deploy-a-new-llm-safely">Q288. How do you deploy a new LLM safely?</h3>
+<p><strong>Answer:</strong> Pin artifact/prompt/runtime/position length, shadow traffic, benchmark slices, red team, canary, guardrails, cost/latency, fallback/rollback, and release approval.</p>
+<h3 id="q289-how-do-you-handle-provider-model-api-changes">Q289. How do you handle provider model API changes?</h3>
+<p><strong>Answer:</strong> Pin version/API contract, adapter, contract tests, schema/stream/cancellation tests, shadow, fallback provider, and pinned prompt/tokenizer behavior.</p>
+<h3 id="q290-how-do-you-explain-llm-architecture-to-a-cto">Q290. How do you explain LLM architecture to a CTO?</h3>
+<p><strong>Answer:</strong> An LLM converts text to tokens and contextual vectors, uses stacked attention/feed-forward blocks to predict next tokens, and scales with data/compute. Dense uses all parameters; MoE activates selected experts for higher capacity with routing complexity.</p>
+<p>The total solution includes retrieval/tools, infrastructure, security, evaluation, monitoring, cost, and human controls—not just model weights.</p>
+<hr>
+<h2 id="19-rapid-transformermoe-review">19. Rapid Transformer/MoE Review</h2>
+<ul><li><strong>Causal attention:</strong> no future-token leakage.</li><li><strong>Softmax attention:</strong> relevance-weighted values.</li><li><strong>Residual:</strong> preserves and adds block update.</li><li><strong>RMSNorm:</strong> scales activations before/after blocks.</li><li><strong>RoPE:</strong> relative position through rotation.</li><li><strong>GQA:</strong> grouped K/V sharing for KV efficiency.</li><li><strong>FlashAttention:</strong> memory-efficient exact attention kernels.</li><li><strong>PagedAttention:</strong> block-based KV memory.</li><li><strong>TTFT:</strong> prompt prefill plus queue.</li><li><strong>Decode:</strong> memory/bandwidth-bound token generation.</li><li><strong>Prefill:</strong> parallel prompt processing.</li><li><strong>Dense MLP:</strong> active for every token.</li><li><strong>MoE:</strong> sparse expert routing.</li><li><strong>Router:</strong> chooses experts.</li><li><strong>Top-k:</strong> expert subset count.</li><li><strong>Capacity:</strong> expert token limit.</li><li><strong>Auxiliary loss:</strong> load balance/routing stability.</li><li><strong>All-to-all:</strong> dispatch expert tokens and collect results.</li><li><strong>Hot expert:</strong> router bottleneck.</li><li><strong>Expert collapse:</strong> few experts dominate.</li><li><strong>Shared expert:</strong> universal routed expert.</li><li><strong>Fine-grained expert:</strong> many small specialists.</li><li><strong>Model parallel:</strong> split weights across devices.</li><li><strong>Data parallel:</strong> duplicate model for throughput.</li><li><strong>Pipeline parallel:</strong> split layers across devices.</li><li><strong>Expert parallel:</strong> distribute expert modules.</li><li><strong>Quantization:</strong> fewer bits for weights/activations.</li><li><strong>Distillation:</strong> transfer teacher behavior to student.</li><li><strong>Speculative decoding:</strong> draft plus verify.</li><li><strong>Continuous batching:</strong> dynamic in-flight sequence scheduling.</li><li><strong>Prefix cache:</strong> reuse KV for repeated prompt prefixes.</li></ul></div>
+    </article>
+  </main>
+  <footer class="site-footer"><span>AakStudy</span><span>Made for focused review, on any screen.</span></footer>
+</body>
+</html>

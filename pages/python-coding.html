@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="A small Python coding example from a previous interview.">
+  <title>Interview Coding Example · AakStudy</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/index.html" aria-label="AakStudy home"><span class="brand-mark">A</span><span>AakStudy</span></a>
+    <a class="home-link" href="/index.html">All topics <span aria-hidden="true">↗</span></a>
+  </header>
+  <nav class="topic-nav" aria-label="Study topics"><a href="/pages/ds-ml-ai.html">Data, ML &amp; AI</a><a href="/pages/python.html">Python</a><a href="/pages/rag.html">RAG &amp; Graph RAG</a><a href="/pages/llm-architecture.html">LLM Architecture</a><a href="/pages/langchain.html">LangChain &amp; LangGraph</a><a href="/pages/operations.html">Deployment &amp; Ops</a><a href="/pages/interview-theory.html">Interview Theory</a><a href="/pages/interview-practical.html">Interview Practical</a><a href="/pages/work-experience.html">Work Experience</a></nav>
+  
+  <main class="reading-layout">
+    <article class="article code-article">
+      <a class="back-link" href="/index.html">← All study topics</a>
+      <p class="eyebrow">CODE EXAMPLE</p>
+      <h1>Interview Coding Example</h1>
+      <p class="article-intro">A small Python coding example from a previous interview.</p>
+      <div class="resource-row"><a class="button button-secondary" href="/previous_inteview_coding.py" download>Download Python file</a></div>
+      <div class="article-content"><pre><code class="language-python">in1=&quot;a2b5c4&quot;
+exp1=&quot;aabbbbbcccc&quot;
+out1=&quot;&quot;
+for i in range(len(in1)):
+    # BOTH WORKS
+    # if i%2==0:
+    #     out1+=in1[i]*int(in1[i+1])
+    if in1[i].isinstance(str):
+        out1+=in1[i]*int(in1[i+1])
+print(out1)</code></pre></div>
+    </article>
+  </main>
+  <footer class="site-footer"><span>AakStudy</span><span>Made for focused review, on any screen.</span></footer>
+</body>
+</html>
