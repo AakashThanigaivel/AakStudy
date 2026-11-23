@@ -69,9 +69,9 @@ DOCUMENTS = [
     {
         "id": "work-experience",
         "title": "Work Experience",
-        "description": "Your work experience study notes.",
+        "description": "Interview-ready notes for your multi-agent and Graph RAG projects.",
         "source": "Work_Expirience_Detailed.md",
-        "pdf": None,
+        "pdf": "Work_Expirience_Detailed.pdf",
     },
 ]
 
@@ -124,6 +124,7 @@ def render_markdown(source: str) -> tuple[str, list[tuple[str, str, int]]]:
     headings: list[tuple[str, str, int]] = []
     used_ids: set[str] = set()
     index = 0
+    heading_offset = 0
 
     def heading_id(title: str) -> str:
         base = slugify(title)
@@ -170,9 +171,12 @@ def render_markdown(source: str) -> tuple[str, list[tuple[str, str, int]]]:
             if level == 1 and not headings:
                 index += 1
                 continue
-            headings.append((title, anchor, level))
+            if level == 1:
+                heading_offset = 1
+            rendered_level = min(level + heading_offset, 6)
+            headings.append((title, anchor, rendered_level))
             output.append(
-                f'<h{level} id="{anchor}">{inline_markdown(title)}</h{level}>'
+                f'<h{rendered_level} id="{anchor}">{inline_markdown(title)}</h{rendered_level}>'
             )
             index += 1
             continue
@@ -352,15 +356,20 @@ def build_document(item: dict[str, str | None]) -> tuple[str, list[dict[str, str
 
     search_entries = []
     if headings:
+        section_headings = [heading for heading in headings if heading[2] > 1]
         heading_index = 0
+        first_heading = True
         source_lines = markdown.splitlines()
         for line_index, line in enumerate(source_lines):
-            match = re.match(r"^#{2,6}\s+(.+?)\s*#*\s*$", line.strip())
+            match = re.match(r"^#{1,6}\s+(.+?)\s*#*\s*$", line.strip())
             if not match:
                 continue
-            if heading_index >= len([heading for heading in headings if heading[2] > 1]):
+            if first_heading:
+                first_heading = False
+                continue
+            if heading_index >= len(section_headings):
                 break
-            label, anchor, _ = [heading for heading in headings if heading[2] > 1][heading_index]
+            label, anchor, _ = section_headings[heading_index]
             heading_index += 1
             next_heading = line_index + 1
             while next_heading < len(source_lines) and not re.match(

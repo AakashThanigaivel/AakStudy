@@ -1,0 +1,612 @@
+# Work Experience - Interview Study Guide
+
+## Overall Profile
+
+- **Role:** AI Engineer
+- **Company:** Photon
+- **Total experience:** 6 years
+- **Relevant recent experience:** Last 1.5 years
+- **Primary language:** Python
+- **Cloud and platform:** Azure, GCP, and Kubernetes
+- **Team/scale:** Use only if asked in an interview; current notes do not contain this detail.
+
+Use the following format when summarizing yourself:
+
+> “I am an AI Engineer with 6 years of experience, including recent work for the last 1.5 years on enterprise AI systems. I have worked on multi-agent orchestration and Graph RAG systems for financial-document use cases. My work has included Python development, system design, agent workflow creation, Neo4j-based knowledge graphs, vector retrieval, Azure/GCP deployments, and Kubernetes.”
+
+Do not claim a specific department, team size, number of users, or quantitative result unless you verify it.
+
+---
+
+# Project 1: Photon AI - Multi-Agent Orchestration System
+
+## Short Resume Summary
+
+> Built a custom enterprise multi-agent orchestration platform using LangGraph. A supervisor agent creates workflows dynamically by selecting and coordinating relevant sub-agents and MCP tools. The platform uses organization-level role-based access control and tracks execution through dedicated TechOps, FinOps, and AIOps operational teams.
+
+## What the Project Does
+
+The system translates a user's business request into an executable workflow:
+
+1. The user submits a request.
+2. The super-agent understands the request and available agents.
+3. It creates a workflow from the registered sub-agents.
+4. Sub-agents use tools and MCP connections to complete tasks.
+5. Agent outputs are combined into a final response or action.
+6. RBAC checks organization and user permissions.
+7. Workflow execution, tool calls, failures, latency, and cost are monitored.
+
+```text
+User
+  |
+  v
+Authenticated request
+  |
+  v
+RBAC and organization policy
+  |
+  v
+Super-agent
+  |
+  +--> Planner / workflow creator
+  |
+  +--> Sub-agent 1
+  |      |
+  |      +--> MCP / API / Python tool
+  |
+  +--> Sub-agent 2
+  |      |
+  |      +--> MCP / API / Python tool
+  |
+  v
+LangGraph state and execution logs
+  |
+  v
+Final response
+```
+
+## Super-Agent
+
+The super-agent is the orchestration and control component.
+
+Based on the project description, it should be explained as:
+
+- It receives the user's intent.
+- It determines which registered agents are relevant.
+- It creates an ordered workflow.
+- It passes only the information and tools each sub-agent is allowed to use.
+- It combines sub-agent results.
+- It can retry or change execution based on workflow state.
+
+The exact implementation of planning, routing, retries, and workflow generation was not recorded. Before using these details in an interview, verify what the system actually does.
+
+## Sub-Agents and MCP
+
+Sub-agents perform the specialized work. MCP is used as a standard tool interface for exposing resources and actions outside the agent.
+
+For a simple interview answer:
+
+> “Each sub-agent is responsible for a specific capability. It does not directly control the complete process. It receives a task, calls the tools available to it through MCP or application APIs, validates the result, and returns structured output to the orchestrator.”
+
+Python and APIs were used. Do not invent specific Python frameworks, MCP server names, or API vendors unless you remember them.
+
+## LangGraph
+
+The system was custom-built on LangGraph.
+
+Use this explanation:
+
+> “LangGraph is used to represent the workflow as a stateful graph. Nodes perform planning or agent/tool execution, and edges determine the next step. Shared state carries the original request, intermediate results, workflow status, and final output.”
+
+In LangGraph, you should be able to discuss:
+
+- Nodes
+- Edges
+- Conditional routing
+- State
+- Checkpointing
+- Reducers
+- Tool nodes
+- Interrupts or human approval
+- Retry and loop prevention
+- Parallel and sequential execution
+
+Only describe features you know were implemented.
+
+## Dynamic Workflow Creation
+
+When an organization registers agents, the super-agent can select them to create a workflow.
+
+Example:
+
+```text
+Available agents:
+- Market research agent
+- Data analysis agent
+- Report generation agent
+- Approval agent
+```
+
+A user request such as “Analyze this information and prepare a report” could create:
+
+```text
+Data analysis -> Report generation -> Approval
+```
+
+A more complex request could run some agents in parallel and merge their results.
+
+## RBAC
+
+The project description says the platform has organization-level RBAC.
+
+A safe explanation is:
+
+> “Access control limits which agents and tools a user or organization can access. The orchestrator is not allowed to call a tool merely because it is available in the registry. It must also pass the application's authorization checks.”
+
+Do not claim role names, token implementation, policy engine, row-level rules, or tenant model if these are not confirmed.
+
+## State and Observability
+
+LangGraph is used for workflow and execution state.
+
+The project has three dedicated operational areas:
+
+- **TechOps:** technical availability and system reliability
+- **FinOps:** cost, usage, and budget-related monitoring
+- **AIOps:** agent behavior, model/tool failures, performance, and operational intelligence
+
+A strong answer can say:
+
+> “Execution must be logged at workflow, agent, and tool levels. This makes it possible to inspect why a workflow chose a particular agent, where it failed, how long it took, and what resources or model calls were used.”
+
+Before an interview, prepare an example log containing:
+
+- Request ID
+- Organization ID
+- User or service identity
+- Workflow ID
+- Agent name
+- Tool name
+- Start and end time
+- Status
+- Error code
+- Token usage
+- Cost
+- Trace or correlation ID
+
+## Typical Questions
+
+### Why use a super-agent?
+
+> A super-agent separates workflow planning from specialized execution. It allows one request to use the right group of domain-specific agents without hardcoding every possible sequence.
+
+### What is the difference between agents and tools?
+
+> An agent decides and reasons about a task. A tool performs a deterministic action, such as calling an API or running Python code. MCP can expose those tools to sub-agents through a standard interface.
+
+### How are workflows prevented from becoming infinite loops?
+
+> Use maximum steps, execution timeouts, visited-agent checks, state validation, termination conditions, and human approval for risky steps.
+
+### How do you avoid tools using excessive privileges?
+
+> Apply RBAC outside the model, use the least-privilege principle, validate tool arguments, approve risky actions, and use audited service identities.
+
+### How do you handle failures?
+
+> A sub-agent should return a structured success or failure result. The orchestrator can retry transient failures, use fallback tools or agents, stop safely, or return an actionable error.
+
+### How do you combine outputs?
+
+> A workflow should pass typed intermediate results into a shared state schema. The final agent or orchestrator validates and combines these results rather than assuming raw text is reliable.
+
+### How does MCP help?
+
+> MCP gives agents a standardized way to discover and call tools and data sources. It can reduce direct integration code, although authentication, authorization, schemas, and monitoring are still required.
+
+### What is TechOps, FinOps, and AIOps in this system?
+
+> TechOps monitors technical health and infrastructure. FinOps tracks spend and resource efficiency. AIOps monitors AI behavior, including agent selection, tool failures, latency, quality, and cost. They complement rather than replace each other.
+
+## STAR Example
+
+**Situation:** Organizations use multiple AI capabilities but need a controlled way to combine them.
+
+**Task:** Build an orchestration layer that creates and executes workflows while respecting user and organization access.
+
+**Action:** Use a LangGraph-based super-agent to plan workflows, registered sub-agents to perform specialized tasks, MCP/tools for execution, shared state for intermediate results, and operational logging.
+
+**Result:** The platform can connect agents and dynamically create workflows. Add a real measured result here only if available.
+
+---
+
+# Project 2: Secret - Graph RAG for Financial Documents
+
+## Short Resume Summary
+
+> Worked on a Graph RAG system for financial documents using Neo4j and vector retrieval with FAISS. Documents are represented and queried with graph relationships so retrieval can use connected information rather than isolated text chunks. The project uses document ingestion from S3 and a custom DSS client tool.
+
+Do not say “level adjusted” is implemented without an exact definition. Ask or recall:
+
+- Was it parent-to-child document hierarchy?
+- Were documents normalized at an entity or reporting level?
+- Did it mean consolidated versus subsidiary financial values?
+- Did it mean document sections at different detail levels?
+- Did it mean permissions at document levels?
+
+## Problem
+
+Financial users often need answers that combine:
+
+- Multiple reports
+- Related companies or entities
+- Fiscal periods
+- Sections
+- Figures
+- Cross-references
+- Supporting definitions or policies
+
+A normal vector-only RAG system may find semantically similar text but miss linked evidence. A graph helps preserve relationships between documents and entities.
+
+## What Graph RAG Means
+
+Graph RAG combines:
+
+1. A graph of entities and relationships.
+2. Vector search for semantic text retrieval.
+3. Graph traversal for connected evidence.
+4. An LLM to produce the grounded answer.
+
+```text
+Financial documents
+        |
+        v
+S3 / DSS ingestion
+        |
+        v
+Parsing and extraction
+        |
+        v
+Neo4j graph + FAISS/Neo4j vectors
+        |
+        v
+Question
+        |
+        v
+Entity extraction + vector search + graph traversal
+        |
+        v
+Relevant evidence and citations
+        |
+        v
+Grounded response
+```
+
+## Confirmed Technology
+
+- **Python:** primary implementation language
+- **Neo4j:** graph database
+- **FAISS:** vector retrieval
+- **S3:** document source
+- **DSS:** custom client tool used for document access or processing
+- **Deployment:** Azure and GCP
+- **Orchestration:** Kubernetes
+- **Vector implementation:** FAISS and Neo4j vector capability were both mentioned
+
+The exact parser, embedding model, chunk size, graph node types, relationship types, and evaluation process were not supplied.
+
+## Suggested Graph Model
+
+Use the following only as a design example unless these exact types exist:
+
+```text
+(:Document)
+(:Section)
+(:Company)
+(:FiscalPeriod)
+(:FinancialMetric)
+(:Claim)
+(:Source)
+```
+
+Possible relationships:
+
+```text
+(Document)-[:CONTAINS]->(Section)
+(Section)-[:REFERENCES]->(Section)
+(Document)-[:BELONGS_TO]->(Company)
+(Document)-[:REPORTS_FOR]->(FiscalPeriod)
+(Section)-[:MENTIONS]->(FinancialMetric)
+(FinancialMetric)-[:HAS_VALUE_AT]->(FiscalPeriod)
+```
+
+Do not claim these names or properties as implemented. They are a useful way to explain graph modeling.
+
+## Level Adjustment
+
+The project name and short description mention level adjustment, but no implementation detail was provided.
+
+Possible meanings:
+
+- Traversing a document hierarchy from summary to detail.
+- Moving between consolidated and subsidiary levels.
+- Adjusting retrieval depth for top-level, section-level, or line-item-level information.
+- Applying organization/document authorization levels.
+
+When asked, answer with the known fact that linked documents use level-adjusted retrieval, but ask for the exact meaning if the interviewer asks for details. Never invent the level algorithm.
+
+You can ask to clarify in the same sentence:
+
+> “We handled the relationships according to document level. I would need to verify whether you mean the hierarchy logic or the final implementation details.”
+
+A stronger answer is prepared once you recall:
+
+- whether each level is stored in Neo4j
+- whether graph traversal depth differs by level
+- how a parent, child, or peer document is selected
+- whether values are aggregated or adjusted
+- whether level determines permissions
+
+## Vector Search with FAISS
+
+FAISS may be used to find document chunks that are textually or semantically close to a query.
+
+Typical flow:
+
+1. Extract text.
+2. Split text into chunks.
+3. Generate embeddings.
+4. Store vectors in FAISS or retrieve through FAISS indexes.
+5. Search for the query embedding.
+6. Use metadata such as document ID, level, date, or organization to filter results.
+7. Combine vector results with Neo4j evidence.
+8. Rank and return a grounded context.
+
+If both FAISS and Neo4j vectors are used, distinguish their roles:
+
+- FAISS: local or application vector index
+- Neo4j vector: storing or querying vectors near graph entities
+
+Do not claim a hybrid implementation until confirmed.
+
+## Ingestion
+
+The confirmed source is S3 and a custom DSS client tool.
+
+Possible flow:
+
+```text
+Document arrives in S3
+  |
+  v
+DSS client retrieves or stages the document
+  |
+  v
+Document parser / OCR
+  |
+  v
+Text, tables, sections, and metadata extraction
+  |
+  v
+Entity and relationship extraction
+  |
+  v
+Neo4j graph update
+  |
+  v
+Embedding generation
+  |
+  v
+FAISS/Neo4j vector index update
+```
+
+The exact parser and extraction model were not supplied.
+
+## Graph Retrieval Example
+
+Example natural-language question:
+
+> “How did the company's revenue change from the previous year, and which section supports it?”
+
+A safe conceptual flow is:
+
+1. Detect the company and time period.
+2. Search vector indexes for relevant revenue text.
+3. Find matching document and section nodes in Neo4j.
+4. Traverse relationships for prior-year data and cross-references.
+5. Rank evidence.
+6. Return retrieved values with document, section, and page-level citations.
+
+This example must be adapted to the actual graph model.
+
+## Difference Between Graph RAG and Vector RAG
+
+| Vector RAG | Graph RAG |
+|---|---|
+| Finds text with similar meaning | Finds text plus linked entities and relationships |
+| Works well for broad semantic search | Works well for multi-hop and hierarchical questions |
+| May miss relationship context | Preserves references and document structure |
+| Simple to implement | More complex to extract and maintain |
+
+For exact financial calculations, the graph should not be the only source. SQL, structured tables, or validated calculation functions should perform aggregation.
+
+## Evaluation
+
+No evaluation metrics were supplied. Before interviews, prepare numbers for:
+
+- Retrieval precision
+- Retrieval recall
+- Answer correctness
+- Grounding/citation accuracy
+- Average and P95 latency
+- Number of documents
+- Number of graph nodes and relationships
+- Monthly or daily query volume
+- Supported concurrent users
+
+If no metrics exist, say:
+
+> “We used functional and human review rather than production-scale benchmark metrics.”
+
+Do not say an accuracy percentage you cannot verify.
+
+## Security
+
+Financial documents require:
+
+- Tenant and organization isolation
+- Role-based access
+- Document-level authorization
+- Encryption in transit and at rest
+- Audit logs
+- Secret management
+- Safe extraction and LLM prompts
+- Protection against prompt injection
+- Data retention and deletion policies
+
+Only discuss controls that were actually implemented.
+
+---
+
+# Common Graph RAG Interview Questions
+
+## Why did you use Graph RAG?
+
+> Vector search found relevant text, but financial questions often require connected entities, documents, periods, and references. Neo4j preserved those relationships and allowed retrieval beyond isolated text chunks.
+
+## What is the graph schema?
+
+Answer only after checking the real Neo4j schema. A placeholder answer:
+
+> “The exact entity and relationship names need to be verified, but the graph represented financial documents and their connected information. Retrieval used document, section, entity, and relationship context.”
+
+## How did you extract relationships?
+
+> “I would explain the actual parser and LLM extraction flow. The document ingestion pipeline classified content, extracted relevant entities and relationships, and wrote them into Neo4j.”
+
+Do not claim a specific LLM or prompt implementation without confirmation.
+
+## How did you chunk documents?
+
+You can discuss the options:
+
+- fixed chunks
+- section-aware chunks
+- table-aware chunks
+- paragraph chunks
+- page-level chunks
+- overlap
+
+Do not claim a method unless it is verified.
+
+## How did you combine FAISS and Neo4j?
+
+A strong general explanation:
+
+> “FAISS was used for semantic candidate retrieval. Neo4j was used to identify the corresponding nodes and traverse relationships for supporting and linked evidence. Retrieved evidence was ranked, deduplicated, and provided to the LLM with source references.”
+
+## How did you prevent hallucinations?
+
+- Retrieve evidence before generation
+- Include source metadata
+- Use structured prompts
+- Require citations
+- Reject unsupported values
+- Use deterministic calculations for numbers
+- Validate generated entities and relationships
+- Show uncertainty when evidence is missing
+
+## How did you update the graph?
+
+You should explain:
+
+- document unique ID
+- ingestion status
+- duplicate handling
+- delete or replacement behavior
+- versioning
+- transaction updates
+- re-indexing
+- graph and vector consistency
+
+Do not claim implementation details until verified.
+
+## How did you scale retrieval?
+
+Discuss only confirmed components:
+
+- S3 for document storage
+- Neo4j for graph storage
+- FAISS for vector search
+- Kubernetes for deployment
+- Azure/GCP infrastructure
+
+Then explain the typical scaling techniques:
+
+- indexed graph properties
+- indexed vector search
+- metadata filtering
+- caching
+- batch ingestion
+- asynchronous processing
+- horizontal service scaling
+
+## How did you handle interlinked documents?
+
+> “Interlinked documents are represented through graph relationships instead of being treated as independent chunks. Traversal retrieves references and supporting content related to the requested entity or document.”
+
+Follow with a concrete but noninvented example once you define “level.”
+
+---
+
+# Detailed Architecture Checklist
+
+Before an interview, fill in each item only with information you can defend:
+
+## Multi-Agent Project
+
+- [ ] Exact project name
+- [ ] User request and business value
+- [ ] Agent names
+- [ ] Super-agent responsibilities
+- [ ] Sub-agent responsibilities
+- [ ] Available tools
+- [ ] MCP server names
+- [ ] Exact LangGraph implementation
+- [ ] State fields
+- [ ] Workflow examples
+- [ ] Error handling
+- [ ] RBAC roles and rules
+- [ ] Authentication method
+- [ ] Logs and metrics
+- [ ] Deployment method
+- [ ] Quantified result
+
+## Graph RAG Project
+
+- [ ] Exact product name
+- [ ] Financial document formats
+- [ ] Document ingestion frequency
+- [ ] Parser/OCR method
+- [ ] Exact Neo4j node types
+- [ ] Exact Neo4j relationship types
+- [ ] Meaning of level adjustment
+- [ ] Hierarchy or adjustment algorithm
+- [ ] Entity extraction method
+- [ ] Embedding model
+- [ ] Chunking method
+- [ ] Vector store architecture
+- [ ] Retrieval algorithm
+- [ ] Cypher or graph traversal logic
+- [ ] Reranking method
+- [ ] Exact evaluation metrics
+- [ ] Known failures and improvements
+- [ ] Quantified impact
+
+---
+
+# Strong 60-Second Project Introduction
+
+> “Over the last 1.5 years, I have worked on two enterprise AI systems. The first is Photon AI, a custom LangGraph-based multi-agent platform where a super-agent creates workflows using registered sub-agents, MCP tools, Python services, and APIs. It includes organization-level access control and operational monitoring across TechOps, FinOps, and AIOps.
+>
+> The second is a Graph RAG system for financial documents. We used S3 and a custom DSS client for ingestion, Neo4j for document relationships, and FAISS and vector search for semantic retrieval. The system combines graph traversal with relevant vector results to answer questions over interlinked financial documents. I have been responsible across design and implementation areas and use Python with Azure/GCP and Kubernetes.”

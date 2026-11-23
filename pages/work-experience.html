@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f4">
-  <meta name="description" content="Your work experience study notes.">
-  <title>Work Experience · AakStudy</title>
+  <meta name="description" content="Interview-ready notes for your multi-agent and Graph RAG projects.">
+  <title>Work Experience - Interview Study Guide · AakStudy</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
 </head>
@@ -17,14 +17,271 @@
   <nav class="topic-nav" aria-label="Study topics"><a href="/pages/ds-ml-ai.html">Data, ML &amp; AI</a><a href="/pages/python.html">Python</a><a href="/pages/rag.html">RAG &amp; Graph RAG</a><a href="/pages/llm-architecture.html">LLM Architecture</a><a href="/pages/langchain.html">LangChain &amp; LangGraph</a><a href="/pages/operations.html">Deployment &amp; Ops</a><a href="/pages/interview-theory.html">Interview Theory</a><a href="/pages/interview-practical.html">Interview Practical</a><a href="/pages/work-experience.html" aria-current="page">Work Experience</a></nav>
   
   <main class="reading-layout">
-    
+    <aside class="toc"><p class="eyebrow">ON THIS PAGE</p><a class="toc-level-2" href="#overall-profile">Overall Profile</a><a class="toc-level-2" href="#project-1-photon-ai-multi-agent-orchestration-system">Project 1: Photon AI - Multi-Agent Orchestration System</a><a class="toc-level-3" href="#short-resume-summary">Short Resume Summary</a><a class="toc-level-3" href="#what-the-project-does">What the Project Does</a><a class="toc-level-3" href="#super-agent">Super-Agent</a><a class="toc-level-3" href="#sub-agents-and-mcp">Sub-Agents and MCP</a><a class="toc-level-3" href="#langgraph">LangGraph</a><a class="toc-level-3" href="#dynamic-workflow-creation">Dynamic Workflow Creation</a><a class="toc-level-3" href="#rbac">RBAC</a><a class="toc-level-3" href="#state-and-observability">State and Observability</a><a class="toc-level-3" href="#typical-questions">Typical Questions</a><a class="toc-level-3" href="#why-use-a-super-agent">Why use a super-agent?</a><a class="toc-level-3" href="#what-is-the-difference-between-agents-and-tools">What is the difference between agents and tools?</a><a class="toc-level-3" href="#how-are-workflows-prevented-from-becoming-infinite-loops">How are workflows prevented from becoming infinite loops?</a><a class="toc-level-3" href="#how-do-you-avoid-tools-using-excessive-privileges">How do you avoid tools using excessive privileges?</a><a class="toc-level-3" href="#how-do-you-handle-failures">How do you handle failures?</a><a class="toc-level-3" href="#how-do-you-combine-outputs">How do you combine outputs?</a><a class="toc-level-3" href="#how-does-mcp-help">How does MCP help?</a><a class="toc-level-3" href="#what-is-techops-finops-and-aiops-in-this-system">What is TechOps, FinOps, and AIOps in this system?</a><a class="toc-level-3" href="#star-example">STAR Example</a><a class="toc-level-2" href="#project-2-secret-graph-rag-for-financial-documents">Project 2: Secret - Graph RAG for Financial Documents</a><a class="toc-level-3" href="#short-resume-summary-2">Short Resume Summary</a><a class="toc-level-3" href="#problem">Problem</a><a class="toc-level-3" href="#what-graph-rag-means">What Graph RAG Means</a><a class="toc-level-3" href="#confirmed-technology">Confirmed Technology</a><a class="toc-level-3" href="#suggested-graph-model">Suggested Graph Model</a><a class="toc-level-3" href="#level-adjustment">Level Adjustment</a><a class="toc-level-3" href="#vector-search-with-faiss">Vector Search with FAISS</a><a class="toc-level-3" href="#ingestion">Ingestion</a><a class="toc-level-3" href="#graph-retrieval-example">Graph Retrieval Example</a><a class="toc-level-3" href="#difference-between-graph-rag-and-vector-rag">Difference Between Graph RAG and Vector RAG</a><a class="toc-level-3" href="#evaluation">Evaluation</a><a class="toc-level-3" href="#security">Security</a><a class="toc-level-2" href="#common-graph-rag-interview-questions">Common Graph RAG Interview Questions</a><a class="toc-level-3" href="#why-did-you-use-graph-rag">Why did you use Graph RAG?</a><a class="toc-level-3" href="#what-is-the-graph-schema">What is the graph schema?</a><a class="toc-level-3" href="#how-did-you-extract-relationships">How did you extract relationships?</a><a class="toc-level-3" href="#how-did-you-chunk-documents">How did you chunk documents?</a><a class="toc-level-3" href="#how-did-you-combine-faiss-and-neo4j">How did you combine FAISS and Neo4j?</a><a class="toc-level-3" href="#how-did-you-prevent-hallucinations">How did you prevent hallucinations?</a><a class="toc-level-3" href="#how-did-you-update-the-graph">How did you update the graph?</a><a class="toc-level-3" href="#how-did-you-scale-retrieval">How did you scale retrieval?</a><a class="toc-level-3" href="#how-did-you-handle-interlinked-documents">How did you handle interlinked documents?</a><a class="toc-level-2" href="#detailed-architecture-checklist">Detailed Architecture Checklist</a><a class="toc-level-3" href="#multi-agent-project">Multi-Agent Project</a><a class="toc-level-3" href="#graph-rag-project">Graph RAG Project</a><a class="toc-level-2" href="#strong-60-second-project-introduction">Strong 60-Second Project Introduction</a></aside>
     <article class="article">
       <a class="back-link" href="/index.html">← All study topics</a>
       <p class="eyebrow">STUDY GUIDE</p>
-      <h1>Work Experience</h1>
-      <p class="article-intro">Your work experience study notes.</p>
-      <div class="resource-row"><a class="button button-secondary" href="/Work_Expirience_Detailed.md" download>Download Markdown</a></div>
-      <div class="article-content"><div class="empty-note"><strong>Notes not added yet.</strong><p>The source file <code>Work_Expirience_Detailed.md</code> is currently empty. Add your notes there and run <code>python build_site.py</code> to refresh this page.</p></div></div>
+      <h1>Work Experience - Interview Study Guide</h1>
+      <p class="article-intro">Interview-ready notes for your multi-agent and Graph RAG projects.</p>
+      <div class="resource-row"><a class="button button-primary" href="/Work_Expirience_Detailed.pdf" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a><a class="button button-secondary" href="/Work_Expirience_Detailed.md" download>Download Markdown</a></div>
+      <div class="article-content"><h2 id="overall-profile">Overall Profile</h2>
+<ul><li><strong>Role:</strong> AI Engineer</li><li><strong>Company:</strong> Photon</li><li><strong>Total experience:</strong> 6 years</li><li><strong>Relevant recent experience:</strong> Last 1.5 years</li><li><strong>Primary language:</strong> Python</li><li><strong>Cloud and platform:</strong> Azure, GCP, and Kubernetes</li><li><strong>Team/scale:</strong> Use only if asked in an interview; current notes do not contain this detail.</li></ul>
+<p>Use the following format when summarizing yourself:</p>
+<blockquote><p>“I am an AI Engineer with 6 years of experience, including recent work for the last 1.5 years on enterprise AI systems. I have worked on multi-agent orchestration and Graph RAG systems for financial-document use cases. My work has included Python development, system design, agent workflow creation, Neo4j-based knowledge graphs, vector retrieval, Azure/GCP deployments, and Kubernetes.”</p></blockquote>
+<p>Do not claim a specific department, team size, number of users, or quantitative result unless you verify it.</p>
+<hr>
+<h2 id="project-1-photon-ai-multi-agent-orchestration-system">Project 1: Photon AI - Multi-Agent Orchestration System</h2>
+<h3 id="short-resume-summary">Short Resume Summary</h3>
+<blockquote><p>Built a custom enterprise multi-agent orchestration platform using LangGraph. A supervisor agent creates workflows dynamically by selecting and coordinating relevant sub-agents and MCP tools. The platform uses organization-level role-based access control and tracks execution through dedicated TechOps, FinOps, and AIOps operational teams.</p></blockquote>
+<h3 id="what-the-project-does">What the Project Does</h3>
+<p>The system translates a user&#x27;s business request into an executable workflow:</p>
+<ol><li>The user submits a request.</li><li>The super-agent understands the request and available agents.</li><li>It creates a workflow from the registered sub-agents.</li><li>Sub-agents use tools and MCP connections to complete tasks.</li><li>Agent outputs are combined into a final response or action.</li><li>RBAC checks organization and user permissions.</li><li>Workflow execution, tool calls, failures, latency, and cost are monitored.</li></ol>
+<pre><code class="language-text">User
+  |
+  v
+Authenticated request
+  |
+  v
+RBAC and organization policy
+  |
+  v
+Super-agent
+  |
+  +--&gt; Planner / workflow creator
+  |
+  +--&gt; Sub-agent 1
+  |      |
+  |      +--&gt; MCP / API / Python tool
+  |
+  +--&gt; Sub-agent 2
+  |      |
+  |      +--&gt; MCP / API / Python tool
+  |
+  v
+LangGraph state and execution logs
+  |
+  v
+Final response</code></pre>
+<h3 id="super-agent">Super-Agent</h3>
+<p>The super-agent is the orchestration and control component.</p>
+<p>Based on the project description, it should be explained as:</p>
+<ul><li>It receives the user&#x27;s intent.</li><li>It determines which registered agents are relevant.</li><li>It creates an ordered workflow.</li><li>It passes only the information and tools each sub-agent is allowed to use.</li><li>It combines sub-agent results.</li><li>It can retry or change execution based on workflow state.</li></ul>
+<p>The exact implementation of planning, routing, retries, and workflow generation was not recorded. Before using these details in an interview, verify what the system actually does.</p>
+<h3 id="sub-agents-and-mcp">Sub-Agents and MCP</h3>
+<p>Sub-agents perform the specialized work. MCP is used as a standard tool interface for exposing resources and actions outside the agent.</p>
+<p>For a simple interview answer:</p>
+<blockquote><p>“Each sub-agent is responsible for a specific capability. It does not directly control the complete process. It receives a task, calls the tools available to it through MCP or application APIs, validates the result, and returns structured output to the orchestrator.”</p></blockquote>
+<p>Python and APIs were used. Do not invent specific Python frameworks, MCP server names, or API vendors unless you remember them.</p>
+<h3 id="langgraph">LangGraph</h3>
+<p>The system was custom-built on LangGraph.</p>
+<p>Use this explanation:</p>
+<blockquote><p>“LangGraph is used to represent the workflow as a stateful graph. Nodes perform planning or agent/tool execution, and edges determine the next step. Shared state carries the original request, intermediate results, workflow status, and final output.”</p></blockquote>
+<p>In LangGraph, you should be able to discuss:</p>
+<ul><li>Nodes</li><li>Edges</li><li>Conditional routing</li><li>State</li><li>Checkpointing</li><li>Reducers</li><li>Tool nodes</li><li>Interrupts or human approval</li><li>Retry and loop prevention</li><li>Parallel and sequential execution</li></ul>
+<p>Only describe features you know were implemented.</p>
+<h3 id="dynamic-workflow-creation">Dynamic Workflow Creation</h3>
+<p>When an organization registers agents, the super-agent can select them to create a workflow.</p>
+<p>Example:</p>
+<pre><code class="language-text">Available agents:
+- Market research agent
+- Data analysis agent
+- Report generation agent
+- Approval agent</code></pre>
+<p>A user request such as “Analyze this information and prepare a report” could create:</p>
+<pre><code class="language-text">Data analysis -&gt; Report generation -&gt; Approval</code></pre>
+<p>A more complex request could run some agents in parallel and merge their results.</p>
+<h3 id="rbac">RBAC</h3>
+<p>The project description says the platform has organization-level RBAC.</p>
+<p>A safe explanation is:</p>
+<blockquote><p>“Access control limits which agents and tools a user or organization can access. The orchestrator is not allowed to call a tool merely because it is available in the registry. It must also pass the application&#x27;s authorization checks.”</p></blockquote>
+<p>Do not claim role names, token implementation, policy engine, row-level rules, or tenant model if these are not confirmed.</p>
+<h3 id="state-and-observability">State and Observability</h3>
+<p>LangGraph is used for workflow and execution state.</p>
+<p>The project has three dedicated operational areas:</p>
+<ul><li><strong>TechOps:</strong> technical availability and system reliability</li><li><strong>FinOps:</strong> cost, usage, and budget-related monitoring</li><li><strong>AIOps:</strong> agent behavior, model/tool failures, performance, and operational intelligence</li></ul>
+<p>A strong answer can say:</p>
+<blockquote><p>“Execution must be logged at workflow, agent, and tool levels. This makes it possible to inspect why a workflow chose a particular agent, where it failed, how long it took, and what resources or model calls were used.”</p></blockquote>
+<p>Before an interview, prepare an example log containing:</p>
+<ul><li>Request ID</li><li>Organization ID</li><li>User or service identity</li><li>Workflow ID</li><li>Agent name</li><li>Tool name</li><li>Start and end time</li><li>Status</li><li>Error code</li><li>Token usage</li><li>Cost</li><li>Trace or correlation ID</li></ul>
+<h3 id="typical-questions">Typical Questions</h3>
+<h4 id="why-use-a-super-agent">Why use a super-agent?</h4>
+<blockquote><p>A super-agent separates workflow planning from specialized execution. It allows one request to use the right group of domain-specific agents without hardcoding every possible sequence.</p></blockquote>
+<h4 id="what-is-the-difference-between-agents-and-tools">What is the difference between agents and tools?</h4>
+<blockquote><p>An agent decides and reasons about a task. A tool performs a deterministic action, such as calling an API or running Python code. MCP can expose those tools to sub-agents through a standard interface.</p></blockquote>
+<h4 id="how-are-workflows-prevented-from-becoming-infinite-loops">How are workflows prevented from becoming infinite loops?</h4>
+<blockquote><p>Use maximum steps, execution timeouts, visited-agent checks, state validation, termination conditions, and human approval for risky steps.</p></blockquote>
+<h4 id="how-do-you-avoid-tools-using-excessive-privileges">How do you avoid tools using excessive privileges?</h4>
+<blockquote><p>Apply RBAC outside the model, use the least-privilege principle, validate tool arguments, approve risky actions, and use audited service identities.</p></blockquote>
+<h4 id="how-do-you-handle-failures">How do you handle failures?</h4>
+<blockquote><p>A sub-agent should return a structured success or failure result. The orchestrator can retry transient failures, use fallback tools or agents, stop safely, or return an actionable error.</p></blockquote>
+<h4 id="how-do-you-combine-outputs">How do you combine outputs?</h4>
+<blockquote><p>A workflow should pass typed intermediate results into a shared state schema. The final agent or orchestrator validates and combines these results rather than assuming raw text is reliable.</p></blockquote>
+<h4 id="how-does-mcp-help">How does MCP help?</h4>
+<blockquote><p>MCP gives agents a standardized way to discover and call tools and data sources. It can reduce direct integration code, although authentication, authorization, schemas, and monitoring are still required.</p></blockquote>
+<h4 id="what-is-techops-finops-and-aiops-in-this-system">What is TechOps, FinOps, and AIOps in this system?</h4>
+<blockquote><p>TechOps monitors technical health and infrastructure. FinOps tracks spend and resource efficiency. AIOps monitors AI behavior, including agent selection, tool failures, latency, quality, and cost. They complement rather than replace each other.</p></blockquote>
+<h3 id="star-example">STAR Example</h3>
+<p><strong>Situation:</strong> Organizations use multiple AI capabilities but need a controlled way to combine them.</p>
+<p><strong>Task:</strong> Build an orchestration layer that creates and executes workflows while respecting user and organization access.</p>
+<p><strong>Action:</strong> Use a LangGraph-based super-agent to plan workflows, registered sub-agents to perform specialized tasks, MCP/tools for execution, shared state for intermediate results, and operational logging.</p>
+<p><strong>Result:</strong> The platform can connect agents and dynamically create workflows. Add a real measured result here only if available.</p>
+<hr>
+<h2 id="project-2-secret-graph-rag-for-financial-documents">Project 2: Secret - Graph RAG for Financial Documents</h2>
+<h3 id="short-resume-summary-2">Short Resume Summary</h3>
+<blockquote><p>Worked on a Graph RAG system for financial documents using Neo4j and vector retrieval with FAISS. Documents are represented and queried with graph relationships so retrieval can use connected information rather than isolated text chunks. The project uses document ingestion from S3 and a custom DSS client tool.</p></blockquote>
+<p>Do not say “level adjusted” is implemented without an exact definition. Ask or recall:</p>
+<ul><li>Was it parent-to-child document hierarchy?</li><li>Were documents normalized at an entity or reporting level?</li><li>Did it mean consolidated versus subsidiary financial values?</li><li>Did it mean document sections at different detail levels?</li><li>Did it mean permissions at document levels?</li></ul>
+<h3 id="problem">Problem</h3>
+<p>Financial users often need answers that combine:</p>
+<ul><li>Multiple reports</li><li>Related companies or entities</li><li>Fiscal periods</li><li>Sections</li><li>Figures</li><li>Cross-references</li><li>Supporting definitions or policies</li></ul>
+<p>A normal vector-only RAG system may find semantically similar text but miss linked evidence. A graph helps preserve relationships between documents and entities.</p>
+<h3 id="what-graph-rag-means">What Graph RAG Means</h3>
+<p>Graph RAG combines:</p>
+<ol><li>A graph of entities and relationships.</li><li>Vector search for semantic text retrieval.</li><li>Graph traversal for connected evidence.</li><li>An LLM to produce the grounded answer.</li></ol>
+<pre><code class="language-text">Financial documents
+        |
+        v
+S3 / DSS ingestion
+        |
+        v
+Parsing and extraction
+        |
+        v
+Neo4j graph + FAISS/Neo4j vectors
+        |
+        v
+Question
+        |
+        v
+Entity extraction + vector search + graph traversal
+        |
+        v
+Relevant evidence and citations
+        |
+        v
+Grounded response</code></pre>
+<h3 id="confirmed-technology">Confirmed Technology</h3>
+<ul><li><strong>Python:</strong> primary implementation language</li><li><strong>Neo4j:</strong> graph database</li><li><strong>FAISS:</strong> vector retrieval</li><li><strong>S3:</strong> document source</li><li><strong>DSS:</strong> custom client tool used for document access or processing</li><li><strong>Deployment:</strong> Azure and GCP</li><li><strong>Orchestration:</strong> Kubernetes</li><li><strong>Vector implementation:</strong> FAISS and Neo4j vector capability were both mentioned</li></ul>
+<p>The exact parser, embedding model, chunk size, graph node types, relationship types, and evaluation process were not supplied.</p>
+<h3 id="suggested-graph-model">Suggested Graph Model</h3>
+<p>Use the following only as a design example unless these exact types exist:</p>
+<pre><code class="language-text">(:Document)
+(:Section)
+(:Company)
+(:FiscalPeriod)
+(:FinancialMetric)
+(:Claim)
+(:Source)</code></pre>
+<p>Possible relationships:</p>
+<pre><code class="language-text">(Document)-[:CONTAINS]-&gt;(Section)
+(Section)-[:REFERENCES]-&gt;(Section)
+(Document)-[:BELONGS_TO]-&gt;(Company)
+(Document)-[:REPORTS_FOR]-&gt;(FiscalPeriod)
+(Section)-[:MENTIONS]-&gt;(FinancialMetric)
+(FinancialMetric)-[:HAS_VALUE_AT]-&gt;(FiscalPeriod)</code></pre>
+<p>Do not claim these names or properties as implemented. They are a useful way to explain graph modeling.</p>
+<h3 id="level-adjustment">Level Adjustment</h3>
+<p>The project name and short description mention level adjustment, but no implementation detail was provided.</p>
+<p>Possible meanings:</p>
+<ul><li>Traversing a document hierarchy from summary to detail.</li><li>Moving between consolidated and subsidiary levels.</li><li>Adjusting retrieval depth for top-level, section-level, or line-item-level information.</li><li>Applying organization/document authorization levels.</li></ul>
+<p>When asked, answer with the known fact that linked documents use level-adjusted retrieval, but ask for the exact meaning if the interviewer asks for details. Never invent the level algorithm.</p>
+<p>You can ask to clarify in the same sentence:</p>
+<blockquote><p>“We handled the relationships according to document level. I would need to verify whether you mean the hierarchy logic or the final implementation details.”</p></blockquote>
+<p>A stronger answer is prepared once you recall:</p>
+<ul><li>whether each level is stored in Neo4j</li><li>whether graph traversal depth differs by level</li><li>how a parent, child, or peer document is selected</li><li>whether values are aggregated or adjusted</li><li>whether level determines permissions</li></ul>
+<h3 id="vector-search-with-faiss">Vector Search with FAISS</h3>
+<p>FAISS may be used to find document chunks that are textually or semantically close to a query.</p>
+<p>Typical flow:</p>
+<ol><li>Extract text.</li><li>Split text into chunks.</li><li>Generate embeddings.</li><li>Store vectors in FAISS or retrieve through FAISS indexes.</li><li>Search for the query embedding.</li><li>Use metadata such as document ID, level, date, or organization to filter results.</li><li>Combine vector results with Neo4j evidence.</li><li>Rank and return a grounded context.</li></ol>
+<p>If both FAISS and Neo4j vectors are used, distinguish their roles:</p>
+<ul><li>FAISS: local or application vector index</li><li>Neo4j vector: storing or querying vectors near graph entities</li></ul>
+<p>Do not claim a hybrid implementation until confirmed.</p>
+<h3 id="ingestion">Ingestion</h3>
+<p>The confirmed source is S3 and a custom DSS client tool.</p>
+<p>Possible flow:</p>
+<pre><code class="language-text">Document arrives in S3
+  |
+  v
+DSS client retrieves or stages the document
+  |
+  v
+Document parser / OCR
+  |
+  v
+Text, tables, sections, and metadata extraction
+  |
+  v
+Entity and relationship extraction
+  |
+  v
+Neo4j graph update
+  |
+  v
+Embedding generation
+  |
+  v
+FAISS/Neo4j vector index update</code></pre>
+<p>The exact parser and extraction model were not supplied.</p>
+<h3 id="graph-retrieval-example">Graph Retrieval Example</h3>
+<p>Example natural-language question:</p>
+<blockquote><p>“How did the company&#x27;s revenue change from the previous year, and which section supports it?”</p></blockquote>
+<p>A safe conceptual flow is:</p>
+<ol><li>Detect the company and time period.</li><li>Search vector indexes for relevant revenue text.</li><li>Find matching document and section nodes in Neo4j.</li><li>Traverse relationships for prior-year data and cross-references.</li><li>Rank evidence.</li><li>Return retrieved values with document, section, and page-level citations.</li></ol>
+<p>This example must be adapted to the actual graph model.</p>
+<h3 id="difference-between-graph-rag-and-vector-rag">Difference Between Graph RAG and Vector RAG</h3>
+<div class="table-wrap"><table><thead><tr><th>Vector RAG</th><th>Graph RAG</th></tr></thead><tbody><tr><td>Finds text with similar meaning</td><td>Finds text plus linked entities and relationships</td></tr><tr><td>Works well for broad semantic search</td><td>Works well for multi-hop and hierarchical questions</td></tr><tr><td>May miss relationship context</td><td>Preserves references and document structure</td></tr><tr><td>Simple to implement</td><td>More complex to extract and maintain</td></tr></tbody></table></div>
+<p>For exact financial calculations, the graph should not be the only source. SQL, structured tables, or validated calculation functions should perform aggregation.</p>
+<h3 id="evaluation">Evaluation</h3>
+<p>No evaluation metrics were supplied. Before interviews, prepare numbers for:</p>
+<ul><li>Retrieval precision</li><li>Retrieval recall</li><li>Answer correctness</li><li>Grounding/citation accuracy</li><li>Average and P95 latency</li><li>Number of documents</li><li>Number of graph nodes and relationships</li><li>Monthly or daily query volume</li><li>Supported concurrent users</li></ul>
+<p>If no metrics exist, say:</p>
+<blockquote><p>“We used functional and human review rather than production-scale benchmark metrics.”</p></blockquote>
+<p>Do not say an accuracy percentage you cannot verify.</p>
+<h3 id="security">Security</h3>
+<p>Financial documents require:</p>
+<ul><li>Tenant and organization isolation</li><li>Role-based access</li><li>Document-level authorization</li><li>Encryption in transit and at rest</li><li>Audit logs</li><li>Secret management</li><li>Safe extraction and LLM prompts</li><li>Protection against prompt injection</li><li>Data retention and deletion policies</li></ul>
+<p>Only discuss controls that were actually implemented.</p>
+<hr>
+<h2 id="common-graph-rag-interview-questions">Common Graph RAG Interview Questions</h2>
+<h3 id="why-did-you-use-graph-rag">Why did you use Graph RAG?</h3>
+<blockquote><p>Vector search found relevant text, but financial questions often require connected entities, documents, periods, and references. Neo4j preserved those relationships and allowed retrieval beyond isolated text chunks.</p></blockquote>
+<h3 id="what-is-the-graph-schema">What is the graph schema?</h3>
+<p>Answer only after checking the real Neo4j schema. A placeholder answer:</p>
+<blockquote><p>“The exact entity and relationship names need to be verified, but the graph represented financial documents and their connected information. Retrieval used document, section, entity, and relationship context.”</p></blockquote>
+<h3 id="how-did-you-extract-relationships">How did you extract relationships?</h3>
+<blockquote><p>“I would explain the actual parser and LLM extraction flow. The document ingestion pipeline classified content, extracted relevant entities and relationships, and wrote them into Neo4j.”</p></blockquote>
+<p>Do not claim a specific LLM or prompt implementation without confirmation.</p>
+<h3 id="how-did-you-chunk-documents">How did you chunk documents?</h3>
+<p>You can discuss the options:</p>
+<ul><li>fixed chunks</li><li>section-aware chunks</li><li>table-aware chunks</li><li>paragraph chunks</li><li>page-level chunks</li><li>overlap</li></ul>
+<p>Do not claim a method unless it is verified.</p>
+<h3 id="how-did-you-combine-faiss-and-neo4j">How did you combine FAISS and Neo4j?</h3>
+<p>A strong general explanation:</p>
+<blockquote><p>“FAISS was used for semantic candidate retrieval. Neo4j was used to identify the corresponding nodes and traverse relationships for supporting and linked evidence. Retrieved evidence was ranked, deduplicated, and provided to the LLM with source references.”</p></blockquote>
+<h3 id="how-did-you-prevent-hallucinations">How did you prevent hallucinations?</h3>
+<ul><li>Retrieve evidence before generation</li><li>Include source metadata</li><li>Use structured prompts</li><li>Require citations</li><li>Reject unsupported values</li><li>Use deterministic calculations for numbers</li><li>Validate generated entities and relationships</li><li>Show uncertainty when evidence is missing</li></ul>
+<h3 id="how-did-you-update-the-graph">How did you update the graph?</h3>
+<p>You should explain:</p>
+<ul><li>document unique ID</li><li>ingestion status</li><li>duplicate handling</li><li>delete or replacement behavior</li><li>versioning</li><li>transaction updates</li><li>re-indexing</li><li>graph and vector consistency</li></ul>
+<p>Do not claim implementation details until verified.</p>
+<h3 id="how-did-you-scale-retrieval">How did you scale retrieval?</h3>
+<p>Discuss only confirmed components:</p>
+<ul><li>S3 for document storage</li><li>Neo4j for graph storage</li><li>FAISS for vector search</li><li>Kubernetes for deployment</li><li>Azure/GCP infrastructure</li></ul>
+<p>Then explain the typical scaling techniques:</p>
+<ul><li>indexed graph properties</li><li>indexed vector search</li><li>metadata filtering</li><li>caching</li><li>batch ingestion</li><li>asynchronous processing</li><li>horizontal service scaling</li></ul>
+<h3 id="how-did-you-handle-interlinked-documents">How did you handle interlinked documents?</h3>
+<blockquote><p>“Interlinked documents are represented through graph relationships instead of being treated as independent chunks. Traversal retrieves references and supporting content related to the requested entity or document.”</p></blockquote>
+<p>Follow with a concrete but noninvented example once you define “level.”</p>
+<hr>
+<h2 id="detailed-architecture-checklist">Detailed Architecture Checklist</h2>
+<p>Before an interview, fill in each item only with information you can defend:</p>
+<h3 id="multi-agent-project">Multi-Agent Project</h3>
+<ul><li>[ ] Exact project name</li><li>[ ] User request and business value</li><li>[ ] Agent names</li><li>[ ] Super-agent responsibilities</li><li>[ ] Sub-agent responsibilities</li><li>[ ] Available tools</li><li>[ ] MCP server names</li><li>[ ] Exact LangGraph implementation</li><li>[ ] State fields</li><li>[ ] Workflow examples</li><li>[ ] Error handling</li><li>[ ] RBAC roles and rules</li><li>[ ] Authentication method</li><li>[ ] Logs and metrics</li><li>[ ] Deployment method</li><li>[ ] Quantified result</li></ul>
+<h3 id="graph-rag-project">Graph RAG Project</h3>
+<ul><li>[ ] Exact product name</li><li>[ ] Financial document formats</li><li>[ ] Document ingestion frequency</li><li>[ ] Parser/OCR method</li><li>[ ] Exact Neo4j node types</li><li>[ ] Exact Neo4j relationship types</li><li>[ ] Meaning of level adjustment</li><li>[ ] Hierarchy or adjustment algorithm</li><li>[ ] Entity extraction method</li><li>[ ] Embedding model</li><li>[ ] Chunking method</li><li>[ ] Vector store architecture</li><li>[ ] Retrieval algorithm</li><li>[ ] Cypher or graph traversal logic</li><li>[ ] Reranking method</li><li>[ ] Exact evaluation metrics</li><li>[ ] Known failures and improvements</li><li>[ ] Quantified impact</li></ul>
+<hr>
+<h2 id="strong-60-second-project-introduction">Strong 60-Second Project Introduction</h2>
+<blockquote><p>“Over the last 1.5 years, I have worked on two enterprise AI systems. The first is Photon AI, a custom LangGraph-based multi-agent platform where a super-agent creates workflows using registered sub-agents, MCP tools, Python services, and APIs. It includes organization-level access control and operational monitoring across TechOps, FinOps, and AIOps.  The second is a Graph RAG system for financial documents. We used S3 and a custom DSS client for ingestion, Neo4j for document relationships, and FAISS and vector search for semantic retrieval. The system combines graph traversal with relevant vector results to answer questions over interlinked financial documents. I have been responsible across design and implementation areas and use Python with Azure/GCP and Kubernetes.”</p></blockquote></div>
     </article>
   </main>
   <footer class="site-footer"><span>AakStudy</span><span>Made for focused review, on any screen.</span></footer>
