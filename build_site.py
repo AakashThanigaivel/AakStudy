@@ -32,6 +32,13 @@ DOCUMENTS = [
         "pdf": "RAG&GRAPHRAG.pdf",
     },
     {
+        "id": "rag-architecture",
+        "title": "RAG Architecture",
+        "description": "Hybrid + Graph RAG blueprint: OCR, chunking, FAISS, BM25, Neo4j, reranking.",
+        "source": "RAG_Architecture.md",
+        "pdf": "RAG_Architecture.pdf",
+    },
+    {
         "id": "llm-architecture",
         "title": "LLM Architecture",
         "description": "Transformers, MoE, inference, and architecture trade-offs.",

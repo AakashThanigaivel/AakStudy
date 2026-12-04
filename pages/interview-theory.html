@@ -14,10 +14,10 @@
     <a class="brand" href="/index.html" aria-label="AakStudy home"><span class="brand-mark">A</span><span>AakStudy</span></a>
     <a class="home-link" href="/index.html">All topics <span aria-hidden="true">↗</span></a>
   </header>
-  <nav class="topic-nav" aria-label="Study topics"><a href="/pages/ds-ml-ai.html">Data, ML &amp; AI</a><a href="/pages/python.html">Python</a><a href="/pages/rag.html">RAG &amp; Graph RAG</a><a href="/pages/llm-architecture.html">LLM Architecture</a><a href="/pages/langchain.html">LangChain &amp; LangGraph</a><a href="/pages/operations.html">Deployment &amp; Ops</a><a href="/pages/interview-theory.html" aria-current="page">Interview Theory</a><a href="/pages/interview-practical.html">Interview Practical</a><a href="/pages/work-experience.html">Work Experience</a></nav>
+  <nav class="topic-nav" aria-label="Study topics"><a href="/pages/ds-ml-ai.html">Data, ML &amp; AI</a><a href="/pages/python.html">Python</a><a href="/pages/rag.html">RAG &amp; Graph RAG</a><a href="/pages/rag-architecture.html">RAG Architecture</a><a href="/pages/llm-architecture.html">LLM Architecture</a><a href="/pages/langchain.html">LangChain &amp; LangGraph</a><a href="/pages/operations.html">Deployment &amp; Ops</a><a href="/pages/interview-theory.html" aria-current="page">Interview Theory</a><a href="/pages/interview-practical.html">Interview Practical</a><a href="/pages/work-experience.html">Work Experience</a></nav>
   
   <main class="reading-layout">
-    <aside class="toc"><p class="eyebrow">ON THIS PAGE</p><a class="toc-level-2" href="#1-interpreter-vs-compiler-in-python">1. Interpreter vs. compiler in Python</a><a class="toc-level-3" href="#simple-answer">Simple answer</a><a class="toc-level-3" href="#how-python-works">How Python works</a></aside>
+    <aside class="toc"><p class="eyebrow">ON THIS PAGE</p><a class="toc-level-2" href="#1-interpreter-vs-compiler-in-python">1. Interpreter vs. compiler in Python</a><a class="toc-level-3" href="#simple-answer">Simple answer</a><a class="toc-level-3" href="#how-python-works">How Python works</a><a class="toc-level-2" href="#2-training-llms-different-techniques">2. Training LLMs: different techniques</a><a class="toc-level-3" href="#q1-what-are-the-stages-of-training-an-llm">Q1. What are the stages of training an LLM?</a><a class="toc-level-3" href="#q2-what-are-the-main-fine-tuning-techniques">Q2. What are the main fine-tuning techniques?</a><a class="toc-level-3" href="#q3-lora-vs-qlora-vs-full-fine-tuning">Q3. LoRA vs QLoRA vs full fine-tuning?</a><a class="toc-level-3" href="#q4-when-do-you-choose-rag-prompt-engineering-or-fine-tuning">Q4. When do you choose RAG, prompt engineering, or fine-tuning?</a><a class="toc-level-3" href="#q5-how-do-you-prepare-data-for-fine-tuning">Q5. How do you prepare data for fine-tuning?</a><a class="toc-level-3" href="#q6-how-do-you-evaluate-a-fine-tuned-model-and-avoid-catastrophic-forgetting">Q6. How do you evaluate a fine-tuned model and avoid catastrophic forgetting?</a><a class="toc-level-3" href="#q7-what-is-the-difference-between-pretraining-and-fine-tuning">Q7. What is the difference between pretraining and fine-tuning?</a><a class="toc-level-3" href="#q8-distributed-training-techniques">Q8. Distributed training techniques?</a><a class="toc-level-2" href="#3-healthcare-documents-which-llm-to-use">3. Healthcare documents: which LLM to use?</a><a class="toc-level-3" href="#q1-local-open-source-cloud-or-gpt-models-for-healthcare-documents">Q1. Local open-source, cloud, or GPT models for healthcare documents?</a><a class="toc-level-3" href="#q2-what-would-you-recommend">Q2. What would you recommend?</a><a class="toc-level-3" href="#q3-what-controls-are-needed-for-healthcare">Q3. What controls are needed for healthcare?</a><a class="toc-level-3" href="#q4-how-do-you-handle-scanned-healthcare-documents">Q4. How do you handle scanned healthcare documents?</a><a class="toc-level-2" href="#4-technical-and-non-technical-issues-in-a-project">4. Technical and non-technical issues in a project</a><a class="toc-level-3" href="#q1-describe-a-technical-issue-you-faced-and-how-you-solved-it">Q1. Describe a technical issue you faced and how you solved it.</a><a class="toc-level-3" href="#q2-describe-a-non-technical-issue-and-how-you-handled-it">Q2. Describe a non-technical issue and how you handled it.</a><a class="toc-level-3" href="#q3-what-did-you-learn">Q3. What did you learn?</a><a class="toc-level-2" href="#5-databricks-agent-creation-and-etl-pipelines">5. Databricks: agent creation and ETL pipelines</a><a class="toc-level-3" href="#q1-what-is-databricks">Q1. What is Databricks?</a><a class="toc-level-3" href="#q2-how-do-you-build-an-etl-pipeline-in-databricks">Q2. How do you build an ETL pipeline in Databricks?</a><a class="toc-level-3" href="#q3-batch-vs-streaming-in-databricks">Q3. Batch vs streaming in Databricks?</a><a class="toc-level-3" href="#q4-how-do-you-make-etl-reliable-and-fast">Q4. How do you make ETL reliable and fast?</a><a class="toc-level-3" href="#q5-how-do-you-create-an-agent-in-databricks">Q5. How do you create an agent in Databricks?</a><a class="toc-level-3" href="#q6-how-do-the-etl-pipeline-and-the-agent-connect">Q6. How do the ETL pipeline and the agent connect?</a><a class="toc-level-3" href="#q7-which-governance-and-security-features-matter">Q7. Which governance and security features matter?</a><a class="toc-level-2" href="#6-extended-answers-llm-training-techniques">6. Extended answers: LLM training techniques</a><a class="toc-level-3" href="#q1-explain-the-rlhf-pipeline-step-by-step">Q1. Explain the RLHF pipeline step by step.</a><a class="toc-level-3" href="#q2-how-does-lora-work-and-which-hyperparameters-matter">Q2. How does LoRA work, and which hyperparameters matter?</a><a class="toc-level-3" href="#q3-how-does-qlora-save-memory">Q3. How does QLoRA save memory?</a><a class="toc-level-3" href="#q4-practical-fine-tuning-workflow-with-code">Q4. Practical fine-tuning workflow with code</a><a class="toc-level-3" href="#q5-why-might-a-fine-tune-go-wrong-and-how-do-you-debug-it">Q5. Why might a fine-tune go wrong, and how do you debug it?</a><a class="toc-level-3" href="#q6-how-do-you-measure-whether-training-worked">Q6. How do you measure whether training worked?</a><a class="toc-level-3" href="#q7-other-techniques-worth-naming">Q7. Other techniques worth naming</a><a class="toc-level-2" href="#7-extended-answers-healthcare-llm-selection">7. Extended answers: healthcare LLM selection</a><a class="toc-level-3" href="#q1-give-a-structured-decision-framework">Q1. Give a structured decision framework.</a><a class="toc-level-3" href="#q2-compare-candidate-models">Q2. Compare candidate models.</a><a class="toc-level-3" href="#q3-cost-comparison-approach">Q3. Cost comparison approach</a><a class="toc-level-3" href="#q4-de-identification-and-privacy-in-practice">Q4. De-identification and privacy in practice</a><a class="toc-level-3" href="#q5-reducing-hallucination-in-clinical-settings">Q5. Reducing hallucination in clinical settings</a><a class="toc-level-3" href="#q6-how-would-you-answer-the-interview-question-directly">Q6. How would you answer the interview question directly?</a><a class="toc-level-2" href="#8-extended-answers-technical-and-non-technical-project-issues">8. Extended answers: technical and non-technical project issues</a><a class="toc-level-3" href="#q1-more-technical-star-examples">Q1. More technical STAR examples</a><a class="toc-level-3" href="#q2-more-non-technical-star-examples">Q2. More non-technical STAR examples</a><a class="toc-level-3" href="#q3-how-do-you-structure-the-answer-in-the-interview">Q3. How do you structure the answer in the interview?</a><a class="toc-level-3" href="#q4-common-follow-ups">Q4. Common follow-ups</a><a class="toc-level-2" href="#9-extended-answers-databricks-agents-and-etl">9. Extended answers: Databricks agents and ETL</a><a class="toc-level-3" href="#q1-explain-the-medallion-architecture-in-more-detail">Q1. Explain the medallion architecture in more detail.</a><a class="toc-level-3" href="#q2-show-an-incremental-upsert-with-delta-merge-cdc">Q2. Show an incremental upsert with Delta `MERGE` (CDC).</a><a class="toc-level-3" href="#q3-auto-loader-details">Q3. Auto Loader details</a><a class="toc-level-3" href="#q4-orchestration-and-operations">Q4. Orchestration and operations</a><a class="toc-level-3" href="#q5-data-quality">Q5. Data quality</a><a class="toc-level-3" href="#q6-preparing-documents-for-an-agent-etl-to-rag">Q6. Preparing documents for an agent (ETL to RAG)</a><a class="toc-level-3" href="#q7-agent-patterns-and-components">Q7. Agent patterns and components</a><a class="toc-level-3" href="#q8-evaluating-and-monitoring-an-agent">Q8. Evaluating and monitoring an agent</a><a class="toc-level-3" href="#q9-security-and-governance-for-agents">Q9. Security and governance for agents</a><a class="toc-level-3" href="#q10-likely-interview-questions-with-crisp-answers">Q10. Likely interview questions with crisp answers</a></aside>
     <article class="article">
       <a class="back-link" href="/index.html">← All study topics</a>
       <p class="eyebrow">STUDY GUIDE</p>
@@ -33,7 +33,253 @@
 <pre><code class="language-text">.py file -&gt; Python bytecode -&gt; Python interpreter executes it</code></pre>
 <p>Example:</p>
 <pre><code class="language-python">print(&quot;Hello&quot;)</code></pre>
-<p>Python converts this code into bytecode and then executes the bytecode.</p></div>
+<p>Python converts this code into bytecode and then executes the bytecode. ---</p>
+<h2 id="2-training-llms-different-techniques">2. Training LLMs: different techniques</h2>
+<h3 id="q1-what-are-the-stages-of-training-an-llm">Q1. What are the stages of training an LLM?</h3>
+<p><strong>Answer:</strong> Training happens in stages, each with a different goal:</p>
+<ol><li><strong>Pretraining:</strong> self-supervised next-token prediction on trillions of tokens. It builds general language and world knowledge. It is the most expensive stage.</li><li><strong>Continued (domain-adaptive) pretraining:</strong> further pretraining on domain text such as clinical or legal corpora, so the model learns the vocabulary and style.</li><li><strong>Supervised fine-tuning (SFT) / instruction tuning:</strong> train on (instruction, response) pairs so the model follows instructions.</li><li><strong>Preference alignment:</strong> RLHF, DPO, or RLAIF, so outputs match human preferences for helpfulness and safety.</li><li><strong>Evaluation and deployment:</strong> benchmarks, red-teaming, quantization, and serving.</li></ol>
+<h3 id="q2-what-are-the-main-fine-tuning-techniques">Q2. What are the main fine-tuning techniques?</h3>
+<div class="table-wrap"><table><thead><tr><th>Technique</th><th>What it does</th><th>When to use</th></tr></thead><tbody><tr><td><strong>Full fine-tuning</strong></td><td>Updates all weights</td><td>Large budget, large data, maximum quality</td></tr><tr><td><strong>LoRA</strong></td><td>Freezes the base model and trains small low-rank adapter matrices (<code>W + BA</code>)</td><td>Default choice, cheap, adapters are swappable</td></tr><tr><td><strong>QLoRA</strong></td><td>LoRA on a 4-bit quantized base model</td><td>Fine-tune 7B–70B models on a single GPU</td></tr><tr><td><strong>Adapters / prefix / prompt tuning</strong></td><td>Train small extra modules or soft prompts</td><td>Very few trainable parameters</td></tr><tr><td><strong>SFT</strong></td><td>Supervised training on instruction/response pairs</td><td>Teach format, tone, task behavior</td></tr><tr><td><strong>RLHF (PPO)</strong></td><td>Train a reward model from human rankings, then optimize the policy against it</td><td>Alignment with human preference, but complex and unstable</td></tr><tr><td><strong>DPO</strong></td><td>Optimizes directly on preferred vs rejected pairs, with no reward model or RL loop</td><td>Simpler, more stable alternative to RLHF</td></tr><tr><td><strong>Distillation</strong></td><td>A small student learns from a large teacher&#x27;s outputs</td><td>Cheaper, faster serving</td></tr></tbody></table></div>
+<h3 id="q3-lora-vs-qlora-vs-full-fine-tuning">Q3. LoRA vs QLoRA vs full fine-tuning?</h3>
+<p><strong>Answer:</strong> Full fine-tuning needs memory for weights, gradients, and optimizer states, so it is the most costly. LoRA trains roughly 0.1–1% of the parameters, so memory and storage drop sharply, with quality close to full fine-tuning for most tasks. QLoRA adds 4-bit quantization (NF4) of the frozen base, which lets large models fit on a single GPU with a small quality cost.</p>
+<h3 id="q4-when-do-you-choose-rag-prompt-engineering-or-fine-tuning">Q4. When do you choose RAG, prompt engineering, or fine-tuning?</h3>
+<p><strong>Answer:</strong></p>
+<ul><li><strong>Prompt engineering:</strong> first attempt, no training, cheapest.</li><li><strong>RAG:</strong> the model needs fresh, private, or large knowledge, and you need citations. Knowledge lives in the index, so it is easy to update.</li><li><strong>Fine-tuning:</strong> you need to change behavior, format, tone, or a specialised skill. It is poor at adding facts reliably.</li><li>They combine well: fine-tune for behavior and use RAG for knowledge.</li></ul>
+<h3 id="q5-how-do-you-prepare-data-for-fine-tuning">Q5. How do you prepare data for fine-tuning?</h3>
+<p><strong>Answer:</strong> Collect domain data, remove duplicates and PII, fix labels, convert it to instruction/response format, and split into train, validation, and test sets. Keep a small high-quality set rather than a large noisy one. Add hard negatives and edge cases, and keep the test set untouched to avoid leakage.</p>
+<h3 id="q6-how-do-you-evaluate-a-fine-tuned-model-and-avoid-catastrophic-forgetting">Q6. How do you evaluate a fine-tuned model and avoid catastrophic forgetting?</h3>
+<p><strong>Answer:</strong> Compare against the base model on a task-specific test set, general benchmarks, and human or LLM-as-judge review. To limit forgetting, use LoRA, a low learning rate, few epochs, and mix some general data into the training set. Watch for overfitting through validation loss.</p>
+<h3 id="q7-what-is-the-difference-between-pretraining-and-fine-tuning">Q7. What is the difference between pretraining and fine-tuning?</h3>
+<p><strong>Answer:</strong> Pretraining learns general knowledge from huge unlabeled data and takes weeks on large GPU clusters. Fine-tuning adapts that model to a task using a small labeled dataset, in hours or days.</p>
+<h3 id="q8-distributed-training-techniques">Q8. Distributed training techniques?</h3>
+<p><strong>Answer:</strong> Data parallelism (each GPU holds a copy and sees different batches), tensor/model parallelism (split layers across GPUs), pipeline parallelism (split layers into stages), and ZeRO/FSDP (shard optimizer state, gradients, and weights). Mixed precision (bf16) and gradient checkpointing reduce memory further.</p>
+<hr>
+<h2 id="3-healthcare-documents-which-llm-to-use">3. Healthcare documents: which LLM to use?</h2>
+<h3 id="q1-local-open-source-cloud-or-gpt-models-for-healthcare-documents">Q1. Local open-source, cloud, or GPT models for healthcare documents?</h3>
+<p><strong>Answer:</strong> The deciding factor is <strong>PHI/PII and compliance</strong> (HIPAA, GDPR), followed by accuracy, cost, and latency. There is no single answer. I would decide with the matrix below.</p>
+<div class="table-wrap"><table><thead><tr><th>Option</th><th>Pros</th><th>Cons</th><th>Use when</th></tr></thead><tbody><tr><td><strong>Local / self-hosted open source</strong> (Llama, Mistral, Qwen, Meditron, BioMistral)</td><td>Data never leaves the environment, full control, can be fine-tuned, predictable cost at scale</td><td>Needs GPU infrastructure and MLOps, usually weaker than frontier models, you own safety and updates</td><td>Strict data residency, PHI cannot leave the network, high volume</td></tr><tr><td><strong>Cloud-hosted managed</strong> (Azure OpenAI, AWS Bedrock, Vertex AI)</td><td>Frontier quality, signed BAA, private networking, no data retention or training on your data, scales easily</td><td>Per-token cost, vendor dependency, data still leaves your boundary</td><td>PHI is allowed under a BAA and quality matters most</td></tr><tr><td><strong>Public GPT/consumer API</strong></td><td>Easiest to start</td><td>No BAA by default, compliance risk</td><td>Only for de-identified or synthetic data</td></tr></tbody></table></div>
+<h3 id="q2-what-would-you-recommend">Q2. What would you recommend?</h3>
+<p><strong>Answer:</strong> A tiered approach:</p>
+<ol><li>Run a <strong>de-identification</strong> step first (remove names, IDs, dates) using a tool such as Microsoft Presidio or a clinical NER model.</li><li>Use a <strong>self-hosted open-source model</strong> for tasks on raw PHI, such as extraction, summarization, and coding. A small fine-tuned model is often enough for narrow tasks.</li><li>Use a <strong>cloud model under a BAA</strong> (Azure OpenAI or Bedrock) for complex reasoning, on de-identified or approved data.</li><li>Back it with <strong>RAG</strong> over approved documents so answers are grounded and cited.</li><li>Make the decision from a <strong>benchmark on your own documents</strong> (accuracy, hallucination rate, cost, latency), not from reputation.</li></ol>
+<h3 id="q3-what-controls-are-needed-for-healthcare">Q3. What controls are needed for healthcare?</h3>
+<p><strong>Answer:</strong> Encryption in transit and at rest, role-based access, audit logs, no data retention, PII redaction, private networking (VPC/private endpoints), human-in-the-loop review for clinical decisions, hallucination guardrails with citations, and regular evaluation by clinicians. The model should assist, not make final clinical decisions.</p>
+<h3 id="q4-how-do-you-handle-scanned-healthcare-documents">Q4. How do you handle scanned healthcare documents?</h3>
+<p><strong>Answer:</strong> Layout-aware OCR (Docling, PaddleOCR, Azure Document Intelligence) preserves tables such as lab results. Then chunk by section, tag metadata (patient-safe ID, document type, date), and index for hybrid retrieval. See the RAG Architecture tab.</p>
+<hr>
+<h2 id="4-technical-and-non-technical-issues-in-a-project">4. Technical and non-technical issues in a project</h2>
+<blockquote><p>Use the STAR format: <strong>Situation, Task, Action, Result</strong>. Adapt these examples to your own project.</p></blockquote>
+<h3 id="q1-describe-a-technical-issue-you-faced-and-how-you-solved-it">Q1. Describe a technical issue you faced and how you solved it.</h3>
+<p><strong>Answer (example):</strong></p>
+<ul><li><strong>Situation:</strong> In a Graph RAG project, the answers were missing facts that existed in the documents, and multi-hop questions failed.</li><li><strong>Task:</strong> Improve retrieval quality and reliability.</li><li><strong>Action:</strong> I traced it to three causes. Fixed-size chunking split tables and sections, pure vector search missed exact keywords such as codes, and the graph had duplicate entities. I switched to structure-aware chunking, added hybrid search (dense + BM25 with RRF) with a cross-encoder reranker, and added entity resolution before writing to Neo4j.</li><li><strong>Result:</strong> Retrieval quality improved on our evaluation set, fewer hallucinations, and the answers could cite pages.</li></ul>
+<p>Other common technical issues to be ready for:</p>
+<div class="table-wrap"><table><thead><tr><th>Issue</th><th>Typical fix</th></tr></thead><tbody><tr><td>Hallucinations</td><td>Better retrieval, grounding prompt, citations, &quot;say I don&#x27;t know&quot; rule</td></tr><tr><td>High latency</td><td>Caching, smaller or quantized model, async calls, lower top-k, streaming</td></tr><tr><td>High cost</td><td>Smaller model routing, prompt trimming, caching, batching</td></tr><tr><td>Poor OCR on tables</td><td>Layout-aware parser, table to Markdown</td></tr><tr><td>Context too long</td><td>Better chunking, reranking, compression/summarization</td></tr><tr><td>Evaluation gaps</td><td>Golden dataset, RAGAS-style metrics, LLM-as-judge plus human review</td></tr><tr><td>Rate limits, timeouts</td><td>Retries with backoff, queues, fallbacks</td></tr></tbody></table></div>
+<h3 id="q2-describe-a-non-technical-issue-and-how-you-handled-it">Q2. Describe a non-technical issue and how you handled it.</h3>
+<p><strong>Answer (example):</strong></p>
+<ul><li><strong>Situation:</strong> Requirements were vague and stakeholders expected the AI to be 100% accurate.</li><li><strong>Task:</strong> Align expectations and deliver on time.</li><li><strong>Action:</strong> I ran a short discovery with the business users, defined measurable success metrics (accuracy on a golden set, response time), showed early demos, and was open about limitations and the human-review step. I shared weekly progress and risks.</li><li><strong>Result:</strong> Scope became clear, trust increased, and the pilot was accepted.</li></ul>
+<p>Other common non-technical issues:</p>
+<div class="table-wrap"><table><thead><tr><th>Issue</th><th>How to handle it</th></tr></thead><tbody><tr><td>Changing or unclear requirements</td><td>Write them down, confirm with stakeholders, prioritise, deliver in small iterations</td></tr><tr><td>Unrealistic expectations</td><td>Demo early, share metrics, explain limits</td></tr><tr><td>Tight deadlines</td><td>Cut scope with the stakeholder, deliver an MVP first, flag risks early</td></tr><tr><td>Team conflict or misalignment</td><td>Talk directly, focus on the problem rather than the person, agree on owners</td></tr><tr><td>Data access delays, security approvals</td><td>Start early, escalate with a clear impact statement, use sample data meanwhile</td></tr><tr><td>Knowledge gaps</td><td>Pair work, documentation, knowledge-sharing sessions</td></tr></tbody></table></div>
+<h3 id="q3-what-did-you-learn">Q3. What did you learn?</h3>
+<p><strong>Answer:</strong> Define success metrics early, build evaluation first, communicate risks early, and keep the architecture simple until the data proves it needs more.</p>
+<hr>
+<h2 id="5-databricks-agent-creation-and-etl-pipelines">5. Databricks: agent creation and ETL pipelines</h2>
+<h3 id="q1-what-is-databricks">Q1. What is Databricks?</h3>
+<p><strong>Answer:</strong> A unified data and AI platform built on Apache Spark and the lakehouse architecture. It combines data engineering (ETL), analytics (SQL), ML, and GenAI on one platform, with <strong>Delta Lake</strong> for storage and <strong>Unity Catalog</strong> for governance.</p>
+<h3 id="q2-how-do-you-build-an-etl-pipeline-in-databricks">Q2. How do you build an ETL pipeline in Databricks?</h3>
+<p><strong>Answer:</strong> Use the <strong>medallion architecture</strong>:</p>
+<pre><code class="language-text">Sources (files, databases, APIs, streams)
+  -&gt; Bronze: raw data ingested as-is (Auto Loader)
+  -&gt; Silver: cleaned, deduplicated, validated, typed
+  -&gt; Gold: business-level aggregates and feature tables
+  -&gt; BI, ML, and RAG/agents</code></pre>
+<p>Key tools:</p>
+<ul><li><strong>Auto Loader:</strong> incrementally ingests new files from cloud storage (<code>cloudFiles</code>), with schema inference and evolution.</li><li><strong>Delta Lake:</strong> ACID transactions, schema enforcement, time travel, upserts with <code>MERGE</code>.</li><li><strong>Delta Live Tables / Lakeflow Declarative Pipelines:</strong> declare the transformations, and the platform handles dependencies, orchestration, retries, and data quality expectations.</li><li><strong>Workflows (Jobs):</strong> schedule and orchestrate notebooks, pipelines, and tasks with retries and alerts.</li><li><strong>Unity Catalog:</strong> access control, lineage, and auditing.</li></ul>
+<p>Example with Delta Live Tables:</p>
+<pre><code class="language-python">import dlt
+from pyspark.sql.functions import col
+
+@dlt.table(comment=&quot;Raw events&quot;)
+def bronze_events():
+    return (spark.readStream.format(&quot;cloudFiles&quot;)
+            .option(&quot;cloudFiles.format&quot;, &quot;json&quot;)
+            .load(&quot;/Volumes/main/raw/events/&quot;))
+
+@dlt.table(comment=&quot;Cleaned events&quot;)
+@dlt.expect_or_drop(&quot;valid_id&quot;, &quot;event_id IS NOT NULL&quot;)
+def silver_events():
+    return (dlt.read_stream(&quot;bronze_events&quot;)
+            .dropDuplicates([&quot;event_id&quot;])
+            .withColumn(&quot;event_ts&quot;, col(&quot;event_ts&quot;).cast(&quot;timestamp&quot;)))
+
+@dlt.table(comment=&quot;Daily event counts&quot;)
+def gold_daily_counts():
+    return (dlt.read(&quot;silver_events&quot;)
+            .groupBy(col(&quot;event_ts&quot;).cast(&quot;date&quot;).alias(&quot;day&quot;))
+            .count())</code></pre>
+<h3 id="q3-batch-vs-streaming-in-databricks">Q3. Batch vs streaming in Databricks?</h3>
+<p><strong>Answer:</strong> Batch processes bounded data on a schedule. Structured Streaming processes data incrementally as it arrives. With <code>trigger(availableNow=True)</code> the same code can run incrementally in a batch-like, cost-efficient way.</p>
+<h3 id="q4-how-do-you-make-etl-reliable-and-fast">Q4. How do you make ETL reliable and fast?</h3>
+<p><strong>Answer:</strong> Idempotent writes (<code>MERGE</code>), data quality expectations, schema enforcement, checkpoints, retries and alerts, partitioning or liquid clustering, <code>OPTIMIZE</code> and <code>VACUUM</code> for small-file management, right-sized or autoscaling clusters (or serverless), and monitoring through job metrics and lineage.</p>
+<h3 id="q5-how-do-you-create-an-agent-in-databricks">Q5. How do you create an agent in Databricks?</h3>
+<p><strong>Answer:</strong> Databricks provides <strong>Mosaic AI Agent Framework</strong> for building, evaluating, and deploying agents.</p>
+<p>Steps:</p>
+<ol><li><strong>Prepare data:</strong> run the ETL pipeline, chunk and embed documents, and store them in Delta tables governed by Unity Catalog.</li><li><strong>Create a retrieval index:</strong> use <strong>Mosaic AI Vector Search</strong> (Delta Sync index) as the retriever.</li><li><strong>Choose a model:</strong> Foundation Model APIs (for example Llama or other hosted models), external models, or your own fine-tuned model via Model Serving.</li><li><strong>Define tools:</strong> register <strong>Unity Catalog functions</strong> (SQL or Python) and the vector search retriever as tools the agent can call.</li><li><strong>Build the agent:</strong> use LangChain/LangGraph or plain Python, wrapped in the MLflow <code>ResponsesAgent</code>/<code>ChatAgent</code> interface, and log it with <strong>MLflow</strong> (tracing enabled).</li><li><strong>Evaluate:</strong> use <strong>Mosaic AI Agent Evaluation</strong> with a golden dataset and LLM judges (groundedness, relevance, safety), plus the <strong>Review App</strong> for human feedback.</li><li><strong>Deploy:</strong> register the model in Unity Catalog and deploy it with <code>agents.deploy()</code> to a <strong>Model Serving</strong> endpoint (REST API, autoscaling, inference tables for logging).</li><li><strong>Monitor and iterate:</strong> MLflow traces, inference tables, and feedback to improve prompts, retrieval, and tools.</li></ol>
+<p>Example (simplified):</p>
+<pre><code class="language-python">import mlflow
+from databricks import agents
+
+mlflow.langchain.autolog()  # enable tracing
+
+# &#x27;agent&#x27; is a LangChain/LangGraph agent with a vector search retriever
+# and Unity Catalog functions as tools
+logged = mlflow.pyfunc.log_model(
+    name=&quot;agent&quot;,
+    python_model=&quot;agent.py&quot;,
+    registered_model_name=&quot;main.ai.support_agent&quot;,
+)
+
+agents.deploy(&quot;main.ai.support_agent&quot;, logged.registered_model_version)</code></pre>
+<h3 id="q6-how-do-the-etl-pipeline-and-the-agent-connect">Q6. How do the ETL pipeline and the agent connect?</h3>
+<p><strong>Answer:</strong> The ETL pipeline is the data foundation of the agent. Bronze to silver to gold produces clean, governed documents. A parsing and chunking step writes them to a Delta table, Vector Search indexes the table and keeps it in sync, and the agent retrieves from it. If the ETL job is late or wrong, the agent answers from stale or wrong data, so pipeline quality directly drives answer quality.</p>
+<h3 id="q7-which-governance-and-security-features-matter">Q7. Which governance and security features matter?</h3>
+<p><strong>Answer:</strong> Unity Catalog for permissions, lineage, and audit. Row and column-level security, secrets scopes for keys, private networking, and inference tables for audit of agent requests and responses.</p>
+<hr>
+<h2 id="6-extended-answers-llm-training-techniques">6. Extended answers: LLM training techniques</h2>
+<h3 id="q1-explain-the-rlhf-pipeline-step-by-step">Q1. Explain the RLHF pipeline step by step.</h3>
+<p><strong>Answer:</strong></p>
+<ol><li><strong>SFT model:</strong> start from an instruction-tuned model.</li><li><strong>Reward model:</strong> for each prompt, sample several answers, have humans rank them, and train a model to predict the preference score.</li><li><strong>Policy optimization:</strong> use PPO to improve the LLM against the reward model, with a <strong>KL penalty</strong> against the SFT model so it does not drift or exploit the reward.</li></ol>
+<p>Drawbacks: it needs four models in memory (policy, reference, reward, value), is unstable, and is open to reward hacking. This is why <strong>DPO</strong> is popular: it uses the loss <code>-log σ(β[log πθ(y_w|x)/πref(y_w|x) − log πθ(y_l|x)/πref(y_l|x)])</code> directly on chosen (y_w) and rejected (y_l) pairs, with no reward model and no RL loop. Newer variants include <strong>GRPO</strong> (group-relative rewards, no value model, used for reasoning models with verifiable rewards), <strong>ORPO</strong>, and <strong>KTO</strong>.</p>
+<h3 id="q2-how-does-lora-work-and-which-hyperparameters-matter">Q2. How does LoRA work, and which hyperparameters matter?</h3>
+<p><strong>Answer:</strong> For a frozen weight <code>W (d×k)</code>, LoRA learns <code>ΔW = B·A</code> where <code>B (d×r)</code> and <code>A (r×k)</code> with a small rank <code>r</code> (for example 8–64). The output is <code>Wx + (α/r)·BAx</code>. <code>B</code> starts at zero so training begins from the base model. Key settings:</p>
+<ul><li><strong>r:</strong> rank, which sets capacity.</li><li><strong>alpha:</strong> scaling, often 2×r.</li><li><strong>target modules:</strong> usually attention projections (<code>q,k,v,o</code>), and better results come from also adding the MLP layers.</li><li><strong>dropout and learning rate:</strong> about 1e-4 to 2e-4 is typical.</li></ul>
+<p>Adapters can be merged into the base weights for zero extra inference latency, or kept separate to serve many tasks from one base model.</p>
+<h3 id="q3-how-does-qlora-save-memory">Q3. How does QLoRA save memory?</h3>
+<p><strong>Answer:</strong> It combines three ideas: <strong>4-bit NF4 quantization</strong> of the frozen base weights, <strong>double quantization</strong> of the quantization constants, and <strong>paged optimizers</strong> to absorb memory spikes. Gradients flow through the dequantized weights into the LoRA adapters only, which stay in 16-bit.</p>
+<h3 id="q4-practical-fine-tuning-workflow-with-code">Q4. Practical fine-tuning workflow with code</h3>
+<pre><code class="language-python">from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+from trl import SFTTrainer, SFTConfig
+import torch
+
+bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type=&quot;nf4&quot;,
+                         bnb_4bit_compute_dtype=torch.bfloat16,
+                         bnb_4bit_use_double_quant=True)
+model = AutoModelForCausalLM.from_pretrained(&quot;meta-llama/Llama-3.1-8B&quot;, quantization_config=bnb)
+model = prepare_model_for_kbit_training(model)
+
+lora = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, task_type=&quot;CAUSAL_LM&quot;,
+                  target_modules=[&quot;q_proj&quot;, &quot;k_proj&quot;, &quot;v_proj&quot;, &quot;o_proj&quot;,
+                                  &quot;gate_proj&quot;, &quot;up_proj&quot;, &quot;down_proj&quot;])
+model = get_peft_model(model, lora)
+
+trainer = SFTTrainer(model=model, train_dataset=train_ds, eval_dataset=val_ds,
+                     args=SFTConfig(output_dir=&quot;out&quot;, num_train_epochs=2,
+                                    learning_rate=2e-4, per_device_train_batch_size=4,
+                                    gradient_accumulation_steps=4, bf16=True))
+trainer.train()</code></pre>
+<h3 id="q5-why-might-a-fine-tune-go-wrong-and-how-do-you-debug-it">Q5. Why might a fine-tune go wrong, and how do you debug it?</h3>
+<p><strong>Answer:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td>Validation loss rises while train loss falls</td><td>Overfitting</td><td>Fewer epochs, more data, lower learning rate, larger dropout</td></tr><tr><td>Model forgets general skills</td><td>Catastrophic forgetting</td><td>LoRA, lower learning rate, mix in general data</td></tr><tr><td>Output ignores the format</td><td>Template mismatch</td><td>Use the model&#x27;s exact chat template and the same one at inference</td></tr><tr><td>Repetition or gibberish</td><td>Learning rate too high or bad data</td><td>Lower LR, clean data</td></tr><tr><td>No improvement</td><td>Data quality or wrong tool</td><td>Check labels, try RAG or prompting instead</td></tr></tbody></table></div>
+<h3 id="q6-how-do-you-measure-whether-training-worked">Q6. How do you measure whether training worked?</h3>
+<p><strong>Answer:</strong> Use a held-out task set with task metrics (exact match, F1, ROUGE for summaries), LLM-as-judge with a rubric, human review for a sample, general benchmarks (MMLU and similar) to detect regressions, safety and hallucination tests, and A/B comparison against the base model plus prompt or RAG baselines.</p>
+<h3 id="q7-other-techniques-worth-naming">Q7. Other techniques worth naming</h3>
+<p><strong>Answer:</strong> <strong>Quantization</strong> (INT8/INT4 for serving), <strong>distillation</strong>, <strong>model merging</strong> (SLERP, TIES), <strong>synthetic data generation</strong> with a stronger model (check licensing), <strong>curriculum learning</strong>, <strong>continued pretraining</strong> for domain vocabulary, and <strong>long-context extension</strong> (RoPE scaling).</p>
+<hr>
+<h2 id="7-extended-answers-healthcare-llm-selection">7. Extended answers: healthcare LLM selection</h2>
+<h3 id="q1-give-a-structured-decision-framework">Q1. Give a structured decision framework.</h3>
+<p><strong>Answer:</strong> Ask five questions in order:</p>
+<ol><li><strong>Does the data contain PHI?</strong> If yes and it cannot leave the boundary, use self-hosted. If a BAA-covered cloud is allowed, managed cloud works.</li><li><strong>What is the task?</strong> Extraction, classification, and coding are fine on small models. Complex multi-step reasoning and long-document summaries favour frontier models.</li><li><strong>What is the volume and latency?</strong> High volume with steady load favours self-hosting. Spiky or low volume favours pay-per-token.</li><li><strong>What is the team capacity?</strong> Self-hosting needs GPUs, MLOps, patching, and monitoring.</li><li><strong>What is the risk level?</strong> Clinical decision support needs human review, an audit trail, and possibly regulatory review (FDA software-as-medical-device rules in some cases).</li></ol>
+<h3 id="q2-compare-candidate-models">Q2. Compare candidate models.</h3>
+<div class="table-wrap"><table><thead><tr><th>Model type</th><th>Examples</th><th>Notes</th></tr></thead><tbody><tr><td>General open-source</td><td>Llama 3.x, Mistral, Qwen</td><td>Strong baselines, can be fine-tuned, license varies</td></tr><tr><td>Medical open-source</td><td>Meditron, BioMistral, ClinicalCamel</td><td>Domain-tuned, but evaluate carefully because many lag newer general models</td></tr><tr><td>Encoder models</td><td>BioBERT, ClinicalBERT, PubMedBERT</td><td>Excellent for NER, classification, and embeddings, cheap</td></tr><tr><td>Managed cloud</td><td>Azure OpenAI (GPT), AWS Bedrock (Claude, Llama), Vertex AI (Gemini, MedLM)</td><td>Frontier quality, BAA available, private endpoints</td></tr></tbody></table></div>
+<h3 id="q3-cost-comparison-approach">Q3. Cost comparison approach</h3>
+<p><strong>Answer:</strong> Self-hosted cost is mostly fixed (GPU hours, plus engineers) and drops per request at high utilization. Cloud cost is per token: <code>requests × (input + output tokens) × price</code>. Compute the break-even point with your expected volume, and include engineering time and idle GPU cost. Routing most simple calls to a small model and only hard cases to a large one cuts cost on either option.</p>
+<h3 id="q4-de-identification-and-privacy-in-practice">Q4. De-identification and privacy in practice</h3>
+<p><strong>Answer:</strong> Apply HIPAA Safe Harbor identifiers (18 types: names, dates, addresses, MRN, phone, and so on) with NER plus regex. Replace with placeholders, keep the mapping table in a secure store, and re-identify only at the output stage if allowed. Also apply minimum-necessary access, encryption, audit logs, retention limits, and an agreement that the vendor does not train on your data.</p>
+<h3 id="q5-reducing-hallucination-in-clinical-settings">Q5. Reducing hallucination in clinical settings</h3>
+<p><strong>Answer:</strong> Ground answers in retrieved source documents (RAG) and force citations with page numbers. Use &quot;answer only from context, otherwise say not found&quot;. Use structured output with schema validation. Add a verification pass (a second check that every claim is supported by a cited passage). Route low-confidence answers to a clinician. Measure faithfulness continuously on a clinician-reviewed golden set.</p>
+<h3 id="q6-how-would-you-answer-the-interview-question-directly">Q6. How would you answer the interview question directly?</h3>
+<p><strong>Answer (short script):</strong> &quot;It depends mainly on data sensitivity. For raw PHI I would default to a self-hosted open-source model inside our network, fine-tuned for the narrow tasks, because the data never leaves. For harder reasoning I would use a cloud model under a BAA on de-identified or approved data. I would not pick by reputation: I would build a golden set from our own documents, benchmark two or three candidates on accuracy, hallucination, latency, and cost, then choose. Everything is grounded with RAG, cited, and reviewed by a human for clinical use.&quot;</p>
+<hr>
+<h2 id="8-extended-answers-technical-and-non-technical-project-issues">8. Extended answers: technical and non-technical project issues</h2>
+<h3 id="q1-more-technical-star-examples">Q1. More technical STAR examples</h3>
+<p><strong>Example A: Latency</strong></p>
+<ul><li><strong>Situation:</strong> The RAG assistant took 12 seconds per answer.</li><li><strong>Task:</strong> Bring it under 4 seconds.</li><li><strong>Action:</strong> Profiled each stage. Reranking and the LLM call dominated. I reduced the reranker input from 30 to 10 candidates, cached embeddings and frequent queries, streamed the response, ran graph and vector retrieval in parallel, and moved extraction to an offline step.</li><li><strong>Result:</strong> Median latency fell to a few seconds and perceived latency improved further through streaming.</li></ul>
+<p><strong>Example B: Data quality</strong></p>
+<ul><li><strong>Situation:</strong> Extracted entities were inconsistent (&quot;IBM&quot; and &quot;International Business Machines&quot; as separate nodes).</li><li><strong>Task:</strong> Make graph answers trustworthy.</li><li><strong>Action:</strong> Added entity resolution (normalization, alias tables, embedding-similarity merge with a review threshold) before writing to Neo4j.</li><li><strong>Result:</strong> Fewer duplicate nodes and better multi-hop answers.</li></ul>
+<p><strong>Example C: Production failures</strong></p>
+<ul><li><strong>Situation:</strong> Intermittent LLM API timeouts and rate limits.</li><li><strong>Action:</strong> Added retries with exponential backoff and jitter, request queues, timeouts, a fallback model, and alerting on error rate.</li><li><strong>Result:</strong> Failures became rare and invisible to users.</li></ul>
+<h3 id="q2-more-non-technical-star-examples">Q2. More non-technical STAR examples</h3>
+<p><strong>Example A: Scope creep</strong></p>
+<ul><li><strong>Situation:</strong> New feature requests arrived every week.</li><li><strong>Action:</strong> Kept a prioritized backlog, estimated each request, showed the trade-off in timeline, and agreed a change-control step with the product owner.</li><li><strong>Result:</strong> The release shipped on schedule with the agreed scope.</li></ul>
+<p><strong>Example B: Stakeholder disagreement</strong></p>
+<ul><li><strong>Situation:</strong> Business wanted the best-quality model, and security wanted no external APIs.</li><li><strong>Action:</strong> Presented a comparison with data, proposed a hybrid design (self-hosted for sensitive data, cloud for de-identified data), and got sign-off from both.</li><li><strong>Result:</strong> Both constraints were met.</li></ul>
+<p><strong>Example C: Dependency on another team</strong></p>
+<ul><li><strong>Situation:</strong> Data access was delayed for weeks.</li><li><strong>Action:</strong> Escalated with a clear impact statement and dates, and in the meantime built against sample and synthetic data so work continued.</li><li><strong>Result:</strong> Access was unblocked and little time was lost.</li></ul>
+<h3 id="q3-how-do-you-structure-the-answer-in-the-interview">Q3. How do you structure the answer in the interview?</h3>
+<p><strong>Answer:</strong> Keep it to about two minutes. Say the situation in one or two sentences, spend most of the time on your <strong>own actions</strong> and why you chose them, and finish with a <strong>measurable result</strong> and what you learned. Use &quot;I&quot; for your own contribution and &quot;we&quot; for the team. Mention at least one trade-off.</p>
+<h3 id="q4-common-follow-ups">Q4. Common follow-ups</h3>
+<div class="table-wrap"><table><thead><tr><th>Question</th><th>Strong answer</th></tr></thead><tbody><tr><td>What would you do differently?</td><td>Build evaluation earlier, involve users sooner, and set up monitoring before launch</td></tr><tr><td>How did you handle disagreement?</td><td>Use data and a small experiment to decide, then commit</td></tr><tr><td>How do you prioritize?</td><td>Impact against effort and risk, agreed with stakeholders</td></tr><tr><td>How did you handle a missed deadline?</td><td>Flag it early, show options (cut scope or add time), and communicate clearly</td></tr></tbody></table></div>
+<hr>
+<h2 id="9-extended-answers-databricks-agents-and-etl">9. Extended answers: Databricks agents and ETL</h2>
+<h3 id="q1-explain-the-medallion-architecture-in-more-detail">Q1. Explain the medallion architecture in more detail.</h3>
+<p><strong>Answer:</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Content</th><th>Typical operations</th></tr></thead><tbody><tr><td><strong>Bronze</strong></td><td>Raw, append-only copy of the source, with ingestion metadata (<code>_ingest_ts</code>, <code>_source_file</code>)</td><td>Auto Loader, minimal parsing, keep history for replay</td></tr><tr><td><strong>Silver</strong></td><td>Cleaned, conformed, deduplicated, joined data</td><td>Type casting, null handling, <code>MERGE</code> upserts, data quality rules, SCD handling</td></tr><tr><td><strong>Gold</strong></td><td>Business-ready, aggregated, or feature tables</td><td>Aggregations, star schemas, serving to BI, ML, and vector indexing</td></tr></tbody></table></div>
+<p>The reason for layers is replayability (rebuild silver and gold from bronze), clear ownership, and incremental quality improvement.</p>
+<h3 id="q2-show-an-incremental-upsert-with-delta-merge-cdc">Q2. Show an incremental upsert with Delta <code>MERGE</code> (CDC).</h3>
+<pre><code class="language-python">from delta.tables import DeltaTable
+
+updates = spark.read.table(&quot;main.silver.customers_changes&quot;)
+target = DeltaTable.forName(spark, &quot;main.silver.customers&quot;)
+
+(target.alias(&quot;t&quot;)
+   .merge(updates.alias(&quot;s&quot;), &quot;t.customer_id = s.customer_id&quot;)
+   .whenMatchedUpdateAll(condition=&quot;s.updated_at &gt; t.updated_at&quot;)
+   .whenNotMatchedInsertAll()
+   .execute())</code></pre>
+<p>For change feeds, DLT also provides <code>dlt.apply_changes()</code> (or <code>create_auto_cdc_flow</code> in newer releases) to handle inserts, updates, deletes, and out-of-order data.</p>
+<h3 id="q3-auto-loader-details">Q3. Auto Loader details</h3>
+<p><strong>Answer:</strong> Auto Loader uses file-notification or directory-listing modes to discover new files, stores progress in a checkpoint (exactly-once), infers schema, and handles schema evolution with a <code>_rescued_data</code> column for unexpected fields.</p>
+<pre><code class="language-python">df = (spark.readStream.format(&quot;cloudFiles&quot;)
+      .option(&quot;cloudFiles.format&quot;, &quot;csv&quot;)
+      .option(&quot;cloudFiles.schemaLocation&quot;, &quot;/Volumes/main/meta/schema/orders&quot;)
+      .load(&quot;/Volumes/main/raw/orders/&quot;))
+
+(df.writeStream
+   .option(&quot;checkpointLocation&quot;, &quot;/Volumes/main/meta/chk/orders&quot;)
+   .trigger(availableNow=True)
+   .toTable(&quot;main.bronze.orders&quot;))</code></pre>
+<h3 id="q4-orchestration-and-operations">Q4. Orchestration and operations</h3>
+<p><strong>Answer:</strong> Use <strong>Workflows (Jobs)</strong> with task dependencies, retries, timeouts, schedules or file-arrival triggers, parameters, and failure alerts. Deploy as code with <strong>Databricks Asset Bundles</strong> and CI/CD (dev, staging, prod workspaces). Use job clusters or serverless for cost control, and monitor with system tables, event logs, and lineage.</p>
+<h3 id="q5-data-quality">Q5. Data quality</h3>
+<p><strong>Answer:</strong> DLT expectations (<code>expect</code>, <code>expect_or_drop</code>, <code>expect_or_fail</code>) with metrics in the event log, Delta constraints (<code>NOT NULL</code>, <code>CHECK</code>), quarantine tables for bad records, and freshness monitoring. Choose between dropping, quarantining, and failing based on how critical the rule is.</p>
+<h3 id="q6-preparing-documents-for-an-agent-etl-to-rag">Q6. Preparing documents for an agent (ETL to RAG)</h3>
+<p><strong>Answer:</strong></p>
+<ol><li>Ingest PDFs into a Unity Catalog <strong>Volume</strong> (bronze).</li><li>Parse with a layout-aware parser (for example <code>ai_parse_document</code> or an open-source parser) into text plus metadata (silver).</li><li>Chunk (structure-aware with overlap) and write to a Delta table with a primary key, <code>chunk_id</code>, and <strong>Change Data Feed enabled</strong>.</li><li>Create a <strong>Vector Search</strong> Delta Sync index on the chunk table (managed embeddings, or self-managed embeddings from a Model Serving endpoint).</li><li>The index updates automatically as the table changes.</li></ol>
+<pre><code class="language-python">from databricks.vector_search.client import VectorSearchClient
+
+vsc = VectorSearchClient()
+vsc.create_delta_sync_index(
+    endpoint_name=&quot;rag_endpoint&quot;,
+    index_name=&quot;main.ai.docs_index&quot;,
+    source_table_name=&quot;main.gold.doc_chunks&quot;,
+    pipeline_type=&quot;TRIGGERED&quot;,
+    primary_key=&quot;chunk_id&quot;,
+    embedding_source_column=&quot;text&quot;,
+    embedding_model_endpoint_name=&quot;databricks-gte-large-en&quot;,
+)</code></pre>
+<h3 id="q7-agent-patterns-and-components">Q7. Agent patterns and components</h3>
+<p><strong>Answer:</strong></p>
+<ul><li><strong>Single-agent with tools:</strong> an LLM that decides when to call retrieval, SQL, or UC functions. Good default.</li><li><strong>Multi-agent / supervisor:</strong> a supervisor routes to specialist agents (for example <strong>Genie</strong> for text-to-SQL on tables, and a RAG agent for documents).</li><li><strong>Tools:</strong> Unity Catalog functions, Vector Search retriever, MCP servers, and external APIs.</li><li><strong>State and memory:</strong> LangGraph checkpoints, or Lakebase/Delta tables for conversation history.</li><li><strong>Tracing:</strong> MLflow Tracing records every LLM call, tool call, and retrieval step for debugging.</li></ul>
+<p>Simplified tool definition as a UC function:</p>
+<pre><code class="language-sql">CREATE OR REPLACE FUNCTION main.ai.get_order_status(order_id STRING)
+RETURNS STRING
+COMMENT &#x27;Returns the status of an order by id&#x27;
+RETURN SELECT status FROM main.gold.orders WHERE id = order_id;</code></pre>
+<h3 id="q8-evaluating-and-monitoring-an-agent">Q8. Evaluating and monitoring an agent</h3>
+<p><strong>Answer:</strong> Build an <strong>evaluation dataset</strong> of questions with expected facts. Run <strong>MLflow evaluation</strong> with built-in judges (groundedness, relevance, correctness, safety, retrieval precision) and custom guideline judges. Collect stakeholder feedback through the <strong>Review App</strong>. After deployment, enable <strong>inference tables</strong> and production monitoring to track quality, latency, token cost, and errors, then feed failures back into the evaluation set.</p>
+<h3 id="q9-security-and-governance-for-agents">Q9. Security and governance for agents</h3>
+<p><strong>Answer:</strong> Unity Catalog permissions on tables, functions, models, and indexes. Run tools <strong>on behalf of the end user</strong> (OBO authentication) so row and column security is respected, or use service principals with least privilege. Store secrets in secret scopes, use AI Gateway for rate limits, guardrails, PII filters, and usage tracking, and keep audit logs.</p>
+<h3 id="q10-likely-interview-questions-with-crisp-answers">Q10. Likely interview questions with crisp answers</h3>
+<div class="table-wrap"><table><thead><tr><th>Question</th><th>Crisp answer</th></tr></thead><tbody><tr><td>Delta Lake vs Parquet?</td><td>Delta adds an ACID transaction log, schema enforcement, time travel, and <code>MERGE</code> on top of Parquet files</td></tr><tr><td>DLT vs plain Spark jobs?</td><td>DLT is declarative: it handles dependencies, retries, quality expectations, and lineage, so you write less orchestration code</td></tr><tr><td>How do you avoid reprocessing data?</td><td>Checkpoints with Auto Loader or streaming, plus idempotent <code>MERGE</code> writes</td></tr><tr><td>How do you handle schema changes?</td><td>Auto Loader schema evolution with <code>_rescued_data</code>, Delta <code>mergeSchema</code>, and contracts or alerts for breaking changes</td></tr><tr><td>How do you control cost?</td><td>Job clusters or serverless, autoscaling, auto-termination, <code>availableNow</code> triggers, <code>OPTIMIZE</code>, and right-sizing</td></tr><tr><td>How do you pick a foundation model on Databricks?</td><td>Benchmark candidates from Foundation Model APIs on your evaluation set for quality, latency, and cost</td></tr><tr><td>How do you reduce agent hallucination?</td><td>Better retrieval, grounding instructions, citations, evaluation judges, and human review</td></tr></tbody></table></div></div>
     </article>
   </main>
   <footer class="site-footer"><span>AakStudy</span><span>Made for focused review, on any screen.</span></footer>

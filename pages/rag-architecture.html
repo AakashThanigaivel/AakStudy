@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="Hybrid + Graph RAG blueprint: OCR, chunking, FAISS, BM25, Neo4j, reranking.">
+  <title>RAG and Graph RAG Architecture — Hybrid + Graph Pipeline Blueprint · AakStudy</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/index.html" aria-label="AakStudy home"><span class="brand-mark">A</span><span>AakStudy</span></a>
+    <a class="home-link" href="/index.html">All topics <span aria-hidden="true">↗</span></a>
+  </header>
+  <nav class="topic-nav" aria-label="Study topics"><a href="/pages/ds-ml-ai.html">Data, ML &amp; AI</a><a href="/pages/python.html">Python</a><a href="/pages/rag.html">RAG &amp; Graph RAG</a><a href="/pages/rag-architecture.html" aria-current="page">RAG Architecture</a><a href="/pages/llm-architecture.html">LLM Architecture</a><a href="/pages/langchain.html">LangChain &amp; LangGraph</a><a href="/pages/operations.html">Deployment &amp; Ops</a><a href="/pages/interview-theory.html">Interview Theory</a><a href="/pages/interview-practical.html">Interview Practical</a><a href="/pages/work-experience.html">Work Experience</a></nav>
+  
+  <main class="reading-layout">
+    <aside class="toc"><p class="eyebrow">ON THIS PAGE</p><a class="toc-level-2" href="#1-architecture-overview">1. Architecture Overview</a><a class="toc-level-2" href="#2-configuration-and-models">2. Configuration and Models</a><a class="toc-level-2" href="#3-ocr-and-layout-aware-ingestion">3. OCR and Layout-Aware Ingestion</a><a class="toc-level-2" href="#4-chunking-strategy-structural-overlap">4. Chunking Strategy (Structural + Overlap)</a><a class="toc-level-2" href="#5-dual-indexing-engine-faiss-bm25-neo4j">5. Dual Indexing Engine (FAISS + BM25 + Neo4j)</a><a class="toc-level-2" href="#6-metadata-filtering-hybrid-search-rrf-and-graph-traversal">6. Metadata Filtering, Hybrid Search (RRF), and Graph Traversal</a><a class="toc-level-2" href="#7-cross-encoder-reranking-and-generation">7. Cross-Encoder Reranking and Generation</a><a class="toc-level-3" href="#execution-example">Execution example</a><a class="toc-level-2" href="#8-how-to-explain-this-in-an-interview">8. How to Explain This in an Interview</a><a class="toc-level-3" href="#stage-1-ingestion-and-layout-aware-ocr">Stage 1: Ingestion and layout-aware OCR</a><a class="toc-level-3" href="#stage-2-chunking-strategy">Stage 2: Chunking strategy</a><a class="toc-level-3" href="#stage-3-dual-storage-faiss-neo4j">Stage 3: Dual storage (FAISS + Neo4j)</a><a class="toc-level-3" href="#stage-4-metadata-filtering">Stage 4: Metadata filtering</a><a class="toc-level-3" href="#stage-5-hybrid-search-dense-sparse-rrf">Stage 5: Hybrid search (dense + sparse + RRF)</a><a class="toc-level-3" href="#stage-6-cross-encoder-reranking-and-generation">Stage 6: Cross-encoder reranking and generation</a><a class="toc-level-2" href="#9-cheat-sheet-for-follow-up-questions">9. Cheat Sheet for Follow-Up Questions</a></aside>
+    <article class="article">
+      <a class="back-link" href="/index.html">← All study topics</a>
+      <p class="eyebrow">STUDY GUIDE</p>
+      <h1>RAG and Graph RAG Architecture — Hybrid + Graph Pipeline Blueprint</h1>
+      <p class="article-intro">Hybrid + Graph RAG blueprint: OCR, chunking, FAISS, BM25, Neo4j, reranking.</p>
+      <div class="resource-row"><a class="button button-primary" href="/RAG_Architecture.pdf" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a><a class="button button-secondary" href="/RAG_Architecture.md" download>Download Markdown</a></div>
+      <div class="article-content"><blockquote><p>Purpose: learn and explain a production-style RAG architecture end to end: OCR/layout ingestion, chunking, metadata filtering, hybrid search (FAISS + BM25), Graph RAG (Neo4j), cross-encoder reranking, and grounded LLM generation.</p></blockquote>
+<hr>
+<h2 id="1-architecture-overview">1. Architecture Overview</h2>
+<pre><code class="language-text">Scanned PDFs / contracts
+  -&gt; Layout-aware OCR (Docling / Unstructured / PaddleOCR)
+  -&gt; Structural chunking + overlap (chunk_id + metadata)
+  -&gt; Dual indexing
+       -&gt; FAISS   (dense embeddings, bge-large-en-v1.5, 1024-dim)
+       -&gt; BM25    (sparse keywords)
+       -&gt; Neo4j   (Entity, Chunk nodes, MENTIONED_IN / RELATED_TO edges)
+
+User query (+ metadata filters)
+  -&gt; Metadata pre-filter (valid chunk ids)
+  -&gt; Dense search (FAISS) + Sparse search (BM25)
+  -&gt; Reciprocal Rank Fusion (RRF)
+  -&gt; Cross-encoder rerank (bge-reranker-large) -&gt; top 3 chunks
+  -&gt; Graph traversal (Neo4j, 1-2 hops) -&gt; triples
+  -&gt; Grounded prompt (graph facts + excerpts + citations)
+  -&gt; LLM answer</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Component</th><th>Why it exists</th></tr></thead><tbody><tr><td>Ingestion</td><td>Layout-aware OCR</td><td>Keeps tables, headers, and page numbers intact</td></tr><tr><td>Chunking</td><td>Structural + 10–15% overlap</td><td>Avoids cutting sentences; every chunk is traceable</td></tr><tr><td>Dense index</td><td>FAISS <code>IndexFlatIP</code> on normalized vectors</td><td>Cosine similarity for semantic meaning</td></tr><tr><td>Sparse index</td><td>BM25</td><td>Exact keywords, error codes, SKUs</td></tr><tr><td>Graph index</td><td>Neo4j</td><td>Multi-hop questions across documents</td></tr><tr><td>Filtering</td><td>Metadata pre-filter</td><td>Year, doc type, access roles before similarity math</td></tr><tr><td>Fusion</td><td>RRF</td><td>Merges rankings with different score scales</td></tr><tr><td>Reranking</td><td>Cross-encoder</td><td>Accurate query + chunk scoring on a small candidate set</td></tr><tr><td>Generation</td><td>LLM with strict grounding</td><td>Answers only from context, with page citations</td></tr></tbody></table></div>
+<hr>
+<h2 id="2-configuration-and-models">2. Configuration and Models</h2>
+<pre><code class="language-python">import json
+import uuid
+from typing import Any, Dict, List, Optional
+
+import faiss
+import numpy as np
+from neo4j import GraphDatabase
+from rank_bm25 import BM25Okapi
+from sentence_transformers import CrossEncoder, SentenceTransformer
+
+EMBED_MODEL_NAME = &quot;BAAI/bge-large-en-v1.5&quot;    # 1024-dim dense embeddings
+RERANK_MODEL_NAME = &quot;BAAI/bge-reranker-large&quot;  # cross-encoder for precision
+
+embedder = SentenceTransformer(EMBED_MODEL_NAME)
+reranker = CrossEncoder(RERANK_MODEL_NAME)
+
+
+# Mock LLM call (replace with OpenAI / Gemini / Ollama SDK in production)
+def call_llm(prompt: str, json_mode: bool = False) -&gt; str:
+    if json_mode:
+        return json.dumps({
+            &quot;entities&quot;: [{&quot;name&quot;: &quot;Acme Corp&quot;, &quot;type&quot;: &quot;Organization&quot;}],
+            &quot;relations&quot;: [],
+        })
+    return &quot;Synthesized grounded response based on retrieved vector and graph context.&quot;</code></pre>
+<hr>
+<h2 id="3-ocr-and-layout-aware-ingestion">3. OCR and Layout-Aware Ingestion</h2>
+<p>Naive text extractors scramble tables and multi-column layouts. A layout-aware parser detects headers and paragraphs, converts tables to Markdown, and keeps metadata such as page number and document type.</p>
+<pre><code class="language-python">def extract_text_with_ocr(file_path: str) -&gt; List[Dict[str, Any]]:
+    &quot;&quot;&quot;
+    In production: use Docling, Unstructured.io, or PaddleOCR.
+    Preserves page numbers, headers, and converts tables to Markdown.
+    &quot;&quot;&quot;
+    return [
+        {
+            &quot;text&quot;: (
+                &quot;# Master Services Agreement\nAcme Corp signed a cloud&quot;
+                &quot; infrastructure contract with BetaTech on 2025-03-15.&quot;
+            ),
+            &quot;metadata&quot;: {&quot;source&quot;: file_path, &quot;page&quot;: 1, &quot;doc_type&quot;: &quot;contract&quot;, &quot;year&quot;: 2025},
+        },
+        {
+            &quot;text&quot;: (
+                &quot;## SLA &amp; Penalties\nBetaTech guarantees 99.99% uptime. Error&quot;
+                &quot; code ERR-504 incurs a 10% monthly credit.&quot;
+            ),
+            &quot;metadata&quot;: {&quot;source&quot;: file_path, &quot;page&quot;: 2, &quot;doc_type&quot;: &quot;contract&quot;, &quot;year&quot;: 2025},
+        },
+    ]</code></pre>
+<hr>
+<h2 id="4-chunking-strategy-structural-overlap">4. Chunking Strategy (Structural + Overlap)</h2>
+<p>Split while preserving section boundaries, with 10–15% overlap. Attach a unique <code>chunk_id</code> and the page metadata so any answer can be traced to its exact page.</p>
+<pre><code class="language-python">def chunk_documents(
+    pages: List[Dict[str, Any]], chunk_size: int = 400, overlap: int = 50
+) -&gt; List[Dict[str, Any]]:
+    chunks = []
+    for page in pages:
+        words = page[&quot;text&quot;].split()
+        for i in range(0, len(words), chunk_size - overlap):
+            chunks.append({
+                &quot;chunk_id&quot;: str(uuid.uuid4()),
+                &quot;text&quot;: &quot; &quot;.join(words[i : i + chunk_size]),
+                &quot;metadata&quot;: page[&quot;metadata&quot;],
+            })
+    return chunks</code></pre>
+<hr>
+<h2 id="5-dual-indexing-engine-faiss-bm25-neo4j">5. Dual Indexing Engine (FAISS + BM25 + Neo4j)</h2>
+<p>Vector RAG finds local semantic similarity but fails at multi-hop questions across documents. The same chunks are therefore indexed into two stores:</p>
+<ul><li><strong>FAISS</strong> holds dense embeddings for fast similarity search.</li><li><strong>Neo4j</strong> holds extracted entities and relationships. Each entity links to a <code>:Chunk</code> node carrying the <code>chunk_id</code>, which bridges the knowledge graph back to the raw text.</li></ul>
+<pre><code class="language-python">class HybridGraphStore:
+    def __init__(self, neo4j_uri: str, neo4j_user: str, neo4j_pass: str):
+        self.chunks: List[Dict[str, Any]] = []
+        self.dimension = embedder.get_sentence_embedding_dimension()
+
+        # Inner product on normalized vectors = cosine similarity
+        self.faiss_index = faiss.IndexFlatIP(self.dimension)
+        self.bm25: Optional[BM25Okapi] = None
+
+        try:
+            self.driver = GraphDatabase.driver(neo4j_uri, auth=(neo4j_user, neo4j_pass))
+        except Exception:
+            self.driver = None  # allows vector-only local tests
+
+    def ingest(self, chunks: List[Dict[str, Any]]):
+        self.chunks.extend(chunks)
+        texts = [c[&quot;text&quot;] for c in chunks]
+
+        # A. Dense vector indexing (FAISS)
+        embeddings = embedder.encode(texts, normalize_embeddings=True)
+        self.faiss_index.add(np.array(embeddings, dtype=&quot;float32&quot;))
+
+        # B. Sparse keyword indexing (BM25)
+        self.bm25 = BM25Okapi([doc.lower().split() for doc in texts])
+
+        # C. Knowledge graph extraction and ingestion (Neo4j)
+        if self.driver:
+            for chunk in chunks:
+                self._extract_and_store_graph(chunk)
+
+    def _extract_and_store_graph(self, chunk: Dict[str, Any]):
+        prompt = f&quot;&quot;&quot;
+        Extract entities and relationships as JSON from this text:
+        {chunk[&#x27;text&#x27;]}
+        Format: {{&quot;entities&quot;: [{{&quot;name&quot;: &quot;...&quot;, &quot;type&quot;: &quot;...&quot;}}], &quot;relations&quot;: [{{&quot;source&quot;: &quot;...&quot;, &quot;target&quot;: &quot;...&quot;, &quot;type&quot;: &quot;...&quot;}}]}}
+        &quot;&quot;&quot;
+        graph_data = json.loads(call_llm(prompt, json_mode=True))
+
+        with self.driver.session() as session:
+            # Chunk node bridges graph -&gt; vector text
+            session.run(
+                &quot;MERGE (c:Chunk {id: $cid}) SET c.text = $text&quot;,
+                cid=chunk[&quot;chunk_id&quot;], text=chunk[&quot;text&quot;],
+            )
+            for ent in graph_data.get(&quot;entities&quot;, []):
+                session.run(
+                    &quot;&quot;&quot;
+                    MERGE (e:Entity {name: $name})
+                    SET e.type = $type
+                    WITH e
+                    MATCH (c:Chunk {id: $cid})
+                    MERGE (e)-[:MENTIONED_IN]-&gt;(c)
+                    &quot;&quot;&quot;,
+                    name=ent[&quot;name&quot;], type=ent[&quot;type&quot;], cid=chunk[&quot;chunk_id&quot;],
+                )
+            for rel in graph_data.get(&quot;relations&quot;, []):
+                session.run(
+                    &quot;&quot;&quot;
+                    MERGE (a:Entity {name: $src})
+                    MERGE (b:Entity {name: $tgt})
+                    MERGE (a)-[:RELATED_TO {type: $rtype}]-&gt;(b)
+                    &quot;&quot;&quot;,
+                    src=rel[&quot;source&quot;], tgt=rel[&quot;target&quot;], rtype=rel[&quot;type&quot;],
+                )</code></pre>
+<hr>
+<h2 id="6-metadata-filtering-hybrid-search-rrf-and-graph-traversal">6. Metadata Filtering, Hybrid Search (RRF), and Graph Traversal</h2>
+<p>Metadata is applied before the expensive similarity step (for example <code>year: 2025</code> or user access roles). FAISS is a pure vector library without native JSON filtering, so valid chunk ids are computed first and the results are restricted to that subset.</p>
+<p>Hybrid search pairs dense retrieval (meaning) with BM25 (exact tokens such as <code>ERR-504</code>). Their score scales differ, so the two ranked lists are merged with <strong>Reciprocal Rank Fusion</strong>: <code>score(d) = Σ 1 / (k + rank(d))</code>, with <code>k = 60</code>.</p>
+<pre><code class="language-python">    def _matches_filter(self, chunk: Dict[str, Any], filters: Optional[Dict[str, Any]]) -&gt; bool:
+        if not filters:
+            return True
+        return all(chunk[&quot;metadata&quot;].get(k) == v for k, v in filters.items())
+
+    def hybrid_retrieve(
+        self, query: str, filters: Optional[Dict[str, Any]] = None, top_k: int = 5
+    ) -&gt; List[Dict[str, Any]]:
+        # 1. Pre-filter valid chunk indices by metadata
+        valid_indices = {
+            idx for idx, c in enumerate(self.chunks) if self._matches_filter(c, filters)
+        }
+        if not valid_indices:
+            return []
+
+        # 2. Dense search (FAISS)
+        q_emb = embedder.encode([query], normalize_embeddings=True).astype(&quot;float32&quot;)
+        _, indices = self.faiss_index.search(q_emb, len(self.chunks))
+        dense_ranked = [i for i in indices[0] if i != -1 and i in valid_indices]
+
+        # 3. Sparse search (BM25)
+        bm25_scores = self.bm25.get_scores(query.lower().split())
+        sparse_ranked = sorted(valid_indices, key=lambda i: bm25_scores[i], reverse=True)
+
+        # 4. Reciprocal Rank Fusion
+        rrf_scores: Dict[int, float] = {}
+        k_rrf = 60
+        for ranked in (dense_ranked, sparse_ranked):
+            for rank, idx in enumerate(ranked):
+                rrf_scores[idx] = rrf_scores.get(idx, 0.0) + 1.0 / (k_rrf + rank + 1)
+
+        top = sorted(rrf_scores, key=rrf_scores.get, reverse=True)[: top_k * 2]
+        return [self.chunks[i] for i in top]
+
+    def graph_retrieve(self, query: str) -&gt; List[str]:
+        &quot;&quot;&quot;Query Neo4j for relationships of entities mentioned in the query.&quot;&quot;&quot;
+        if not self.driver:
+            return []
+        with self.driver.session() as session:
+            result = session.run(
+                &quot;&quot;&quot;
+                MATCH (e:Entity)-[r]-&gt;(neighbor)
+                WHERE toLower($query) CONTAINS toLower(e.name)
+                RETURN e.name + &#x27; -[&#x27; + type(r) + &#x27;]-&gt; &#x27; + coalesce(neighbor.name, neighbor.id) AS triple
+                LIMIT 10
+                &quot;&quot;&quot;,
+                query=query,
+            )
+            return [record[&quot;triple&quot;] for record in result]</code></pre>
+<hr>
+<h2 id="7-cross-encoder-reranking-and-generation">7. Cross-Encoder Reranking and Generation</h2>
+<p>Bi-encoders (FAISS) embed query and document separately: fast over millions of chunks but coarse. A cross-encoder scores query and chunk together, which is accurate but too slow for the whole corpus, so it only reranks the top 10–15 hybrid candidates. The top 3 chunks plus the Neo4j triples go to the LLM with strict grounding instructions.</p>
+<pre><code class="language-python">    def answer_query(self, query: str, filters: Optional[Dict[str, Any]] = None) -&gt; str:
+        # A. Candidates from hybrid search and the knowledge graph
+        vector_candidates = self.hybrid_retrieve(query, filters=filters, top_k=5)
+        graph_facts = self.graph_retrieve(query)
+
+        # B. Rerank text chunks with the cross-encoder
+        top_chunks = []
+        if vector_candidates:
+            pairs = [[query, c[&quot;text&quot;]] for c in vector_candidates]
+            scores = reranker.predict(pairs)
+            ranked = sorted(zip(vector_candidates, scores), key=lambda x: x[1], reverse=True)
+            top_chunks = [c for c, _ in ranked[:3]]
+
+        # C. Grounded prompt
+        context_text = &quot;\n\n&quot;.join(
+            f&quot;[Source: {c[&#x27;metadata&#x27;][&#x27;source&#x27;]}, Page {c[&#x27;metadata&#x27;][&#x27;page&#x27;]}] {c[&#x27;text&#x27;]}&quot;
+            for c in top_chunks
+        )
+        graph_text = &quot;\n&quot;.join(graph_facts) if graph_facts else &quot;No graph triples matched.&quot;
+        final_prompt = f&quot;&quot;&quot;
+        Answer the user&#x27;s question using ONLY the provided context. Cite page numbers.
+        --- KNOWLEDGE GRAPH FACTS ---
+        {graph_text}
+        --- DOCUMENT EXCERPTS ---
+        {context_text}
+        Question: {query}
+        &quot;&quot;&quot;
+        return call_llm(final_prompt)</code></pre>
+<h3 id="execution-example">Execution example</h3>
+<pre><code class="language-python">if __name__ == &quot;__main__&quot;:
+    raw_pages = extract_text_with_ocr(&quot;contract_2025.pdf&quot;)
+    chunks = chunk_documents(raw_pages)
+    rag = HybridGraphStore(&quot;bolt://localhost:7687&quot;, &quot;neo4j&quot;, &quot;password&quot;)
+    rag.ingest(chunks)
+    response = rag.answer_query(
+        query=&quot;What is the penalty for ERR-504 in the Acme Corp contract?&quot;,
+        filters={&quot;doc_type&quot;: &quot;contract&quot;, &quot;year&quot;: 2025},
+    )
+    print(response)</code></pre>
+<hr>
+<h2 id="8-how-to-explain-this-in-an-interview">8. How to Explain This in an Interview</h2>
+<p>When asked <em>&quot;Walk me through how you would design a RAG system for complex unstructured documents,&quot;</em> answer in six stages and explain why each piece exists.</p>
+<h3 id="stage-1-ingestion-and-layout-aware-ocr">Stage 1: Ingestion and layout-aware OCR</h3>
+<p><strong>What to say:</strong> &quot;Unstructured documents like scanned PDFs or contracts fail with naive text extractors because tables and multi-column layouts get scrambled. I start with a layout-aware OCR pipeline, such as Docling or PaddleOCR, to detect headers and paragraphs and convert tables into Markdown while preserving metadata like page numbers and document types.&quot;</p>
+<h3 id="stage-2-chunking-strategy">Stage 2: Chunking strategy</h3>
+<p><strong>What to say:</strong> &quot;Instead of arbitrary fixed-size splitting that cuts sentences in half, I use structural or semantic chunking with 10–15% overlap. Every chunk gets a unique <code>chunk_id</code> and rich metadata tags so we can trace answers back to the exact page.&quot;</p>
+<h3 id="stage-3-dual-storage-faiss-neo4j">Stage 3: Dual storage (FAISS + Neo4j)</h3>
+<p><strong>What to say:</strong> &quot;Standard vector RAG is great for local semantic similarity, but it fails at multi-hop questions across documents. So I index into two stores at once. FAISS stores dense embeddings for fast similarity search. Neo4j stores extracted entities and relationships, and I link each entity node to a <code>:Chunk</code> node containing the <code>chunk_id</code>, which bridges the knowledge graph directly to the raw text.&quot;</p>
+<h3 id="stage-4-metadata-filtering">Stage 4: Metadata filtering</h3>
+<p><strong>What to say:</strong> &quot;Before doing expensive similarity math, I apply metadata pre-filtering, for example <code>year: 2025</code> or user access roles. FAISS is a pure vector library without native JSON filtering, so I filter the valid document IDs first and restrict the search to that subset.&quot;</p>
+<h3 id="stage-5-hybrid-search-dense-sparse-rrf">Stage 5: Hybrid search (dense + sparse + RRF)</h3>
+<p><strong>What to say:</strong> &quot;Pure semantic search struggles with exact keywords, error codes like <code>ERR-504</code>, or product SKUs. So I run hybrid search: dense retrieval via FAISS for conceptual meaning, paired with BM25 keyword retrieval. Since their score scales differ, I merge both ranked lists using Reciprocal Rank Fusion.&quot;</p>
+<h3 id="stage-6-cross-encoder-reranking-and-generation">Stage 6: Cross-encoder reranking and generation</h3>
+<p><strong>What to say:</strong> &quot;Bi-encoders encode query and document separately, which is fast for searching millions of chunks but loses fine-grained context. So I take the top 10–15 candidates from hybrid search and pass them through a cross-encoder reranker such as BGE-Reranker, which scores query and document together. Finally, I feed the top 3 reranked chunks plus the Neo4j graph triples into the LLM with strict grounding instructions.&quot;</p>
+<hr>
+<h2 id="9-cheat-sheet-for-follow-up-questions">9. Cheat Sheet for Follow-Up Questions</h2>
+<div class="table-wrap"><table><thead><tr><th>If the interviewer asks...</th><th>Your crisp answer</th></tr></thead><tbody><tr><td>Why use both bi-encoder and cross-encoder?</td><td>Bi-encoders pre-compute vectors for speed (retrieval). Cross-encoders read query and chunk together for high accuracy (reranking), which is too slow to run on the whole database.</td></tr><tr><td>When would you replace FAISS?</td><td>FAISS is an in-memory library. For distributed scaling, real-time deletions, and native metadata pre-filtering out of the box, I would migrate to Qdrant, Milvus, or Pinecone.</td></tr><tr><td>What is the biggest risk in Graph RAG?</td><td>Entity duplication (for example &quot;IBM&quot; vs &quot;International Business Machines&quot;) and LLM extraction cost. I mitigate it with entity resolution before writing to Neo4j and smaller fine-tuned models for extraction.</td></tr></tbody></table></div></div>
+    </article>
+  </main>
+  <footer class="site-footer"><span>AakStudy</span><span>Made for focused review, on any screen.</span></footer>
+</body>
+</html>
