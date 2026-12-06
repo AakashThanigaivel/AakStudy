@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f4">
-  <meta name="description" content="A small Python coding example from a previous interview.">
-  <title>Interview Coding Example · AakStudy</title>
+  <meta name="description" content="Run-length decoding and length-prefixed encoding and decoding for a list of strings.">
+  <title>Python Coding: Encode and Decode Strings · AakStudy</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
 </head>
@@ -20,19 +20,84 @@
     <article class="article code-article">
       <a class="back-link" href="/index.html">← All study topics</a>
       <p class="eyebrow">CODE EXAMPLE</p>
-      <h1>Interview Coding Example</h1>
-      <p class="article-intro">A small Python coding example from a previous interview.</p>
+      <h1>Python Coding: Encode and Decode Strings</h1>
+      <p class="article-intro">Run-length decoding and length-prefixed encoding and decoding for a list of strings.</p>
       <div class="resource-row"><a class="button button-secondary" href="/previous_inteview_coding.py" download>Download Python file</a></div>
-      <div class="article-content"><pre><code class="language-python">in1=&quot;a2b5c4&quot;
-exp1=&quot;aabbbbbcccc&quot;
-out1=&quot;&quot;
-for i in range(len(in1)):
-    # BOTH WORKS
-    # if i%2==0:
-    #     out1+=in1[i]*int(in1[i+1])
-    if in1[i].isinstance(str):
-        out1+=in1[i]*int(in1[i+1])
-print(out1)</code></pre></div>
+      <div class="article-content">
+        <h2>Length-prefix encoding</h2>
+        <p>Encode each word as its character length, a &#x27;#&#x27;, and then the word itself; concatenate the records. The decoder reads the length first, so words can contain digits, &#x27;#&#x27;, or be empty without making the format ambiguous. Encoding and decoding take O(total characters) time.</p>
+        <p><strong>Example:</strong> <code>["cat", "", "x#4"]</code> becomes <code>3#cat0#3#x#4</code>, then decodes back to the original list.</p>
+        <h2>Reference implementation</h2>
+        <pre><code class="language-python">&quot;&quot;&quot;Interview examples: run-length decoding and length-prefixed string lists.&quot;&quot;&quot;
+
+from typing import List
+
+
+def decode_run_length(encoded: str) -&gt; str:
+    &quot;&quot;&quot;Decode pairs of characters and single-digit repetition counts.&quot;&quot;&quot;
+    if len(encoded) % 2 != 0:
+        raise ValueError(&quot;Encoded run-length input must contain character/count pairs.&quot;)
+
+    decoded = []
+    for index in range(0, len(encoded), 2):
+        character = encoded[index]
+        count_character = encoded[index + 1]
+        if not (&quot;0&quot; &lt;= count_character &lt;= &quot;9&quot;):
+            raise ValueError(&quot;Each run count must be a single ASCII digit.&quot;)
+        decoded.append(character * int(count_character))
+
+    return &quot;&quot;.join(decoded)
+
+
+def encode_strings(words: List[str]) -&gt; str:
+    &quot;&quot;&quot;Encode strings as repeated length#value records.&quot;&quot;&quot;
+    encoded_parts = []
+    for word in words:
+        if not isinstance(word, str):
+            raise TypeError(&quot;Every item must be a string.&quot;)
+        encoded_parts.append(f&quot;{len(word)}#{word}&quot;)
+    return &quot;&quot;.join(encoded_parts)
+
+
+def decode_strings(encoded: str) -&gt; List[str]:
+    &quot;&quot;&quot;Decode length#value records, including empty strings and embedded &#x27;#&#x27;.&quot;&quot;&quot;
+    words = []
+    index = 0
+
+    while index &lt; len(encoded):
+        length_start = index
+        while index &lt; len(encoded) and &quot;0&quot; &lt;= encoded[index] &lt;= &quot;9&quot;:
+            index += 1
+
+        if length_start == index or index == len(encoded) or encoded[index] != &quot;#&quot;:
+            raise ValueError(&quot;Expected an ASCII length followed by &#x27;#&#x27;.&quot;)
+
+        word_length = int(encoded[length_start:index])
+        word_start = index + 1
+        word_end = word_start + word_length
+        if word_end &gt; len(encoded):
+            raise ValueError(&quot;Encoded string ends before the declared word length.&quot;)
+
+        words.append(encoded[word_start:word_end])
+        index = word_end
+
+    return words
+
+
+if __name__ == &quot;__main__&quot;:
+    run_length_input = &quot;a2b5c4&quot;
+    run_length_output = decode_run_length(run_length_input)
+    assert run_length_output == &quot;aabbbbbcccc&quot;
+    print(f&quot;Run-length decode: {run_length_input} -&gt; {run_length_output}&quot;)
+
+    words = [&quot;cat&quot;, &quot;&quot;, &quot;x#4&quot;, &quot;007&quot;]
+    encoded_words = encode_strings(words)
+    decoded_words = decode_strings(encoded_words)
+    assert decoded_words == words
+    print(f&quot;Encoded words: {encoded_words}&quot;)
+    print(f&quot;Decoded words: {decoded_words}&quot;)
+</code></pre>
+      </div>
     </article>
   </main>
   <footer class="site-footer"><span>AakStudy</span><span>Made for focused review, on any screen.</span></footer>

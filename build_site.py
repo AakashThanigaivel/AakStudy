@@ -405,27 +405,40 @@ def build_document(item: dict[str, str | None]) -> tuple[str, list[dict[str, str
 def build_code_page() -> tuple[str, list[dict[str, str]]]:
     source_name = "previous_inteview_coding.py"
     code = (ROOT / source_name).read_text(encoding="utf-8")
-    description = "A small Python coding example from a previous interview."
+    description = "Run-length decoding and length-prefixed encoding and decoding for a list of strings."
+    page_title = "Python Coding: Encode and Decode Strings"
+    explanation = (
+        "Encode each word as its character length, a '#', and then the word itself; "
+        "concatenate the records. The decoder reads the length first, so words can "
+        "contain digits, '#', or be empty without making the format ambiguous. "
+        "Encoding and decoding take O(total characters) time."
+    )
     content = f"""
   <main class="reading-layout">
     <article class="article code-article">
       <a class="back-link" href="/index.html">← All study topics</a>
       <p class="eyebrow">CODE EXAMPLE</p>
-      <h1>Interview Coding Example</h1>
+      <h1>{html.escape(page_title)}</h1>
       <p class="article-intro">{html.escape(description)}</p>
       <div class="resource-row"><a class="button button-secondary" href="/{source_name}" download>Download Python file</a></div>
-      <div class="article-content"><pre><code class="language-python">{html.escape(code)}</code></pre></div>
+      <div class="article-content">
+        <h2>Length-prefix encoding</h2>
+        <p>{html.escape(explanation)}</p>
+        <p><strong>Example:</strong> <code>["cat", "", "x#4"]</code> becomes <code>3#cat0#3#x#4</code>, then decodes back to the original list.</p>
+        <h2>Reference implementation</h2>
+        <pre><code class="language-python">{html.escape(code)}</code></pre>
+      </div>
     </article>
   </main>"""
     search_entries = [
         {
-            "title": "Interview Coding Example",
+            "title": "Encode and Decode a List of Strings",
             "topic": "Python Coding",
             "url": "/pages/python-coding.html",
-            "text": plain_text(code),
+            "text": plain_text(f"{explanation}\n{code}"),
         }
     ]
-    return page_shell("Interview Coding Example", description, "", content), search_entries
+    return page_shell(page_title, description, "", content), search_entries
 
 
 def build_home() -> str:
@@ -453,7 +466,7 @@ def build_home() -> str:
       <article class="topic-card code-card">
         <a class="card-main" href="/pages/python-coding.html">
           <span class="card-number">10</span>
-          <span class="card-copy"><strong>Python Coding Example</strong><span>A previous interview coding exercise.</span></span>
+          <span class="card-copy"><strong>Python Coding Example</strong><span>Run-length decoding and string-list encoding.</span></span>
           <span class="card-arrow" aria-hidden="true">↗</span>
         </a>
         <div class="card-bottom"><span>Code reference</span><a class="card-pdf" href="/previous_inteview_coding.py" download>Python file ↓</a></div>
