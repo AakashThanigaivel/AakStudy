@@ -18,6 +18,13 @@ DOCUMENTS = [
         "pdf": "DSMLAI_Basics.pdf",
     },
     {
+        "id": "databricks-etl-agents",
+        "title": "Databricks, ETL & AI Agents",
+        "description": "Databricks lakehouse, ETL pipelines, agent creation, evaluation, and governance.",
+        "source": "Databricks_ETL_Agents.md",
+        "pdf": None,
+    },
+    {
         "id": "python",
         "title": "Python",
         "description": "Python foundations, APIs, concurrency, and AI services.",
