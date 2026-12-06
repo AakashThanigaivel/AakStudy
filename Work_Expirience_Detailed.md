@@ -220,6 +220,104 @@ Before an interview, prepare an example log containing:
 
 ---
 
+# PHTN.ai Platform Overview (Enterprise Agentic AI Platform)
+
+> **Summary:** An end-to-end agent management platform covering the full agent lifecycle: onboarding, orchestration, deployment, governance, and monitoring. It is schema-driven and no-code, with **Databricks as the control plane** (managed from the platform) and **Snowflake as the data plane** (storing agent logs and related data).
+
+```text
+No-code design page (schema)
+  -> Superagent + sub-agents (+ MCP servers, RAG)
+  -> Generic multi-agent orchestration
+  -> Deploy to Kubernetes (Azure) or to Databricks
+       -> OPA sidecar (policy and guardrails)
+       -> Agent gateway / LLM gateway (APISIX)
+  -> OpenTelemetry -> Logstash -> Elasticsearch -> Kibana
+       -> TechOps / FinOps / AIOps dashboards
+  Control plane: Databricks   |   Data plane: Snowflake
+```
+
+## 1. Agent Creation and Framework
+
+1. **Enterprise agentic AI platform:** built to manage the complete lifecycle of AI agents in one place.
+2. **Superagent and sub-agent framework:** fully schema-driven, with a dedicated design page so agents can be created with no code.
+3. **Generic orchestration:** agents created on the platform can be combined into multi-agent orchestrations, so many use cases can be built from the same building blocks without custom code.
+4. **MCP and RAG:** MCP servers can be registered, and RAG can be integrated for any agent that needs it.
+
+## 2. Deployment, Security, and Identity
+
+5. **Login:** Okta-authenticated access to the platform.
+6. **Secrets and authentication:** supported methods are OAuth, API key, JWT, and others. Each is set up as an **identity federation (IDF)** entry. For example, for OAuth it holds the token endpoint, client ID, and client secret. An IDF is linked to a **vault**: secret values go to the vault (for example Azure Key Vault) and the remaining basic details are stored in the database. Vault details are registered under **Access Control**, in the same section as IDF.
+7. **Deployment:** superagents and sub-agents deploy to Kubernetes clusters and namespaces on Azure.
+
+## 3. Governance and Gateway
+
+8. **OPA policies:** hosted on the platform and run as a **sidecar with every deployment of every agent**, for policy and guardrail enforcement.
+9. **AI Gateway (APISIX):** two gateways, associated separately.
+   - **Agent gateway:** agents are attached to it.
+   - **LLM gateway:** models are attached to it.
+
+## 4. Observability (Three Pillars)
+
+10. Every agent and superagent run is monitored through three dashboards, fed by **OpenTelemetry** (spans, traces, and metrics) shipped to an **ELK stack**: Logstash normalizes and enriches the data before indexing, and Kibana surfaces it in the dashboards.
+
+| Pillar | What it shows |
+| :--- | :--- |
+| **TechOps** | Technical and operational data: traces, logs, latency, request counts, tool calls, error rates |
+| **FinOps** | Financial data: token usage, cost per request, spend by agent |
+| **AIOps** | AI quality and compliance: LLM-as-a-judge scores, policy violations, hallucination, toxicity, guardrail triggers |
+
+## 5. Control Plane and Data Plane
+
+11. **Databricks is the control plane:** Databricks agents, models, and policies can be controlled from the platform. **Snowflake is the data plane:** agent logs and related data can be stored in Snowflake.
+
+## 6. External Platform Integration
+
+12. **Onboarding external agents:** Databricks and Snowflake agents can be pulled into the platform and used in orchestrations like any native agent.
+13. **Continuous sync:** the platform stays in sync with registered external platforms. Any change made in Databricks is tracked in PHTN.ai, so agents, models, and policies can be fully controlled from the platform.
+14. **Deploying native agents to Databricks:**
+    - **Via CLI:** download the agent code from the platform. It is a schema-driven template that runs entirely on the schema produced by the no-code design.
+    - **Directly from the platform:** deploy to Databricks without leaving the UI.
+
+## Interview Questions on the Platform
+
+### How would you describe the platform in one line?
+
+An end-to-end, no-code, schema-driven agent management platform that covers onboarding, orchestration, deployment, governance, and monitoring, with Databricks as the control plane and Snowflake as the data plane.
+
+### Why is it schema-driven?
+
+The agent design page produces a schema, and the runtime and the downloadable deployment template both run entirely from that schema. This means agents are created without custom code, and the same definition deploys consistently to Kubernetes or Databricks.
+
+### How are secrets handled?
+
+Through identity federation entries (OAuth, API key, JWT). Secret values live only in the vault (for example Azure Key Vault); the database keeps only the non-secret details. The vault is registered under Access Control.
+
+### How are guardrails enforced?
+
+OPA policies run as a sidecar with every agent deployment, so policy checks happen next to the agent at runtime. The gateways add a second layer: the agent gateway for agents and the LLM gateway for models, both on APISIX.
+
+### Why two gateways?
+
+They control different traffic: the agent gateway governs access to agents, and the LLM gateway governs access to models (routing, limits, and usage). They are attached and managed separately.
+
+### How does observability work?
+
+Agents emit OpenTelemetry spans, traces, and metrics, which go to ELK (Logstash normalizes and enriches, Elasticsearch indexes, Kibana shows dashboards). Three dashboards cover TechOps (reliability), FinOps (cost), and AIOps (quality and compliance).
+
+### What does control plane vs data plane mean here?
+
+Databricks is the control plane: agents, models, and policies are managed and controlled from the platform. Snowflake is the data plane: agent logs and related data are stored there.
+
+### How do you integrate external agents?
+
+Databricks and Snowflake agents are onboarded into the platform and used in orchestrations like native agents. Continuous sync tracks changes made in Databricks, so everything stays controllable from PHTN.ai.
+
+### How do you deploy a native agent to Databricks?
+
+Either through the CLI, by downloading the schema-driven agent code template from the platform, or directly from the platform UI without leaving it.
+
+---
+
 # Project 2: Secret - Graph RAG for Financial Documents
 
 ## Short Resume Summary
