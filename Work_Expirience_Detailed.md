@@ -393,6 +393,28 @@ Grounded response
 
 The exact parser, embedding model, chunk size, graph node types, relationship types, and evaluation process were not supplied.
 
+## Recommended Libraries and Model Baseline for Missing Stages
+
+The project notes confirm Python, S3, a custom DSS client, Neo4j, and FAISS. They do **not** confirm the parser/OCR, chunking library, embedding model, reranker, entity-extraction model, or evaluation framework below. Treat this as a defensible implementation recommendation, not a claim about what the project already used. Benchmark on representative financial documents before selecting a production configuration.
+
+| Pipeline stage | Recommended starting point | What it does / why it fits |
+| :--- | :--- | :--- |
+| Digital PDF parsing and layout | **Docling** | Extracts document structure, reading order, and tables from digital PDFs so headings, page references, and financial tables are not flattened into untraceable text. |
+| Scanned PDF/image OCR | **PaddleOCR with PP-StructureV3** | Open-source OCR and document-structure tools for text, layout, and tables. Run it on scanned/image pages; use OCR confidence checks and compare extracted financial values with the source because OCR can misread digits and signs. |
+| Chunking | **Structure-aware Python chunker**, optionally using **LlamaIndex `HierarchicalNodeParser` / `SentenceSplitter`** | Split by document section and preserve table rows as separate, traceable units. Hierarchical nodes support precise child-chunk retrieval with parent-section context. Store `document_id`, `chunk_id`, page, section, company, fiscal period, version, and permissions with each chunk. |
+| Embeddings | **BAAI/bge-m3** via **FlagEmbedding** as a multilingual dense/sparse baseline; **BAAI/bge-large-en-v1.5** is a strong English-only alternative | Converts chunks and queries into vectors for semantic search. Keep the model and vector dimension fixed within an index version; evaluate on actual financial questions before committing. |
+| Vector retrieval | **FAISS** (already confirmed) | Local/application vector similarity search. Use exact search as a baseline, then benchmark ANN indexes such as HNSW or IVF for the corpus and latency target. Store a stable mapping from FAISS IDs to chunk metadata and source text. |
+| Exact-term retrieval | **BM25**, using `rank_bm25` for a simple prototype or OpenSearch for a managed/distributed service | Recovers exact company names, account codes, report IDs, and financial terms that dense retrieval can miss. Combine with vector results only after evaluating hybrid ranking. |
+| Reranking | **BAAI/bge-reranker-v2-m3** as a cross-encoder, run with **FlagEmbedding** or a compatible CrossEncoder wrapper | Scores each query and retrieved passage together, improving ordering of a small candidate set. Retrieve broadly, rerank narrowly, and measure the latency/quality trade-off; do not run it across the full corpus. |
+| Entity and relationship extraction | Schema-constrained LLM output validated with **Pydantic**; **GLiNER** is an optional open-source entity-mention extractor | Structured output and validation help keep entities/edges within an agreed ontology. GLiNER can find entity mentions, but it does not by itself establish that a relationship is true. Preserve source spans and confidence for every extracted fact. |
+| Entity resolution | Canonical IDs and alias tables, with **RapidFuzz** as a candidate string-matching helper | Helps find spelling and alias variations before graph writes. Similarity scores should propose matches, not silently merge entities; use thresholds and review ambiguous matches. |
+| RAG evaluation | A versioned, human-reviewed golden set plus **Ragas** for supporting RAG metrics | Tests retrieval/context and answer quality. Use automated scores as diagnostics, verify them against human labels, and include exact financial-value and citation checks. |
+| Answer-generation model | No generation model was confirmed. Choose an approved hosted or self-hosted instruction model by testing answer correctness, groundedness, citation support, privacy, latency, and cost on the same golden set. | There is no universally best LLM for this workload; the winning model is the one that meets the use-case and deployment constraints on measured data. |
+
+For English-only data and an existing BGE baseline, keep `bge-large-en-v1.5` and a compatible BGE reranker for a controlled comparison. For multilingual documents, start with the BGE-M3 embedding/reranking family. Changing an embedding model requires a compatible, versioned vector index and re-embedding its contents.
+
+**Interview-safe wording:** “The confirmed implementation used Python, S3/DSS, Neo4j, and FAISS. The notes do not identify the OCR, chunker, embedding, or reranker. For a new or improved version, I would benchmark Docling for digital PDF structure, PaddleOCR PP-StructureV3 for scanned pages, structure-aware chunks, BGE-M3 embeddings, and a BGE cross-encoder reranker against a reviewed financial-question set.”
+
 ## Suggested Graph Model
 
 Use the following only as a design example unless these exact types exist:
@@ -452,13 +474,13 @@ FAISS may be used to find document chunks that are textually or semantically clo
 Typical flow:
 
 1. Extract text.
-2. Split text into chunks.
-3. Generate embeddings.
+2. Split text into structure-aware, traceable chunks.
+3. Generate embeddings with one versioned embedding model (BGE-M3 is a recommended multilingual baseline; it was not confirmed as the project's model).
 4. Store vectors in FAISS or retrieve through FAISS indexes.
 5. Search for the query embedding.
 6. Use metadata such as document ID, level, date, or organization to filter results.
 7. Combine vector results with Neo4j evidence.
-8. Rank and return a grounded context.
+8. Optionally rerank a small candidate set with a cross-encoder such as `BAAI/bge-reranker-v2-m3`, then return grounded context with source citations.
 
 If both FAISS and Neo4j vectors are used, distinguish their roles:
 
@@ -498,7 +520,7 @@ Embedding generation
 FAISS/Neo4j vector index update
 ```
 
-The exact parser and extraction model were not supplied.
+The exact parser, OCR engine, chunking library, embedding model, and extraction model were not supplied. The recommended options and their purpose are listed above; do not describe them as implemented unless verified.
 
 ## Graph Retrieval Example
 
@@ -541,6 +563,8 @@ No evaluation metrics were supplied. Before interviews, prepare numbers for:
 - Number of graph nodes and relationships
 - Monthly or daily query volume
 - Supported concurrent users
+
+For a new evaluation plan, use a small reviewed golden set containing the query, expected source/chunk IDs, expected financial facts, and citation locations. Measure retrieval recall/ranking separately from answer correctness, groundedness, citation support, and abstention. **Ragas** can provide automated RAG diagnostics; validate judge-based results with human review, especially for financial figures.
 
 If no metrics exist, say:
 
@@ -586,7 +610,11 @@ Do not claim a specific LLM or prompt implementation without confirmation.
 
 ## How did you chunk documents?
 
-You can discuss the options:
+The actual chunking method was not supplied, so do not claim one was used. A recommended answer for a new implementation is:
+
+> “I would parse the PDF into layout-aware sections, then make section-aware chunks and keep financial tables intact with page and source metadata. I would use a hierarchy-aware splitter such as LlamaIndex `HierarchicalNodeParser` when child-level search needs parent-section context, and benchmark chunk sizes against real questions.”
+
+Useful approaches to mention:
 
 - fixed chunks
 - section-aware chunks
@@ -596,6 +624,10 @@ You can discuss the options:
 - overlap
 
 Do not claim a method unless it is verified.
+
+## What would you use for reranking?
+
+The project notes do not confirm a reranker. For a recommended implementation, retrieve candidates from FAISS first, then use a cross-encoder such as **`BAAI/bge-reranker-v2-m3`** to score each query-passage pair and reorder only that small candidate set. This can improve precision for financial questions but adds inference latency. Keep the source IDs and scores for debugging, and compare retrieval recall, answer quality, and latency with and without reranking.
 
 ## How did you combine FAISS and Neo4j?
 
@@ -648,6 +680,9 @@ Then explain the typical scaling techniques:
 - batch ingestion
 - asynchronous processing
 - horizontal service scaling
+- approximate nearest-neighbor FAISS indexes (HNSW or IVF) when exact vector search no longer meets measured latency/capacity goals
+
+For the missing model/library details, refer to **Recommended Libraries and Model Baseline for Missing Stages**. Separate confirmed tools from proposed improvements when answering.
 
 ## How did you handle interlinked documents?
 

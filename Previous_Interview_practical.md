@@ -133,3 +133,72 @@ Question: "Why did European sales decline, and what policy caused the discount?"
 - Re-index changed documents and handle deleted or superseded documents.
 - Do not send confidential data to an embedding or LLM provider unless approved.
 - Keep deterministic calculations outside the LLM when exact numbers are required.
+
+---
+
+## 3. Evaluating RAG and LLM output
+
+### How would you evaluate an LLM or RAG feature before releasing it?
+
+Start with the intended user task and the cost of a wrong answer. Create a versioned evaluation set from representative, privacy-approved requests. Include normal cases, ambiguous questions, missing evidence, adversarial inputs, permission boundaries, and the important user/data slices. For RAG cases, store expected source/chunk IDs and answer facts, not only a reference paragraph.
+
+Evaluate each layer separately:
+
+1. **Application and safety:** authentication, authorization, PII handling, refusal rules, tool permissions, and structured-output/schema validation.
+2. **Retrieval:** expected-source Recall@k, MRR/NDCG, context precision, freshness, duplicate rate, and ACL correctness.
+3. **Generation:** correctness, completeness, groundedness, citation support, instruction following, and abstention when evidence is insufficient.
+4. **Operations:** latency percentiles, errors, token use, and cost per successful task.
+5. **Human review:** review representative answers and judge disagreements, especially for consequential use cases.
+
+Compare against a known-good baseline. Keep the final test set untouched while tuning, and test changes by task and user cohort rather than relying only on an overall average.
+
+### Which metrics would you use for general LLM output versus RAG output?
+
+| Evaluation area | Useful checks |
+| :--- | :--- |
+| Classification/extraction | Accuracy, precision/recall/F1, exact match, schema validity |
+| Summarization or open-ended responses | Rubric-based correctness, completeness, relevance, and human preference |
+| RAG retrieval | Recall@k, MRR/NDCG, context precision, expected source coverage |
+| RAG answer | Groundedness, answer correctness, citation support, appropriate abstention |
+| Safety/robustness | Harmful-request handling, prompt-injection resistance, privacy leakage, out-of-scope behavior |
+| Production health | Error rate, p95/p99 latency, index freshness, cost, user feedback |
+
+Use deterministic checks where possible. An LLM-as-judge can scale rubric scoring, but calibrate it against human labels and do not treat it as the sole source of truth.
+
+### How do you test whether temperature is causing inconsistent answers?
+
+Replay the same sanitized request with the same model/version, prompt, retrieved context, and all other generation settings held fixed. First record the production settings, then compare repeated runs at those settings with a temperature-zero run (if supported). Keep `top_p`, output-token limits, and other sampling controls constant; otherwise you cannot attribute the change. If answers become more consistent but remain incorrect, temperature was not the root cause. Low temperature can reduce variation, but it does not repair bad evidence, stale indexes, weak instructions, or model capability gaps.
+
+## 4. Production RAG or LLM failure after several days
+
+### The system worked at launch but started failing days later. What do you check, step by step?
+
+First preserve request traces and contain significant user impact; do not make several production changes at once. Then follow the request through the same pipeline used at launch:
+
+1. **Scope the incident:** determine when it started, which users/tasks are affected, and whether the issue is answer quality, freshness, latency, errors, or cost. Compare affected and healthy cohorts.
+2. **Reproduce and do a temperature check:** replay a sanitized failing request with the exact production model/version, prompt, retrieved context, and decoding settings. Run repeated trials, then a controlled temperature-zero test. If the answer is still wrong, move on; do not use temperature as a blanket fix.
+3. **Diff the deployment:** compare the current release with the last known-good version: model/provider version, prompt/template, token limits, dependency versions, feature flags, routing, and generation parameters. Check for silent provider or model-version changes.
+4. **Check source and index freshness:** inspect ingestion schedules, failed jobs, queue lag, source versions, deletions/tombstones, embedding/chunking versions, and index synchronization. Confirm that the expected document actually reached the serving index.
+5. **Inspect retrieval:** compare query rewriting, tenant/ACL filters, candidate IDs and scores, top-k, and reranker output with a known-good trace. If the expected evidence is missing or ranked too low, fix retrieval or reindexing before editing the answer prompt.
+6. **Inspect assembled context:** verify that relevant evidence was not truncated, duplicated, reordered incorrectly, or mixed with superseded/conflicting sources. Confirm that citations still point to the correct source spans.
+7. **Isolate generation:** replay the exact same context through the current model and a known-good model. Check groundedness, omissions, unsupported claims, output schema, refusal behavior, and token truncation.
+8. **Check production dependencies:** review API errors/rate limits, retries, timeouts, vector-store health, stale caches, cache keys/tenant isolation, and traffic or query-mix changes. A delayed failure can be caused by refresh jobs, cache expiry, load, or a changing source corpus.
+9. **Fix the earliest failing layer:** repair ingestion/index freshness; tune filters, hybrid retrieval, or reranking; correct context/prompt or schema validation; adjust decoding only if sampling is the cause. Consider a model change only when the same-input evaluation shows a model limitation or regression.
+10. **Validate and release safely:** add the incident case to the regression set, run the full relevant offline suite, shadow or canary the fix, compare quality/SLOs/cost, monitor by cohort, and keep rollback available.
+
+### How do you decide between a prompt fix, retrieval fix, reindex, and model change?
+
+| What the trace shows | Likely fix |
+| :--- | :--- |
+| Expected source is absent, stale, or deleted content still appears | Repair ingestion, incremental updates/deletes, or reindex the affected corpus |
+| Evidence exists but is not retrieved near the top | Adjust query handling, filters, hybrid search, candidate count, or reranker; prove the change on retrieval metrics |
+| Good evidence is retrieved but clipped or confusing | Fix context token budget, deduplication, source ordering, or conflicting-version handling |
+| Good context reaches the model but the answer ignores it or violates format | Improve grounding instructions and structured-output validation; test temperature only for demonstrated sampling variance |
+| Failure appears only with a new model/provider release | Pin or roll back the version, then compare candidate models on identical prompts and contexts |
+| Same failures persist across prompts and decoding settings | Benchmark a model change on task quality, safety, latency, cost, and production constraints; fine-tune only if a stable behavior gap and suitable training data justify it |
+
+Change one layer at a time when practical. A model change should not be used to hide a stale index or broken permission filter.
+
+### What should you monitor so the issue is caught before users report it?
+
+Track retrieval quality proxies and index lag alongside answer quality, citation support, abstention, user feedback, model/provider version, token usage, error rate, p95/p99 latency, and cost. Slice dashboards by task, tenant, source type, and release version. Use privacy-approved traces, alerts on freshness/SLO regressions, and sampled human review. Add confirmed failures to the evaluation set so each later prompt, index, or model change is tested against them.
