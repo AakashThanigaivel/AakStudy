@@ -334,3 +334,23 @@ trainer.train()
 ## Databricks, ETL, and agent follow-up questions
 
 The extended Databricks, ETL, and agent questions have been consolidated in the dedicated [Databricks, ETL & AI Agents guide](./Databricks_ETL_Agents.md).
+
+---
+
+## 9. Scaling RAG and Graph RAG to millions of records
+
+### Q1. How would you scale a normal RAG system to millions of documents?
+
+**Answer:** First translate document count into chunk count, vector storage, ingestion/update rate, query concurrency, tenant boundaries, and freshness and latency targets. Keep source documents and normalized chunks in durable storage, and decouple parsing, batched embedding, and index writes with queues and backpressure. Use incremental upserts and deletes, hybrid search, metadata/ACL filters, and a distributed or managed search index sized from load tests. At query time, retrieve a bounded candidate set, rerank only the best candidates, and cache only results that remain authorized and fresh. Partition or shard only where workload isolation or measured capacity needs justify it. Monitor ingestion lag, retrieval quality, p95/p99 latency, availability, and cost.
+
+### Q2. How would you reindex millions of RAG chunks without downtime?
+
+**Answer:** Keep the serving index separate from the source of truth and assign each index a version that records its parser, chunking, and embedding-model configuration. Incremental source changes can be upserted, but a chunking or embedding-model change generally requires rebuilding affected vectors; do not mix incompatible embedding spaces. Build the new index in parallel from a consistent snapshot, capture and replay changes that arrive during the backfill, and validate coverage, deletes, ACL filters, retrieval quality, latency, and cost. Then atomically switch the alias or routing configuration, monitor, and retain the prior index for rollback before retiring it.
+
+### Q3. How would you scale Graph RAG to millions of documents and relationships?
+
+**Answer:** Scale the ingestion stages independently: batch document parsing and extraction, queue expensive model calls, resolve entities against canonical IDs, and bulk-upsert graph records idempotently. Track chunks, entities, edges, and update rates because document count alone does not determine graph size. Keep graph facts linked to source spans and ACL metadata, and use stable IDs for deduplication. At query time, route simple lookups to lexical/vector RAG; for relationship questions, use indexed seed entities and bounded traversals, then rank and cap the subgraph and return its source evidence. Precompute or incrementally refresh expensive community summaries. Only partition or shard after benchmarks show a need, since cross-shard entity resolution and traversal add complexity.
+
+### Q4. How would you reindex Graph RAG after changing its ontology or extraction model?
+
+**Answer:** Treat the graph, chunk/vector index, and community summaries as one versioned release. For small source changes, incrementally upsert affected nodes and edges, apply tombstones for removals, and refresh impacted summaries. For a breaking ontology or extractor change, build a replacement graph and its dependent indexes from a consistent snapshot while the current version serves queries; replay source changes to catch up. Compare node/edge coverage, provenance, ACL behavior, representative multi-hop retrieval, and freshness, then switch reads atomically to the new build. Keep the old build available for rollback and never combine edges or summaries from incompatible versions.

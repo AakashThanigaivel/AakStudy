@@ -156,6 +156,10 @@ RAG is useful for private, changing, or citeable knowledge. It does not itself p
 
 **Answer:** Incremental indexing processes only new, changed, or deleted documents and prevents full corpus rebuild.
 
+### How would you reindex a million-document RAG corpus without downtime?
+
+**Answer:** Keep the source documents and normalized chunks as the source of truth, separate from the serving index. First identify what changed: metadata-only changes may need an upsert, while a parser, chunking, or embedding-model change usually requires rebuilding affected chunks and vectors. Build a versioned replacement index alongside the active one, process a consistent snapshot in batches, and capture source changes during the backfill so they can be replayed before cutover. Validate document/chunk coverage, deletions, ACL filters, retrieval quality, latency, and cost against a representative evaluation set. Atomically switch an alias or routing configuration to the new index, monitor it, and retain the old version for rollback before retiring it. Never mix vectors from incompatible embedding spaces in one index.
+
 ### Q37. What is a delete tombstone?
 
 **Answer:** A tombstone marks deleted documents and prevents stale chunks from being returned. It may require cache/vector deletion and asynchronous consistency.
@@ -917,13 +921,17 @@ RAG is useful for private, changing, or citeable knowledge. It does not itself p
 
 **Answer:** Incremental source/event ingestion, graph upserts, tombstones, temporal validity, index versions, community rebuild schedules, stale-summary detection, and end-to-end lag monitoring.
 
+### How would you reindex Graph RAG at million-document scale?
+
+**Answer:** Version the graph build together with its source snapshot, extraction/ontology version, vector index, and community summaries. For ordinary document changes, incrementally upsert affected chunks and graph facts, propagate deletes, and refresh summaries only for impacted communities. For a breaking schema, ontology, or extraction-model change, build a complete replacement from a consistent source snapshot in parallel, then replay source changes since that snapshot. Validate node/edge and chunk coverage, provenance, ACLs, representative traversal/retrieval quality, and freshness. Switch all related graph, vector, and summary reads to the same build version together; retain the old version for rollback. Avoid serving a mixture of graph edges and summaries from incompatible builds.
+
 ### Q192. How do you scale graph construction?
 
-**Answer:** Partition by source/domain, batch extraction, cache canonical entities, queue LLM extraction, parallelize resolution, bulk-write graph, idempotent ingestion, and schedule expensive community rebuilds.
+**Answer:** Plan capacity using the actual number of chunks, entities, edges, and update rate, not just document count. Decouple parsing, extraction, entity resolution, graph writes, vector indexing, and community summarization with durable queues. Process changed documents in batches, use stable IDs and idempotent upserts, cache reusable entity resolutions, and bulk-write graph data. Track per-stage backlog and failures so slow LLM extraction does not block all ingestion. Partitioning by tenant or domain can help isolate workloads, but shard only after benchmarks show it is needed because cross-shard entity resolution and graph traversal are costly.
 
 ### Q193. How do you scale graph querying?
 
-**Answer:** Index seed entities, use bounded traversal, restrict depth/edge count, cap subgraph, precompute summaries/community reports, and route straightforward queries to vector/text RAG.
+**Answer:** Index canonical entity IDs and frequently filtered properties, enforce authorization before traversal, and bound depth, time, rows, and returned edges. Use query routing so straightforward lookup questions use lexical/vector RAG, while relationship and multi-hop questions invoke graph traversal. Rank and cap the resulting subgraph, retrieve its source passages, and precompute or incrementally refresh expensive community summaries. Benchmark representative high-degree and cross-domain queries; do not assume graph sharding will improve latency if queries routinely cross shards.
 
 ### Q194. What is a hybrid RAG plus Graph RAG architecture?
 
@@ -1055,7 +1063,7 @@ RAG is useful for private, changing, or citeable knowledge. It does not itself p
 
 ### Q223. Design enterprise RAG for 10 million documents.
 
-**Answer:** Partition/tenant metadata, decoupled ingestion, object storage, hybrid indexes, incremental update/delete, caching, reranking, queue autoscaling, index version/rollback, privacy/ACL, and observability.
+**Answer:** Start by converting document count into expected chunk count, vector dimensions/storage, query rate, update rate, tenant boundaries, and freshness/latency SLOs. Keep source files and normalized chunks in durable storage, then decouple parsing, batched embedding, and index writes with queues and backpressure. Use a managed or distributed hybrid search index with metadata/ACL filtering and incremental upserts/deletes; partition by tenant or workload where useful, and shard only when capacity or benchmark data requires it. At query time, retrieve a bounded candidate set, rerank only the strongest candidates, cache only safe and fresh results, and apply per-tenant limits. Version indexes for backfills and rollback, and monitor ingestion lag, recall, p95/p99 latency, availability, and cost. Size from load tests and measured chunk distribution rather than assuming one index or shard layout fits all.
 
 Start with chunking/metadata benchmark and 95/99 latency/cost targets. Evaluate exact identifiers and natural language separately.
 
