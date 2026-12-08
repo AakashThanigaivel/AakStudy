@@ -69,11 +69,39 @@ def call_llm(prompt: str, json_mode: bool = False) -> str:
     return "Synthesized grounded response based on retrieved vector and graph context."
 ```
 
+### 2.1 Library and Model Map
+
+Use this table as a quick implementation checklist. The models listed are common production choices; select and benchmark them for the document language, domain, latency, and cost constraints.
+
+| RAG step | Libraries | Example models / engines | Interview-ready role |
+| :--- | :--- | :--- | :--- |
+| OCR and layout extraction | Docling, Unstructured, PaddleOCR, Tesseract OCR, OCRmyPDF, PyMuPDF / PDFium | Docling with table recognition, PaddleOCR / PP-Structure, Tesseract 4/5, Azure Document Intelligence, AWS Textract | Convert scanned PDFs and images into page-aware text while preserving headings, tables, reading order, and coordinates |
+| Chunking | LangChain text splitters, LlamaIndex `SentenceSplitter`, `semantic_chunkers`, spaCy / NLTK sentence segmentation | Structural splitting by heading or sentence; optional semantic splitters based on `bge-large-en-v1.5` or `text-embedding-3-large` | Split on sections or sentences, retain 10–15% overlap, and attach `chunk_id`, source, page, type, and access metadata |
+| Embeddings | `sentence-transformers`, Hugging Face Transformers, OpenAI, Cohere, Google Vertex AI | `BAAI/bge-large-en-v1.5` (1024-dim), `intfloat/e5-large-v2`, `sentence-transformers/all-MiniLM-L6-v2`, `text-embedding-3-large` | Convert document chunks and queries into dense vectors using the **same embedding model and embedding instruction style** |
+| Semantic search | FAISS, Qdrant, Milvus, pgvector, Pinecone, Weaviate | `IndexFlatIP` / HNSW on normalized FAISS vectors; cosine or inner product | Retrieve candidates by vector similarity; use ANN indexes for larger corpora and exact search for smaller corpora |
+| Reranking | `sentence-transformers` `CrossEncoder`, FlagEmbedding, Jina Reranker, Cohere Rerank | `BAAI/bge-reranker-large`, `BAAI/bge-reranker-v2-m3`, `jina-reranker-v2-base-multilingual`, `cohere-rerank-v3.5` | Jointly score each `(query, chunk)` pair, usually over the top 10–15 candidates, and return the most precise chunks |
+
+For this blueprint, the concrete defaults are:
+
+- **OCR:** Docling, Unstructured, or PaddleOCR in production.
+- **Chunking:** structural splitting plus 10–15% overlap.
+- **Embedding:** `BAAI/bge-large-en-v1.5` through `sentence-transformers`.
+- **Semantic search:** FAISS `IndexFlatIP` with normalized vectors; replace with a managed/vector-native store for scale.
+- **Reranking:** `BAAI/bge-reranker-large` through `sentence-transformers.CrossEncoder`.
+
 ---
 
 ## 3. OCR and Layout-Aware Ingestion
 
 Naive text extractors scramble tables and multi-column layouts. A layout-aware parser detects headers and paragraphs, converts tables to Markdown, and keeps metadata such as page number and document type.
+
+**Libraries and models**
+
+- **Docling:** a document-conversion framework that provides layout-aware PDF parsing and can coordinate OCR engines.
+- **PaddleOCR / PP-Structure:** OCR plus layout and table extraction for scanned pages.
+- **Tesseract OCR:** a practical OCR engine for text extraction; pair it with PDF/layout libraries when reading order or tables matter.
+- **Unstructured.io:** partitions PDF, Word, HTML, and image documents into typed elements such as titles, tables, and narrative text.
+- **Azure Document Intelligence / AWS Textract:** managed alternatives when hosted extraction, forms, and invoices are required.
 
 ```python
 def extract_text_with_ocr(file_path: str) -> List[Dict[str, Any]]:
@@ -105,6 +133,13 @@ def extract_text_with_ocr(file_path: str) -> List[Dict[str, Any]]:
 
 Split while preserving section boundaries, with 10–15% overlap. Attach a unique `chunk_id` and the page metadata so any answer can be traced to its exact page.
 
+**Libraries and models**
+
+- **Fixed or structural:** LangChain `RecursiveCharacterTextSplitter`, LlamaIndex `SentenceSplitter`, or a custom heading-aware splitter.
+- **Semantic:** LangChain `SemanticChunker` or `semantic_chunkers` with an embedding model such as `BAAI/bge-large-en-v1.5`.
+- **Sentence boundaries:** spaCy or NLTK sentence segmentation can improve splits for long narrative text.
+- **No chunking model is mandatory:** fixed character/token and structural chunking are usually the baseline. Semantic chunking increases preprocessing cost and should be benchmarked against simpler methods.
+
 ```python
 def chunk_documents(
     pages: List[Dict[str, Any]], chunk_size: int = 400, overlap: int = 50
@@ -129,6 +164,13 @@ Vector RAG finds local semantic similarity but fails at multi-hop questions acro
 
 - **FAISS** holds dense embeddings for fast similarity search.
 - **Neo4j** holds extracted entities and relationships. Each entity links to a `:Chunk` node carrying the `chunk_id`, which bridges the knowledge graph back to the raw text.
+
+**Embedding library and model**
+
+- Use `sentence-transformers.SentenceTransformer` for the Hugging Face model path in this example.
+- `BAAI/bge-large-en-v1.5` is the dense embedding model used below. It produces 1024-dimensional vectors.
+- Encode documents once during ingestion and queries at search time with the same model, normalization settings, pooling behavior, and (where applicable) query/document instruction prefixes.
+- Other common embedding choices are `intfloat/e5-large-v2`, `sentence-transformers/all-MiniLM-L6-v2`, and OpenAI, Cohere, or Vertex embedding APIs.
 
 ```python
 class HybridGraphStore:
@@ -205,6 +247,13 @@ Metadata is applied before the expensive similarity step (for example `year: 202
 
 Hybrid search pairs dense retrieval (meaning) with BM25 (exact tokens such as `ERR-504`). Their score scales differ, so the two ranked lists are merged with **Reciprocal Rank Fusion**: `score(d) = Σ 1 / (k + rank(d))`, with `k = 60`.
 
+**Semantic search library and models**
+
+- **Dense retrieval:** `faiss.IndexFlatIP` performs exact inner-product search; with normalized embeddings, inner product equals cosine similarity.
+- **Sparse retrieval:** `rank_bm25.BM25Okapi` performs lexical search. Elasticsearch/OpenSearch are managed alternatives for keyword search at scale.
+- **Vector databases:** Qdrant, Milvus, pgvector, Pinecone, and Weaviate can replace FAISS when native metadata filtering, persistence, distributed retrieval, or real-time updates are required.
+- **ANN alternative:** FAISS HNSW or IVF indexes trade a small amount of recall for lower search latency on large corpora.
+
 ```python
     def _matches_filter(self, chunk: Dict[str, Any], filters: Optional[Dict[str, Any]]) -> bool:
         if not filters:
@@ -262,6 +311,13 @@ Hybrid search pairs dense retrieval (meaning) with BM25 (exact tokens such as `E
 ## 7. Cross-Encoder Reranking and Generation
 
 Bi-encoders (FAISS) embed query and document separately: fast over millions of chunks but coarse. A cross-encoder scores query and chunk together, which is accurate but too slow for the whole corpus, so it only reranks the top 10–15 hybrid candidates. The top 3 chunks plus the Neo4j triples go to the LLM with strict grounding instructions.
+
+**Reranking library and models**
+
+- **Library:** `sentence-transformers.CrossEncoder` provides the simple `(query, document)` pair-scoring API used below.
+- **Default model:** `BAAI/bge-reranker-large` is an English cross-encoder optimized for relevance scoring.
+- **Other choices:** `BAAI/bge-reranker-v2-m3` for multilingual retrieval, `jina-reranker-v2-base-multilingual` for multilingual or domain-tuned pipelines, or hosted Cohere Rerank.
+- **When to use it:** rerank only a shortlist of 10–15 hybrid candidates, then keep 3–5 results for generation. This improves precision without reranking the entire document collection.
 
 ```python
     def answer_query(self, query: str, filters: Optional[Dict[str, Any]] = None) -> str:
