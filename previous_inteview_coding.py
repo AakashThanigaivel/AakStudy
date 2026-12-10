@@ -1,6 +1,27 @@
 """Interview examples: run-length decoding and length-prefixed string lists."""
 
-from typing import List
+from typing import Dict, List
+
+
+def count_words(text: str) -> Dict[str, int]:
+    """Count each whitespace-separated word in the text."""
+    word_counts = {}
+    for word in text.split():
+        if word in word_counts:
+            word_counts[word] += 1
+        else:
+            word_counts[word] = 1
+    return word_counts
+
+
+def bubble_sort(numbers: List[int]) -> List[int]:
+    """Sort the list in place using the bubble sort algorithm."""
+    for i in range(len(numbers)):
+        for j in range(0, len(numbers) - i - 1):
+            if numbers[j] > numbers[j + 1]:
+                numbers[j], numbers[j + 1] = numbers[j + 1], numbers[j]
+
+    return numbers
 
 
 def decode_run_length(encoded: str) -> str:
@@ -55,6 +76,20 @@ def decode_strings(encoded: str) -> List[str]:
 
 
 if __name__ == "__main__":
+    text = "ai agent ai agent chatbot"
+    words = text.split()
+    word_counts = count_words(text)
+    assert word_counts == {"ai": 2, "agent": 2, "chatbot": 1}
+    print(f"Words: {words}")
+    print(f"Word counts: {word_counts}")
+
+    list1 = [2, 1, 6, 22, 4, 5, 23]
+    print(list1)
+    sorted_list = bubble_sort(list1)
+    assert sorted_list == [1, 2, 4, 5, 6, 22, 23]
+    assert sorted_list is list1
+    print(sorted_list)
+
     run_length_input = "a2b5c4"
     run_length_output = decode_run_length(run_length_input)
     assert run_length_output == "aabbbbbcccc"
