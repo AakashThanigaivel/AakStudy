@@ -684,6 +684,27 @@ Then explain the typical scaling techniques:
 
 For the missing model/library details, refer to **Recommended Libraries and Model Baseline for Missing Stages**. Separate confirmed tools from proposed improvements when answering.
 
+## Practical question: Graph RAG tested well, but production is slow and inaccurate. How do you evaluate and fix it?
+
+**Answer:** I would treat quality and latency as one production incident, establish a known-good comparison, and trace representative requests through the full pipeline before changing components. I would not assume the graph or the LLM is automatically the cause.
+
+1. **Scope and baseline:** identify when the regression started, affected tenants and question types, and whether it is consistent or load-dependent. Compare production with the last known-good test run: code, prompt, model/provider version, graph and vector index versions, source-data snapshot, configuration, and query mix. Use privacy-approved traces and a fixed, representative evaluation set.
+2. **Measure end-to-end and per-stage latency:** record p50/p95/p99 and errors for queueing, query/entity resolution, vector search, graph traversal, reranking, context assembly, and each model call. Capture candidate counts, traversal depth, context/token sizes, retries, and cache hits. This distinguishes slow retrieval from model time, contention, cold starts, or retries.
+3. **Separate retrieval from answer quality:** for each evaluation question, check expected-source Recall@k and ranking (MRR/NDCG), then assess answer correctness, groundedness, citation support, and abstention when evidence is missing. For financial questions, verify values and periods against source evidence or deterministic calculations. Review results by question type, tenant, document type, and release rather than relying on one aggregate score.
+4. **Find the earliest failing stage:** check source freshness, failed ingestion, deletes and superseded documents, extraction/entity-resolution errors, metadata and access filters, and graph/vector consistency. Inspect retrieved IDs and scores, graph paths, reranker output, and the final context for missing, irrelevant, conflicting, duplicated, or truncated evidence. If retrieval is sound, replay the identical context through the production model to isolate generation.
+5. **Fix only the demonstrated bottleneck:** repair stale or malformed data and reindex when needed; improve entity resolution, filters, hybrid retrieval, or ranking when relevant evidence is missed; bound graph traversal depth/fan-out and candidate counts, add appropriate indexes, and inspect query plans when graph work dominates latency. Parallelize independent retrieval paths where safe, rerank only a limited candidate set, and reduce unnecessary context or model calls. Consider caching only with correct document-version and tenant/permission scoping. Change the model or prompt only if the same-input evaluation shows a generation problem.
+6. **Validate and release safely:** add confirmed production failures to the versioned regression set. Compare the fix against the baseline for retrieval and answer metrics, p95/p99 latency, errors, and cost. Shadow or canary the change, monitor by cohort, retain rollback, and expand only when quality and service targets hold.
+
+| Evidence from traces/evaluation | Next investigation |
+| :--- | :--- |
+| Expected evidence is missing, stale, or filtered out | Ingestion, index freshness, entity resolution, metadata/ACL filters, and graph/vector consistency |
+| Evidence exists but ranks poorly or graph traversal returns noisy paths | Candidate generation, hybrid retrieval, ranking, traversal depth/fan-out, and deduplication |
+| Correct evidence is retrieved but omitted, clipped, or contradicted in context | Context assembly, token budget, source ordering, and document/version conflicts |
+| Correct context reaches the model but answers remain unsupported or wrong | Prompt/model behavior, output validation, abstention, and deterministic handling of financial values |
+| Quality is acceptable but p95/p99 is high | Per-stage timings, graph query plans/indexes, candidate volume, reranker/model time, retries, queueing, and concurrency |
+
+**Concise interview version:** “I’d first compare production with a known-good run and trace latency and evidence at every stage. I’d evaluate retrieval separately from answer correctness and citations, then fix the earliest failing layer—freshness or entity linking, retrieval or graph traversal, context assembly, or generation. I’d optimize the measured latency bottleneck, add the failure cases to regression tests, and canary the fix against quality, p95/p99, error, and cost guardrails.”
+
 ## How did you handle interlinked documents?
 
 > “Interlinked documents are represented through graph relationships instead of being treated as independent chunks. Traversal retrieves references and supporting content related to the requested entity or document.”

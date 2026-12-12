@@ -405,8 +405,11 @@ def build_document(item: dict[str, str | None]) -> tuple[str, list[dict[str, str
 def build_code_page() -> tuple[str, list[dict[str, str]]]:
     source_name = "previous_inteview_coding.py"
     code = (ROOT / source_name).read_text(encoding="utf-8")
-    description = "Run-length decoding and length-prefixed encoding and decoding for a list of strings."
-    page_title = "Python Coding: Encode and Decode Strings"
+    description = (
+        "Word-frequency counting, manual bubble sort, run-length decoding, "
+        "and length-prefixed list encoding and decoding."
+    )
+    page_title = "Python Coding Examples: Counting, Sorting, and Strings"
     explanation = (
         "Encode each word as its character length, a '#', and then the word itself; "
         "concatenate the records. The decoder reads the length first, so words can "
@@ -422,6 +425,10 @@ def build_code_page() -> tuple[str, list[dict[str, str]]]:
       <p class="article-intro">{html.escape(description)}</p>
       <div class="resource-row"><a class="button button-secondary" href="/{source_name}" download>Download Python file</a></div>
       <div class="article-content">
+        <h2>Count word frequencies</h2>
+        <p>Split the text into words, then use a dictionary to count each one. <code>split()</code> handles runs of whitespace; this example keeps words case-sensitive and does not remove punctuation.</p>
+        <h2>Manual bubble sort</h2>
+        <p>Compare neighboring numbers and swap them when they are out of order. Repeat passes until the list is sorted. This beginner-friendly algorithm takes O(n²) time and sorts the input list in place.</p>
         <h2>Length-prefix encoding</h2>
         <p>{html.escape(explanation)}</p>
         <p><strong>Example:</strong> <code>["cat", "", "x#4"]</code> becomes <code>3#cat0#3#x#4</code>, then decodes back to the original list.</p>
@@ -432,7 +439,7 @@ def build_code_page() -> tuple[str, list[dict[str, str]]]:
   </main>"""
     search_entries = [
         {
-            "title": "Encode and Decode a List of Strings",
+            "title": "Python Coding Examples: Word Counting and Manual Sorting",
             "topic": "Python Coding",
             "url": "/pages/python-coding.html",
             "text": plain_text(f"{explanation}\n{code}"),
@@ -466,7 +473,7 @@ def build_home() -> str:
       <article class="topic-card code-card">
         <a class="card-main" href="/pages/python-coding.html">
           <span class="card-number">10</span>
-          <span class="card-copy"><strong>Python Coding Example</strong><span>Run-length decoding and string-list encoding.</span></span>
+          <span class="card-copy"><strong>Python Coding Examples</strong><span>Word counting, manual sorting, and string encoding.</span></span>
           <span class="card-arrow" aria-hidden="true">↗</span>
         </a>
         <div class="card-bottom"><span>Code reference</span><a class="card-pdf" href="/previous_inteview_coding.py" download>Python file ↓</a></div>

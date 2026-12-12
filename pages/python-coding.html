@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7f4">
-  <meta name="description" content="Run-length decoding and length-prefixed encoding and decoding for a list of strings.">
-  <title>Python Coding: Encode and Decode Strings · AakStudy</title>
+  <meta name="description" content="Word-frequency counting, manual bubble sort, run-length decoding, and length-prefixed list encoding and decoding.">
+  <title>Python Coding Examples: Counting, Sorting, and Strings · AakStudy</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
 </head>
@@ -20,17 +20,42 @@
     <article class="article code-article">
       <a class="back-link" href="/index.html">← All study topics</a>
       <p class="eyebrow">CODE EXAMPLE</p>
-      <h1>Python Coding: Encode and Decode Strings</h1>
-      <p class="article-intro">Run-length decoding and length-prefixed encoding and decoding for a list of strings.</p>
+      <h1>Python Coding Examples: Counting, Sorting, and Strings</h1>
+      <p class="article-intro">Word-frequency counting, manual bubble sort, run-length decoding, and length-prefixed list encoding and decoding.</p>
       <div class="resource-row"><a class="button button-secondary" href="/previous_inteview_coding.py" download>Download Python file</a></div>
       <div class="article-content">
+        <h2>Count word frequencies</h2>
+        <p>Split the text into words, then use a dictionary to count each one. <code>split()</code> handles runs of whitespace; this example keeps words case-sensitive and does not remove punctuation.</p>
+        <h2>Manual bubble sort</h2>
+        <p>Compare neighboring numbers and swap them when they are out of order. Repeat passes until the list is sorted. This beginner-friendly algorithm takes O(n²) time and sorts the input list in place.</p>
         <h2>Length-prefix encoding</h2>
         <p>Encode each word as its character length, a &#x27;#&#x27;, and then the word itself; concatenate the records. The decoder reads the length first, so words can contain digits, &#x27;#&#x27;, or be empty without making the format ambiguous. Encoding and decoding take O(total characters) time.</p>
         <p><strong>Example:</strong> <code>["cat", "", "x#4"]</code> becomes <code>3#cat0#3#x#4</code>, then decodes back to the original list.</p>
         <h2>Reference implementation</h2>
         <pre><code class="language-python">&quot;&quot;&quot;Interview examples: run-length decoding and length-prefixed string lists.&quot;&quot;&quot;
 
-from typing import List
+from typing import Dict, List
+
+
+def count_words(text: str) -&gt; Dict[str, int]:
+    &quot;&quot;&quot;Count each whitespace-separated word in the text.&quot;&quot;&quot;
+    word_counts = {}
+    for word in text.split():
+        if word in word_counts:
+            word_counts[word] += 1
+        else:
+            word_counts[word] = 1
+    return word_counts
+
+
+def bubble_sort(numbers: List[int]) -&gt; List[int]:
+    &quot;&quot;&quot;Sort the list in place using the bubble sort algorithm.&quot;&quot;&quot;
+    for i in range(len(numbers)):
+        for j in range(0, len(numbers) - i - 1):
+            if numbers[j] &gt; numbers[j + 1]:
+                numbers[j], numbers[j + 1] = numbers[j + 1], numbers[j]
+
+    return numbers
 
 
 def decode_run_length(encoded: str) -&gt; str:
@@ -85,6 +110,20 @@ def decode_strings(encoded: str) -&gt; List[str]:
 
 
 if __name__ == &quot;__main__&quot;:
+    text = &quot;ai agent ai agent chatbot&quot;
+    words = text.split()
+    word_counts = count_words(text)
+    assert word_counts == {&quot;ai&quot;: 2, &quot;agent&quot;: 2, &quot;chatbot&quot;: 1}
+    print(f&quot;Words: {words}&quot;)
+    print(f&quot;Word counts: {word_counts}&quot;)
+
+    list1 = [2, 1, 6, 22, 4, 5, 23]
+    print(list1)
+    sorted_list = bubble_sort(list1)
+    assert sorted_list == [1, 2, 4, 5, 6, 22, 23]
+    assert sorted_list is list1
+    print(sorted_list)
+
     run_length_input = &quot;a2b5c4&quot;
     run_length_output = decode_run_length(run_length_input)
     assert run_length_output == &quot;aabbbbbcccc&quot;
