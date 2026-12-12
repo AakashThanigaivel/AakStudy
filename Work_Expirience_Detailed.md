@@ -692,6 +692,283 @@ Follow with a concrete but noninvented example once you define “level.”
 
 ---
 
+# Project 3: Agentic AI - Know Your Supplier (KYS) Automation
+
+## Short Resume Summary
+
+> Built an Agentic AI-based Know Your Supplier automation workflow for a large banking network in France. Used LangGraph to coordinate five specialized agents for supplier database validation, business-risk assessment, adverse-media investigation, missing-information outreach, and final risk recommendation. The workflow reduced processing time from approximately 255 minutes to 31 minutes per supplier, nearly an 88% improvement.
+
+## Business Problem
+
+The supplier onboarding assessment was handled manually. The process included:
+
+- checking whether the supplier already existed in an internal database
+- evaluating country, industry, and delivery-reputation risks
+- reviewing adverse news about the company and major stakeholders
+- requesting missing mandatory information
+- producing a final supplier-risk assessment
+
+The manual process took approximately 255 minutes per supplier.
+
+## Solution Summary
+
+The solution was a stateful LangGraph workflow with five specialized agents:
+
+1. **Database Validation Agent**
+2. **Business Risk Assessment Agent**
+3. **Negative News Investigation Agent**
+4. **Outreach Agent**
+5. **Final Assessment Agent**
+
+The overall result was approximately 31 minutes per supplier, about 224 minutes saved and an 87.8% reduction in processing time.
+
+```text
+Supplier Request
+      |
+      v
+Database Validation Agent
+PostgreSQL via MCP
+      |
+      v
+Business Risk Assessment Agent
+French internal risk repository + RAG
+      |
+      v
+Negative News Investigation Agent
+D&B + Tavily
+      |
+      v
+Information Completeness Check
+      |
+      +--> Missing information --> Outreach --> Approval --> Requestor response
+      |                                  |
+      |                                  v
+      |                         Resume from relevant agent
+      |
+      +--> Information complete
+                |
+                v
+        Final Weighted Risk Assessment
+                |
+                v
+Proceed | Senior-management approval | Do not engage
+```
+
+## Agent Responsibilities
+
+### 1. Database Validation Agent
+
+Received supplier information and checked the internal PostgreSQL database to determine whether the supplier or company already existed.
+
+PostgreSQL was accessed through MCP, allowing database operations to be exposed as standardized tools instead of embedding database logic directly in an LLM prompt.
+
+### 2. Business Risk Assessment Agent
+
+Assessed three risk dimensions:
+
+- **Country risk:** risk associated with the supplier's country
+- **Industry risk:** risk associated with the supplier's business sector
+- **Delivery reputation:** reliability in delivering products or services
+
+An internal French risk-score repository was used with vector retrieval and RAG. Relevant context was retrieved and passed to the LLM for structured interpretation.
+
+### 3. Negative News Investigation Agent
+
+Investigated potential reputational risks involving the company and major stakeholders.
+
+- Dun & Bradstreet was used to retrieve company ownership and shareholder information.
+- Tavily was used to search adverse media.
+- The LLM evaluated whether the retrieved results were relevant to the same company or stakeholder and produced supporting context.
+
+Adverse-news results should be treated as evidence candidates until entity matching and relevance are verified.
+
+### 4. Outreach Agent
+
+Checked for missing mandatory supplier information.
+
+When fields were missing, it:
+
+1. identified the missing fields
+2. generated a contextual email
+3. submitted the email to an approval workflow
+4. sent it to the original requestor after approval
+5. resumed the graph from the relevant stage after the missing information was received
+
+### 5. Final Assessment Agent
+
+Consolidated the outputs from earlier agents and produced a supplier-risk assessment.
+
+The final design used a weighted-average score based on the three business-risk dimensions. The supplied discussion mentioned a final score out of 4 and these thresholds:
+
+| Final score | Decision |
+| :--- | :--- |
+| Above 3 | No major concerns; proceed through normal onboarding |
+| Between 2 and 3 | Requires senior-management approval |
+| Below 2 | Recommendation not to engage |
+
+The 30/30/40 weights shown in earlier interview notes are illustrative examples only. The exact weights and whether higher scores mean better or worse risk must be confirmed before using them.
+
+## LangGraph Architecture
+
+LangGraph represented the supplier assessment as a stateful graph:
+
+- **State:** supplier information and outputs from completed agents
+- **Nodes:** specialized agents and routing or validation functions
+- **Edges:** execution paths between nodes
+- **Conditional edges:** route work based on missing information or assessment outcome
+- **Human approval:** medium-risk or approval-required decisions can pause for an authorized reviewer
+- **Resumption:** missing-information responses update state and resume relevant processing rather than restarting all completed work
+
+Do not claim that LangGraph checkpointing or interrupts were implemented unless their exact implementation is confirmed. Those concepts can still be discussed as design options or implementation possibilities.
+
+## Why LangGraph
+
+> “The KYS process had several specialized stages, conditional paths, state, and approval checkpoints. LangGraph was suitable because it modeled each responsibility as a node and controlled execution with stateful nodes, edges, and conditional routing.”
+
+LangGraph was also useful for keeping database, risk, adverse-media, outreach, and final-decision responsibilities modular and easier to maintain or debug.
+
+## Why Multiple Agents
+
+> “Each agent had a different responsibility and toolset. Database validation required PostgreSQL and MCP, business-risk assessment required an internal retrieval repository, adverse-media investigation required D&B and Tavily, outreach required email and approval workflow integration, and the final agent consolidated outputs under predefined rules.”
+
+## RAG in the Project
+
+The business-risk repository contained internal French country and industry risk information.
+
+A safe explanation is:
+
+> “For business-risk assessment, we retrieved relevant internal risk information for the supplier's country and industry and passed that context to the LLM. The retrieved evidence supported the risk interpretation instead of relying only on pretrained model knowledge.”
+
+Before an interview, confirm:
+
+- which vector database was used
+- which embedding model was used
+- chunking and metadata strategy
+- retrieval and reranking behavior
+- whether source citations or document IDs were retained
+
+## Processing-Time Improvement
+
+The supplied figures show:
+
+- **255 minutes:** manual or baseline processing time
+- **31 minutes:** automated processing time
+- **224 minutes:** time saved
+- **87.8%:** reduction
+
+Prepare to explain whether 31 minutes is active processing time or elapsed end-to-end time, and whether requestor response time was included or excluded. If that information is unavailable, describe the figures as supplied estimates and do not add unsupported benchmarks.
+
+## Risk Scoring
+
+The weighted-score formula can be explained generally:
+
+\[
+S = W_cC + W_iI + W_dD
+\]
+
+Where `C`, `I`, and `D` are the country, industry, and delivery scores, and the weights should add up to 1.
+
+A 30/30/40 example can demonstrate the idea, but it must not be presented as the implemented formula:
+
+\[
+S = (3.5 \times 0.3) + (3.0 \times 0.3) + (4.0 \times 0.4) = 3.55
+\]
+
+Confirm that a higher score always means lower risk or better suitability. Negative-media findings may require separate escalation rules rather than being absorbed silently into an ordinary average.
+
+## Human-in-the-Loop
+
+Medium-risk suppliers were routed to a senior-management approval path.
+
+> “The system generated the assessment and recommendation automatically, but decisions in the medium-risk range required authorized human review. This kept an AI system from making the final sensitive onboarding decision by itself.”
+
+Confirm whether human approval was implemented for outreach email approval, medium-risk supplier decisions, or both.
+
+## Hallucination and Reliability Controls
+
+Safe defensive measures discussed in the project should be described as requirements or implemented controls only after verification:
+
+- Ground LLM responses in retrieved risk information and external evidence
+- Separate evidence retrieval from deterministic final scoring
+- Preserve source URLs or reference IDs
+- Validate entity matching for adverse news
+- Use structured agent outputs
+- Escalate missing critical evidence
+- Require human review for material or medium-risk decisions
+- Retry transient external-service failures
+- Preserve completed agent outputs and workflow state
+
+## Technical Follow-Up Answers
+
+### MCP
+
+> “MCP, or Model Context Protocol, provides a standardized interface for agents to use external tools and data sources. In this project, MCP exposed PostgreSQL operations to the database-validation agent.”
+
+### Preventing duplicate tool calls
+
+> “Database validation identified an existing supplier first, and the workflow should use idempotency keys or stable supplier/request IDs for external actions. Retries should not send duplicate outreach emails or recreate duplicate records.”
+
+### Handling Tavily results
+
+> “Search results are evidence candidates, not confirmed findings. The system or reviewer should verify company identity, stakeholder identity, source relevance, and whether the result is an allegation, investigation, or confirmed event.”
+
+### Handling agent failures
+
+> “Failures should be handled at the node or integration level. Transient failures can use bounded retries, while completed outputs should be preserved. Critical missing evidence should produce an incomplete or escalated state, not a clean risk assessment.”
+
+### Securing MCP database access
+
+> “Database access should use scoped credentials, least privilege, read-only access where practical, input validation, restricted queries, authentication, and audit logs.”
+
+## Typical Interview Questions
+
+### What is the role of LangGraph?
+
+> “LangGraph represented the supplier process as stateful nodes and conditional edges. It controlled execution, passed shared state between agents, routed missing-information and approval paths, and allowed processing to resume from a relevant node.”
+
+### What happens if information is missing?
+
+> “The workflow identifies missing mandatory fields, the outreach agent drafts an email, and the email goes through approval. After the requestor responds, workflow state is updated and execution resumes from the relevant processing node instead of rerunning the entire process.”
+
+### How do you prevent hallucinations?
+
+> “The system separates retrieval from final scoring. Risk evidence comes from the internal repository and external sources, agent outputs are structured, sources are preserved, and a defined score formula produces the final result rather than allowing the LLM to freely invent a score.”
+
+### How would you evaluate the system?
+
+> “I would use separate datasets for database matching, risk retrieval, entity resolution, adverse-news relevance, missing-information detection, email quality, and final-decision consistency. Metrics would include retrieval recall and precision, entity-matching accuracy, source support, decision consistency, human override rate, average and P95 latency, and approval outcomes.”
+
+### How would you scale the system?
+
+> “I would use stateless or queue-based workflow workers, persistent workflow state, rate limits for external APIs, retries and circuit breakers, caching where appropriate, indexed database queries, and monitoring for agent, tool, approval, and end-to-end latency.”
+
+## STAR Example
+
+**Situation:** A banking supplier-assessment process required multiple manual checks and took approximately 255 minutes per supplier.
+
+**Task:** Automate the workflow while maintaining reliable evidence retrieval and human oversight for sensitive decisions.
+
+**Action:** Built a LangGraph workflow with five specialized agents, MCP-based PostgreSQL access, RAG for internal French risk information, D&B and Tavily integrations, conditional missing-information routing, approval checkpoints, and a structured weighted final assessment.
+
+**Result:** Reduced the supplied processing estimate from approximately 255 minutes to 31 minutes per supplier, representing nearly an 88% improvement and about 224 minutes saved per supplier.
+
+## Confirm Before the Interview
+
+- [ ] Vector database, embedding model, reranker, and RAG implementation
+- [ ] Exact names and versions of the multiple LLMs
+- [ ] Whether LangGraph checkpointing or interrupts were used
+- [ ] Exact weighted-score formula and actual weights
+- [ ] Whether higher scores mean lower or higher risk
+- [ ] Exact threshold behavior and final decision rules
+- [ ] Whether 31 minutes is active processing or elapsed time
+- [ ] Whether requestor-response waiting time is included
+- [ ] Whether information missing triggers email approval for every supplier
+- [ ] Whether resume behavior restarts a node or restores persisted workflow state
+- [ ] Whether independent work was actually parallelized
+- [ ] Measured result basis: internal benchmark, pilot, or project estimate
+
+---
+
 # Detailed Architecture Checklist
 
 Before an interview, fill in each item only with information you can defend:
@@ -740,6 +1017,8 @@ Before an interview, fill in each item only with information you can defend:
 
 # Strong 60-Second Project Introduction
 
-> “Over the last 1.5 years, I have worked on two enterprise AI systems. The first is Photon AI, a custom LangGraph-based multi-agent platform where a super-agent creates workflows using registered sub-agents, MCP tools, Python services, and APIs. It includes organization-level access control and operational monitoring across TechOps, FinOps, and AIOps.
+> “Over the last 1.5 years, I have worked on enterprise AI systems, including Photon AI and Graph RAG for financial documents. Photon AI is a custom LangGraph-based multi-agent platform where a super-agent creates workflows using registered sub-agents, MCP tools, Python services, and APIs. It includes organization-level access control and operational monitoring across TechOps, FinOps, and AIOps.
 >
-> The second is a Graph RAG system for financial documents. We used S3 and a custom DSS client for ingestion, Neo4j for document relationships, and FAISS and vector search for semantic retrieval. The system combines graph traversal with relevant vector results to answer questions over interlinked financial documents. I have been responsible across design and implementation areas and use Python with Azure/GCP and Kubernetes.”
+> I also worked on a Graph RAG system for financial documents using S3, a custom DSS client, Neo4j, and FAISS-style vector retrieval. The system combines graph traversal with relevant vector results to answer questions over interlinked financial documents.
+>
+> Most recently, I worked on an Agentic AI-based Know Your Supplier automation system for a banking network in France. It used LangGraph to coordinate five specialized agents for database validation, business risk assessment, adverse-media investigation, outreach, and final risk assessment. The process was reduced from approximately 255 minutes to 31 minutes per supplier, an almost 88% improvement.”
