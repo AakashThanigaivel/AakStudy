@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="Transformer internals, self-attention, sparse routing, and MoE interview preparation.">
+  <title>Transformer Architecture and Mixture of Experts (MoE) · AakStudy</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/index.html" aria-label="AakStudy home"><span class="brand-mark">A</span><span>AakStudy</span></a>
+    <a class="home-link" href="/index.html">All topics <span aria-hidden="true">↗</span></a>
+  </header>
+  <nav class="topic-nav" aria-label="Study topics"><a href="/pages/ds-ml-ai.html">Data, ML &amp; AI</a><a href="/pages/databricks-etl-agents.html">Databricks, ETL &amp; AI Agents</a><a href="/pages/python.html">Python</a><a href="/pages/rag.html">RAG &amp; Graph RAG</a><a href="/pages/rag-architecture.html">RAG Architecture</a><a href="/pages/llm-architecture.html">LLM Architecture</a><a href="/pages/transformer-moe.html" aria-current="page">Transformer &amp; MoE</a><a href="/pages/langchain.html">LangChain &amp; LangGraph</a><a href="/pages/operations.html">Deployment &amp; Ops</a><a href="/pages/interview-theory.html">Interview Theory</a><a href="/pages/interview-practical.html">Interview Practical</a><a href="/pages/work-experience.html">Work Experience</a></nav>
+  
+  <main class="reading-layout">
+    <aside class="toc"><p class="eyebrow">ON THIS PAGE</p><a class="toc-level-2" href="#1-transformer-architecture">1. Transformer Architecture</a><a class="toc-level-2" href="#2-overall-transformer-architecture">2. Overall Transformer Architecture</a><a class="toc-level-2" href="#3-how-does-a-transformer-work">3. How Does a Transformer Work?</a><a class="toc-level-2" href="#4-mixture-of-experts-moe-architecture">4. Mixture of Experts (MoE) Architecture</a><a class="toc-level-2" href="#5-real-world-example-of-moe">5. Real-World Example of MoE</a><a class="toc-level-2" href="#6-components-of-moe-architecture">6. Components of MoE Architecture</a><a class="toc-level-2" href="#7-how-does-moe-work-inside-a-transformer">7. How Does MoE Work Inside a Transformer?</a><a class="toc-level-2" href="#8-advantages-and-disadvantages-of-moe">8. Advantages and Disadvantages of MoE</a><a class="toc-level-2" href="#9-transformer-vs-mixture-of-experts">9. Transformer vs Mixture of Experts</a><a class="toc-level-2" href="#10-real-world-moe-models">10. Real-World MoE Models</a><a class="toc-level-2" href="#11-interview-questions-and-answers">11. Interview Questions and Answers</a><a class="toc-level-2" href="#12-important-concepts-to-remember">12. Important Concepts to Remember</a><a class="toc-level-2" href="#13-final-interview-revision">13. Final Interview Revision</a></aside>
+    <article class="article">
+      <a class="back-link" href="/index.html">← All study topics</a>
+      <p class="eyebrow">STUDY GUIDE</p>
+      <h1>Transformer Architecture and Mixture of Experts (MoE)</h1>
+      <p class="article-intro">Transformer internals, self-attention, sparse routing, and MoE interview preparation.</p>
+      <div class="resource-row"><a class="button button-primary" href="/transformer_moe_arch.pdf" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a><a class="button button-secondary" href="/transformer_moe_arch.md" download>Download Markdown</a></div>
+      <div class="article-content"><h2 id="1-transformer-architecture">1. Transformer Architecture</h2>
+<p>What is a Transformer?</p>
+<p>A Transformer is a deep learning architecture primarily used in Natural Language Processing (NLP) and Generative AI.</p>
+<p>It was introduced in the research paper &quot;Attention Is All You Need&quot; (2017).</p>
+<p>It is based on a mechanism called Self-Attention, which helps the model understand relationships between different words or tokens in a sequence.</p>
+<p>Why was Transformer introduced?</p>
+<p>Before Transformers, RNNs and LSTMs were commonly used for sequence processing.</p>
+<p>Their limitations included:</p>
+<p>Sequential processing of tokens. Slow training for long sequences. Difficulty capturing long-range dependencies.</p>
+<p>Transformers address these limitations through attention mechanisms and parallel processing during training.</p>
+<h2 id="2-overall-transformer-architecture">2. Overall Transformer Architecture</h2>
+<p>A traditional Transformer consists of two main components:</p>
+<p>Encoder Decoder Encoder</p>
+<p>The encoder reads the input sentence and creates contextual representations of tokens.</p>
+<p>Each encoder layer contains:</p>
+<p>Multi-Head Self-Attention. Add &amp; Layer Normalization. Feed Forward Neural Network. Add &amp; Layer Normalization. Decoder</p>
+<p>The decoder generates the output sequence.</p>
+<p>Each decoder layer contains:</p>
+<p>Masked Multi-Head Self-Attention. Encoder-Decoder Cross-Attention. Feed Forward Neural Network. Add &amp; Layer Normalization.</p>
+<p>Important interview point:</p>
+<p>GPT uses a decoder-only Transformer. BERT uses an encoder-only Transformer. The original Transformer uses both encoder and decoder.</p>
+<h2 id="3-how-does-a-transformer-work">3. How Does a Transformer Work?</h2>
+<p>Consider this input sentence:</p>
+<p>&quot;I love machine learning.&quot;</p>
+<p>Step 1: Tokenization</p>
+<p>The input sentence is converted into tokens.</p>
+<p>Example:</p>
+<p>[&quot;I&quot;, &quot;love&quot;, &quot;machine&quot;, &quot;learning&quot;]</p>
+<p>Step 2: Embedding</p>
+<p>Each token is converted into a numerical vector.</p>
+<p>Neural networks work with numerical representations rather than raw text.</p>
+<p>Step 3: Positional Encoding</p>
+<p>Transformers process tokens in parallel, so they need information about the order of tokens.</p>
+<p>Positional information is added to token embeddings.</p>
+<p>For example:</p>
+<p>I → Position 1 love → Position 2 machine → Position 3 learning → Position 4 Step 4: Self-Attention</p>
+<p>Self-Attention is the most important component of a Transformer.</p>
+<p>It helps each token understand the importance of other tokens in the same sequence.</p>
+<p>It uses three vectors:</p>
+<p>Query (Q): What information am I looking for? Key (K): What information do I contain? Value (V): What information should I provide?</p>
+<p>The attention formula is:</p>
+<p>𝐴 𝑡 𝑡 𝑒 𝑛 𝑡 𝑖 𝑜 𝑛 ( 𝑄 , 𝐾 , 𝑉 ) = 𝑆 𝑜 𝑓 𝑡 𝑚 𝑎 𝑥 ( 𝑄 𝐾 𝑇 𝑑 𝑘 ) 𝑉</p>
+<p>How it works:</p>
+<p>Query and Key are compared to calculate similarity scores. Softmax converts scores into attention weights. Attention weights determine how much information to take from each Value. The weighted Values produce the attention output.</p>
+<p>Interview explanation:</p>
+<p>&quot;Self-Attention helps each token understand its relationship with other tokens by calculating attention scores using Query, Key and Value vectors.&quot;</p>
+<p>Step 5: Multi-Head Attention</p>
+<p>Instead of performing attention only once, Transformers perform attention through multiple heads.</p>
+<p>Different attention heads can learn different relationships.</p>
+<p>For example:</p>
+<p>One head may focus on grammatical relationships. Another may focus on semantic relationships. Another may focus on relationships between distant words.</p>
+<p>The outputs of all heads are concatenated and passed through a linear layer.</p>
+<p>Step 6: Feed Forward Network (FFN)</p>
+<p>After attention, the output passes through a Feed Forward Neural Network.</p>
+<p>It applies nonlinear transformations to each token representation independently.</p>
+<p>Typically, it contains two linear layers with an activation function such as GELU or ReLU.</p>
+<p>𝐹 𝐹 𝑁 ( 𝑥 ) = 𝑊 2 ⋅ 𝐺 𝐸 𝐿 𝑈 ( 𝑊 1 𝑥 + 𝑏 1 ) + 𝑏 2 Step 7: Add &amp; Layer Normalization</p>
+<p>Residual connections and layer normalization help:</p>
+<p>Improve training stability. Preserve information from previous layers. Support training of deep networks. Step 8: Output</p>
+<p>The final representations are used for the model&#x27;s task.</p>
+<p>For example, GPT predicts the next token based on the previous context.</p>
+<h2 id="4-mixture-of-experts-moe-architecture">4. Mixture of Experts (MoE) Architecture</h2>
+<p>What is Mixture of Experts?</p>
+<p>Mixture of Experts is a neural network architecture that contains multiple smaller neural networks called Experts and a Router (Gating Network).</p>
+<p>The Router decides which experts should process a particular input.</p>
+<p>The main idea is:</p>
+<p>Instead of activating the entire network for every input, activate only selected experts.</p>
+<p>This is called Sparse Activation.</p>
+<h2 id="5-real-world-example-of-moe">5. Real-World Example of MoE</h2>
+<p>Imagine a company with different specialists:</p>
+<p>Expert 1: Mathematics specialist. Expert 2: Programming specialist. Expert 3: Language specialist. Expert 4: Science specialist.</p>
+<p>Suppose a customer asks a programming question.</p>
+<p>Instead of sending the question to all four specialists, a manager selects the most relevant specialists.</p>
+<p>Here:</p>
+<p>Manager = Router. Specialists = Experts. Customer question = Input.</p>
+<p>This is the basic idea behind MoE.</p>
+<h2 id="6-components-of-moe-architecture">6. Components of MoE Architecture</h2>
+<p>MoE mainly contains three components.</p>
+<ol><li>Router (Gating Network)</li></ol>
+<p>The Router receives the input representation and calculates scores for different experts.</p>
+<p>Example:</p>
+<p>Expert	Router Score Expert 1	0.10 Expert 2	0.75 Expert 3	0.05 Expert 4	0.10</p>
+<p>The Router selects the top experts based on their scores.</p>
+<p>For Top-2 routing:</p>
+<p>Expert 2 is selected. Expert 1 is selected.</p>
+<ol><li>Experts</li></ol>
+<p>Each expert is generally a Feed Forward Neural Network.</p>
+<p>Each expert learns different patterns during training.</p>
+<p>For example:</p>
+<p>Expert 1 may learn mathematical patterns. Expert 2 may learn programming-related patterns. Expert 3 may learn language patterns. Expert 4 may learn other patterns.</p>
+<p>Important: Experts are not manually assigned these specializations. They learn their behavior through training.</p>
+<ol><li>Combining Expert Outputs</li></ol>
+<p>The selected experts process the input.</p>
+<p>Their outputs are combined using the router&#x27;s weights.</p>
+<p>For example:</p>
+<p>𝑂 𝑢 𝑡 𝑝 𝑢 𝑡 = 0.75 × 𝐸 𝑥 𝑝 𝑒 𝑟 𝑡 2 ( 𝑥 ) + 0.10 × 𝐸 𝑥 𝑝 𝑒 𝑟 𝑡 1 ( 𝑥 )</p>
+<p>This produces the final output of the MoE layer.</p>
+<h2 id="7-how-does-moe-work-inside-a-transformer">7. How Does MoE Work Inside a Transformer?</h2>
+<p>This is one of the most important interview questions.</p>
+<p>MoE is not necessarily a replacement for the entire Transformer architecture.</p>
+<p>Instead, MoE is commonly used to replace the Feed Forward Network (FFN) in some Transformer layers.</p>
+<p>Step-by-step working Input tokens enter the Transformer. Token embeddings are created. Self-Attention calculates relationships between tokens. The attention output goes to the MoE layer. The Router selects the Top-K experts for each token. Selected experts process the token. Their outputs are combined using routing weights. The result moves to the next Transformer layer. Traditional Transformer</p>
+<p>Every token passes through the same Feed Forward Network.</p>
+<p>mermaid flowchart TD A[Input Tokens] --&gt; B[Self-Attention] B --&gt; C[Shared Feed Forward Network] C --&gt; D[Output]</p>
+<p>MoE Transformer</p>
+<p>The attention output goes to a Router, which selects specific experts.</p>
+<p>mermaid flowchart TD A[Input Tokens] --&gt; B[Self-Attention] B --&gt; C[Router / Gating Network] C --&gt; D[Expert 1] C --&gt; E[Expert 2] C --&gt; F[Expert 3] C --&gt; G[Expert 4] D --&gt; H[Combine Selected Expert Outputs] E --&gt; H H --&gt; I[Output]</p>
+<p>Only selected experts contribute to the output. The diagram is illustrative of Top-2 routing.</p>
+<h2 id="8-advantages-and-disadvantages-of-moe">8. Advantages and Disadvantages of MoE</h2>
+<p>Advantages Scalability: Allows models to have a large number of parameters. Computational efficiency: Only selected experts are activated for each token. Specialization: Different experts can learn different patterns. Model capacity: Can increase total model capacity without proportionally increasing computation per token. Disadvantages Load balancing: Some experts may receive more tokens than others. Communication overhead: Experts distributed across GPUs require communication. Training complexity: Router training and expert coordination can be challenging. Memory requirements: All experts&#x27; parameters generally need to be stored, even when only a few are activated.</p>
+<h2 id="9-transformer-vs-mixture-of-experts">9. Transformer vs Mixture of Experts</h2>
+<p>Feature	Dense Transformer	MoE Transformer Architecture	Attention + FFN	Attention + MoE FFN Feed Forward Network	One shared FFN	Multiple expert FFNs Routing	No expert routing	Router selects experts Computation	Dense FFN computation	Selected experts activated Parameters	Comparatively fewer	Can be much larger Complexity	Easier to train	More complex to train</p>
+<p>Important interview point:</p>
+<p>MoE is not an alternative to Transformer. It is a technique that can be integrated into a Transformer architecture.</p>
+<h2 id="10-real-world-moe-models">10. Real-World MoE Models</h2>
+<p>Some well-known models and research systems use MoE concepts:</p>
+<p>Mixtral 8x7B Uses a sparse Mixture of Experts architecture. Contains eight experts. Selects two experts per token. DeepSeek-V3 Uses a Mixture of Experts architecture. Uses sparse expert activation. Supports efficient scaling of model capacity. Switch Transformer Uses sparse expert routing. Introduced a simplified routing approach using one expert per token.</p>
+<h2 id="11-interview-questions-and-answers">11. Interview Questions and Answers</h2>
+<p>Q1. Explain Transformer Architecture.</p>
+<p>Answer:</p>
+<p>&quot;Transformer is a deep learning architecture introduced in the paper Attention Is All You Need in 2017.</p>
+<p>It is mainly based on the Self-Attention mechanism, which helps the model understand relationships between different tokens in a sequence.</p>
+<p>The main components include embeddings, positional encoding, multi-head attention, feed forward networks, residual connections and layer normalization.</p>
+<p>In a traditional encoder-decoder Transformer, the encoder understands the input and the decoder generates the output.</p>
+<p>Transformers support parallel processing during training and are widely used in modern LLMs like GPT and BERT.&quot;</p>
+<p>Q2. Explain Self-Attention.</p>
+<p>Answer:</p>
+<p>&quot;Self-Attention is a mechanism that helps each token understand the importance of other tokens in the same sequence.</p>
+<p>It works using three vectors: Query, Key and Value.</p>
+<p>Query is what the token is looking for, Key represents what each token contains, and Value carries the actual information.</p>
+<p>The model calculates similarity between Query and Key, applies Softmax to get attention weights, and uses these weights to combine the Value vectors.</p>
+<p>This helps the model understand contextual relationships between words.&quot;</p>
+<p>Q3. What is Multi-Head Attention?</p>
+<p>Answer:</p>
+<p>&quot;Multi-Head Attention performs multiple attention operations in parallel.</p>
+<p>Each attention head can learn different relationships between tokens.</p>
+<p>The outputs of all heads are concatenated and passed through a linear transformation.</p>
+<p>This helps the model capture different types of relationships simultaneously.&quot;</p>
+<p>Q4. What is the Feed Forward Network?</p>
+<p>Answer:</p>
+<p>&quot;Feed Forward Network is a neural network component used after the attention mechanism.</p>
+<p>It applies nonlinear transformations to each token representation independently.</p>
+<p>It usually consists of two linear layers with an activation function such as GELU or ReLU.&quot;</p>
+<p>Q5. What is Mixture of Experts?</p>
+<p>Answer:</p>
+<p>&quot;Mixture of Experts is a neural network architecture that contains multiple expert networks and a Router.</p>
+<p>The Router decides which experts should process a particular input.</p>
+<p>Instead of activating all the experts, it activates only the selected Top-K experts.</p>
+<p>This is called Sparse Activation.</p>
+<p>It helps increase the model&#x27;s total parameter capacity while keeping the computation per token relatively low.&quot;</p>
+<p>Q6. Why do we need MoE?</p>
+<p>Answer:</p>
+<p>&quot;We use MoE to scale model capacity efficiently.</p>
+<p>In a traditional Transformer, every token passes through the same Feed Forward Network.</p>
+<p>In MoE, we have multiple expert networks, and a Router selects only a few experts for each token.</p>
+<p>This allows us to increase the total number of model parameters without using all of them for every token.&quot;</p>
+<p>Q7. What is the difference between Dense and Sparse Models?</p>
+<p>Answer:</p>
+<p>&quot;A dense model activates its regular network components for every input.</p>
+<p>A sparse MoE model activates only selected experts for a particular token.</p>
+<p>Therefore, MoE can have a very large total parameter count while using only a fraction of its expert parameters for each token.&quot;</p>
+<p>Q8. What is Top-K Routing?</p>
+<p>Answer:</p>
+<p>&quot;Top-K routing is a mechanism in which the Router selects the K highest-scoring experts for each input token.</p>
+<p>For example, in Top-2 routing, the Router selects the two experts with the highest routing scores.</p>
+<p>The selected experts process the token, and their outputs are combined using routing weights.&quot;</p>
+<p>Q9. What are the challenges of MoE?</p>
+<p>Answer:</p>
+<p>&quot;The major challenges of MoE include load balancing, communication overhead, memory requirements and training complexity.</p>
+<p>Load balancing is important because some experts may receive more tokens than others.</p>
+<p>Communication overhead can increase when experts are distributed across multiple GPUs.&quot;</p>
+<p>Q10. Is MoE a replacement for Transformer?</p>
+<p>Answer:</p>
+<p>&quot;No. MoE is not a replacement for the Transformer architecture.</p>
+<p>It is a technique that can be integrated into Transformer models.</p>
+<p>In many MoE Transformers, the traditional Feed Forward Network is replaced by multiple expert networks and a Router.&quot;</p>
+<h2 id="12-important-concepts-to-remember">12. Important Concepts to Remember</h2>
+<p>Concept	Simple Explanation Transformer	Deep learning architecture based on attention Tokenization	Converts text into tokens Embedding	Converts tokens into numerical vectors Positional Encoding	Adds information about token positions Self-Attention	Understands relationships between tokens Query	What information am I looking for? Key	What information do I contain? Value	What information should I provide? Multi-Head Attention	Multiple attention mechanisms working in parallel FFN	Processes token representations Router	Selects experts Experts	Individual neural networks Top-K Routing	Selects K experts Sparse Activation	Activates only selected experts Load Balancing	Distributes tokens across experts</p>
+<h2 id="13-final-interview-revision">13. Final Interview Revision</h2>
+<p>Remember these three key points:</p>
+<ol><li>Transformer = Attention</li></ol>
+<p>Understands relationships between tokens using Self-Attention.</p>
+<ol><li>FFN = Processing</li></ol>
+<p>Applies nonlinear transformations to token representations.</p>
+<ol><li>MoE = Smart Routing</li></ol>
+<p>Selects a few expert networks instead of using one shared Feed Forward Network.</p>
+<p>One-Minute Interview Summary</p>
+<p>&quot;Transformer is a deep learning architecture based on Self-Attention. It helps models understand relationships between tokens in a sequence.</p>
+<p>Its important components include Multi-Head Attention, Feed Forward Networks, embeddings and positional information.</p>
+<p>Mixture of Experts is an architecture that contains multiple expert networks and a Router.</p>
+<p>The Router selects only a few experts for each token instead of activating all the experts.</p>
+<p>In a typical MoE Transformer, the traditional Feed Forward Network is replaced by multiple expert networks.</p>
+<p>This allows the model to increase its total parameter capacity while keeping computation per token relatively low.</p>
+<p>So, Transformer provides the attention mechanism, while MoE provides an efficient way to scale the Feed Forward part of the model.&quot;</p>
+<p>Final tip: In an interview, explain the Transformer first, then explain Self-Attention, and finally introduce MoE as an improvement to the Feed Forward Network. This creates a clear logical flow and demonstrates that you understand how both architectures are connected.</p></div>
+    </article>
+  </main>
+  <footer class="site-footer"><span>AakStudy</span><span>Made for focused review, on any screen.</span></footer>
+</body>
+</html>

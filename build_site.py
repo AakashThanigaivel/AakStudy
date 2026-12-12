@@ -53,6 +53,13 @@ DOCUMENTS = [
         "pdf": "LLMArchitecture.pdf",
     },
     {
+        "id": "transformer-moe",
+        "title": "Transformer & MoE",
+        "description": "Transformer internals, self-attention, sparse routing, and MoE interview preparation.",
+        "source": "transformer_moe_arch.md",
+        "pdf": "transformer_moe_arch.pdf",
+    },
+    {
         "id": "langchain",
         "title": "LangChain & LangGraph",
         "description": "Chains, agents, graphs, state, and workflow patterns.",
