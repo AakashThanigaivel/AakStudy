@@ -94,6 +94,13 @@ DOCUMENTS = [
         "source": "Work_Expirience_Detailed.md",
         "pdf": "Work_Expirience_Detailed.pdf",
     },
+    {
+        "id": "project-evaluation",
+        "title": "Project Evaluation",
+        "description": "How to evaluate the Photon, Graph RAG, and KYS projects with honest metrics.",
+        "source": "eval.md",
+        "pdf": None,
+    },
 ]
 
 

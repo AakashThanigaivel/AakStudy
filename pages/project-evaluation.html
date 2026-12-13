@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="How to evaluate the Photon, Graph RAG, and KYS projects with honest metrics.">
+  <title>Project Evaluation Guide · AakStudy</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/index.html" aria-label="AakStudy home"><span class="brand-mark">A</span><span>AakStudy</span></a>
+    <a class="home-link" href="/index.html">All topics <span aria-hidden="true">↗</span></a>
+  </header>
+  <nav class="topic-nav" aria-label="Study topics"><a href="/pages/ds-ml-ai.html">Data, ML &amp; AI</a><a href="/pages/databricks-etl-agents.html">Databricks, ETL &amp; AI Agents</a><a href="/pages/python.html">Python</a><a href="/pages/rag.html">RAG &amp; Graph RAG</a><a href="/pages/rag-architecture.html">RAG Architecture</a><a href="/pages/llm-architecture.html">LLM Architecture</a><a href="/pages/transformer-moe.html">Transformer &amp; MoE</a><a href="/pages/langchain.html">LangChain &amp; LangGraph</a><a href="/pages/operations.html">Deployment &amp; Ops</a><a href="/pages/interview-theory.html">Interview Theory</a><a href="/pages/interview-practical.html">Interview Practical</a><a href="/pages/work-experience.html">Work Experience</a><a href="/pages/project-evaluation.html" aria-current="page">Project Evaluation</a></nav>
+  
+  <main class="reading-layout">
+    <aside class="toc"><p class="eyebrow">ON THIS PAGE</p><a class="toc-level-2" href="#project-1-photon-ai-phtnai-multi-agent-platform">Project 1: Photon AI / PHTN.ai Multi-Agent Platform</a><a class="toc-level-3" href="#how-did-you-evaluate-it">How did you evaluate it?</a><a class="toc-level-3" href="#evaluation-set">Evaluation set</a><a class="toc-level-3" href="#metrics">Metrics</a><a class="toc-level-3" href="#validation">Validation</a><a class="toc-level-3" href="#techops-finops-and-aiops">TechOps, FinOps, and AIOps</a><a class="toc-level-3" href="#60-second-interview-answer">60-second interview answer</a><a class="toc-level-2" href="#project-2-graph-rag-for-financial-documents">Project 2: Graph RAG for Financial Documents</a><a class="toc-level-3" href="#how-did-you-evaluate-it-2">How did you evaluate it?</a><a class="toc-level-3" href="#evaluation-set-2">Evaluation set</a><a class="toc-level-3" href="#metrics-2">Metrics</a><a class="toc-level-3" href="#controlled-comparisons">Controlled comparisons</a><a class="toc-level-3" href="#failure-analysis">Failure analysis</a><a class="toc-level-3" href="#60-second-interview-answer-2">60-second interview answer</a><a class="toc-level-2" href="#project-3-know-your-supplier-kys-agentic-automation">Project 3: Know Your Supplier (KYS) Agentic Automation</a><a class="toc-level-3" href="#how-did-you-evaluate-it-3">How did you evaluate it?</a><a class="toc-level-3" href="#evaluation-set-3">Evaluation set</a><a class="toc-level-3" href="#metrics-3">Metrics</a><a class="toc-level-3" href="#validation-and-safeguards">Validation and safeguards</a><a class="toc-level-3" href="#60-second-interview-answer-3">60-second interview answer</a></aside>
+    <article class="article">
+      <a class="back-link" href="/index.html">← All study topics</a>
+      <p class="eyebrow">STUDY GUIDE</p>
+      <h1>Project Evaluation Guide</h1>
+      <p class="article-intro">How to evaluate the Photon, Graph RAG, and KYS projects with honest metrics.</p>
+      <div class="resource-row"><a class="button button-secondary" href="/eval.md" download>Download Markdown</a></div>
+      <div class="article-content"><p>Use these answers in an interview. Keep the explanation focused on the metrics and methods you can explain clearly.</p>
+<h2 id="project-1-photon-ai-phtnai-multi-agent-platform">Project 1: Photon AI / PHTN.ai Multi-Agent Platform</h2>
+<h3 id="how-did-you-evaluate-it">How did you evaluate it?</h3>
+<p>I evaluated the platform at three levels:</p>
+<ol><li><strong>Workflow correctness:</strong> the super-agent selected the correct agents and produced the expected workflow.</li><li><strong>Agent and tool correctness:</strong> each sub-agent returned valid structured output and used only authorized tools.</li><li><strong>Production reliability:</strong> the complete workflow succeeded without policy violations, excessive latency, or unnecessary cost.</li></ol>
+<p>The main success criterion was whether the system completed the user&#x27;s request safely and correctly, not merely whether the model produced fluent text.</p>
+<h3 id="evaluation-set">Evaluation set</h3>
+<p>I used representative requests covering:</p>
+<ul><li>Normal and complex workflows</li><li>Existing and missing information</li><li>Parallel and sequential agent execution</li><li>Ambiguous requests</li><li>Timeout and service-failure cases</li><li>Allowed and denied tool access</li><li>Requests from different organizations and roles</li></ul>
+<p>Each test case defined the expected agent sequence, required tool calls, intermediate fields, and final outcome.</p>
+<h3 id="metrics">Metrics</h3>
+<div class="table-wrap"><table><thead><tr><th>Area</th><th>Metric</th></tr></thead><tbody><tr><td>Workflow routing</td><td>Agent-selection accuracy, workflow accuracy, correct routing rate</td></tr><tr><td>Task completion</td><td>End-to-end success rate and human-accepted result rate</td></tr><tr><td>Structured output</td><td>Schema-valid output rate</td></tr><tr><td>Tool execution</td><td>Authorized tool-call accuracy, argument correctness, duplicate-call rate</td></tr><tr><td>RAG, if used</td><td>Retrieval recall, retrieval precision, grounding, and source support</td></tr><tr><td>Security</td><td>Unauthorized agent/tool-call rate and tenant-isolation pass rate</td></tr><tr><td>Reliability</td><td>Workflow success, tool or agent error rate, retry success, timeout rate</td></tr><tr><td>Latency</td><td>P50/P95/P99 end-to-end and per-agent or per-tool latency</td></tr><tr><td>Cost</td><td>Tokens and cost per request, organization, and successful workflow</td></tr><tr><td>Operations</td><td>Trace completeness, error detection time, and alert quality</td></tr></tbody></table></div>
+<p>Human review covered the final answer, tool arguments, policy decisions, and whether the workflow made unnecessary steps or calls.</p>
+<h3 id="validation">Validation</h3>
+<p>I compared each change against the previous approved version using fixed test data and the same model, tool, and configuration versions. I tested slow tools and unavailable tools, verified retry and maximum-step limits, and tested RBAC for valid access and denial. Shadow or canary deployment monitored the same metrics before full rollout.</p>
+<h3 id="techops-finops-and-aiops">TechOps, FinOps, and AIOps</h3>
+<ul><li><strong>TechOps:</strong> availability, success and error rates, latency, tracing, and infrastructure failures</li><li><strong>FinOps:</strong> token usage, tool cost, model cost, and cost per workflow</li><li><strong>AIOps:</strong> unsupported answers, hallucination indicators, policy violations, guardrail triggers, and human agreement</li></ul>
+<h3 id="60-second-interview-answer">60-second interview answer</h3>
+<blockquote><p>“I evaluated the platform by creating golden requests for routing, tool use, final output, RBAC, and failure handling. I measured workflow success, agent-routing accuracy, structured-output validity, authorized tool calls, end-to-end latency, error rate, cost, and policy violations. I compared changes against a fixed baseline and used TechOps, FinOps, and AIOps dashboards to monitor technical health, spend, and AI quality.”</p></blockquote>
+<hr>
+<h2 id="project-2-graph-rag-for-financial-documents">Project 2: Graph RAG for Financial Documents</h2>
+<h3 id="how-did-you-evaluate-it-2">How did you evaluate it?</h3>
+<p>I evaluated retrieval and answer quality separately:</p>
+<ul><li><strong>Retrieval evaluation:</strong> did the system find the correct document, chunk, entity, relationship, and financial period?</li><li><strong>Answer evaluation:</strong> did the final response use the retrieved evidence correctly and provide accurate citations?</li></ul>
+<p>For answer correctness, I verified financial figures, periods, entities, units, and currency against the source documents.</p>
+<h3 id="evaluation-set-2">Evaluation set</h3>
+<p>I used a human-reviewed golden set containing:</p>
+<ul><li>The natural-language question</li><li>Query type</li><li>Expected document and section IDs</li><li>Expected page or table location</li><li>Expected financial facts</li><li>Relevant entities and relationships</li><li>Cases where the system should abstain or request clarification</li></ul>
+<p>The golden set was grouped by document type and question type so aggregate scores did not hide weaknesses in specific scenarios.</p>
+<h3 id="metrics-2">Metrics</h3>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Metric</th></tr></thead><tbody><tr><td>Vector retrieval</td><td>Recall@k, Precision@k, MRR, NDCG</td></tr><tr><td>Graph retrieval</td><td>Relevant-node recall, relevant-path precision, relationship accuracy</td></tr><tr><td>Hybrid retrieval</td><td>Comparison of vector-only, graph-only, and combined retrieval</td></tr><tr><td>Entity and relationship extraction</td><td>Precision, recall, F1, entity-resolution accuracy</td></tr><tr><td>Answer correctness</td><td>Agreement with the source, especially for values and fiscal periods</td></tr><tr><td>Groundedness</td><td>Percentage of claims supported by retrieved evidence</td></tr><tr><td>Citation quality</td><td>Correct document, section, table, and page citation</td></tr><tr><td>Abstention</td><td>Correct abstention for missing or conflicting evidence</td></tr><tr><td>Latency</td><td>P50/P95/P99 latency for retrieval, traversal, reranking, and generation</td></tr><tr><td>Consistency</td><td>Graph/vector freshness and duplicate or stale evidence</td></tr></tbody></table></div>
+<p>Ragas or another automated RAG evaluator was used as a diagnostic, with human review for financial figures and citations.</p>
+<h3 id="controlled-comparisons">Controlled comparisons</h3>
+<p>I compared vector-only retrieval, graph-only retrieval, hybrid retrieval, and hybrid retrieval with reranking on the same golden set. I also compared chunking strategies, traversal depth, candidate limits, and reranker settings.</p>
+<h3 id="failure-analysis">Failure analysis</h3>
+<p>For every incorrect answer, I traced the earliest failing stage:</p>
+<ol><li>Document ingestion or OCR</li><li>Chunking or metadata</li><li>Entity or relationship extraction</li><li>Entity resolution</li><li>Vector retrieval</li><li>Graph traversal</li><li>Ranking or reranking</li><li>Context assembly</li><li>Financial calculation</li><li>Answer generation or citation</li></ol>
+<p>This prevented unnecessary changes to the model or prompt when the real problem was ingestion, retrieval, or ranking.</p>
+<h3 id="60-second-interview-answer-2">60-second interview answer</h3>
+<blockquote><p>“I evaluated retrieval and answer quality separately using a human-reviewed set of financial questions, with expected document IDs, sections, figures, periods, and citations. I measured retrieval recall and ranking, graph-path correctness, answer accuracy, groundedness, citation quality, and abstention. I compared vector-only, graph-only, and hybrid retrieval, then traced failures to ingestion, extraction, retrieval, graph traversal, reranking, or generation.”</p></blockquote>
+<hr>
+<h2 id="project-3-know-your-supplier-kys-agentic-automation">Project 3: Know Your Supplier (KYS) Agentic Automation</h2>
+<h3 id="how-did-you-evaluate-it-3">How did you evaluate it?</h3>
+<p>I evaluated the workflow at component level and end-to-end level:</p>
+<ol><li>Supplier database matching</li><li>Business-risk retrieval and interpretation</li><li>Negative-news relevance and entity matching</li><li>Missing-information detection</li><li>Outreach and approval handling</li><li>Final risk score and decision consistency</li><li>End-to-end processing time</li></ol>
+<p>The supplied project result was approximately:</p>
+<ul><li>255 minutes per supplier before automation</li><li>31 minutes per supplier after automation</li><li>224 minutes saved</li><li>87.8% reduction</li></ul>
+<p>When discussing the time reduction, I identified active processing time separately from elapsed time and approval or requestor waiting time.</p>
+<h3 id="evaluation-set-3">Evaluation set</h3>
+<p>I used labeled test cases for:</p>
+<ul><li>Existing and new suppliers</li><li>Matching and non-matching records</li><li>Missing mandatory fields</li><li>Country, industry, and delivery-reputation cases</li><li>Positive, neutral, and adverse news</li><li>Low, medium, and high-risk suppliers</li><li>External-service failures</li><li>Retry, duplicate-request, and approval cases</li></ul>
+<p>Sensitive decisions were compared with approved human decisions or historical outcomes.</p>
+<h3 id="metrics-3">Metrics</h3>
+<div class="table-wrap"><table><thead><tr><th>Area</th><th>Metric</th></tr></thead><tbody><tr><td>Database matching</td><td>Precision, recall, F1, false-match rate</td></tr><tr><td>Risk retrieval</td><td>Retrieval recall, precision, and source support</td></tr><tr><td>Negative news</td><td>Entity-matching accuracy and relevance precision/recall</td></tr><tr><td>Missing information</td><td>Field-detection precision/recall</td></tr><tr><td>Outreach</td><td>Email completeness, approval pass rate, duplicate-email rate</td></tr><tr><td>Final assessment</td><td>Agreement with approved decisions and weighted-score reproducibility</td></tr><tr><td>Human oversight</td><td>Human override rate and escalation completeness</td></tr><tr><td>Workflow reliability</td><td>End-to-end success, node failures, retry success</td></tr><tr><td>Latency</td><td>P50/P95/P99 active, approval, external-service, and end-to-end time</td></tr><tr><td>Operations</td><td>Cost per supplier and external API or model usage</td></tr></tbody></table></div>
+<h3 id="validation-and-safeguards">Validation and safeguards</h3>
+<ul><li>Medium-risk or approval-required cases were routed to authorized human review.</li><li>Missing critical evidence produced escalation instead of a confident score.</li><li>Retries used bounded limits and preserved completed workflow state.</li><li>Retry logic prevented duplicate emails and duplicate database records.</li><li>Source evidence and references remained attached to the assessment.</li><li>Database, adverse-news, risk, outreach, and final-decision stages were tested separately.</li></ul>
+<h3 id="60-second-interview-answer-3">60-second interview answer</h3>
+<blockquote><p>“I evaluated the workflow at both component and end-to-end levels. I measured database-match accuracy, risk retrieval and source support, adverse-news relevance, missing-information detection, outreach correctness, final-decision consistency, human override rate, workflow reliability, and latency. The baseline and automated results were approximately 255 and 31 minutes per supplier, providing about 224 minutes saved and an 87.8% reduction.”</p></blockquote></div>
+    </article>
+  </main>
+  <footer class="site-footer"><span>AakStudy</span><span>Made for focused review, on any screen.</span></footer>
+</body>
+</html>
