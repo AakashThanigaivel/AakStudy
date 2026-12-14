@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="Deploy Python AI agents with app.yaml, user authorization, app authorization, and OAuth.">
+  <title>Databricks Apps Deployment · AakStudy</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/index.html" aria-label="AakStudy home"><span class="brand-mark">A</span><span>AakStudy</span></a>
+    <a class="home-link" href="/index.html">All topics <span aria-hidden="true">↗</span></a>
+  </header>
+  <nav class="topic-nav" aria-label="Study topics"><a href="/pages/ds-ml-ai.html">Data, ML &amp; AI</a><a href="/pages/databricks-etl-agents.html">Databricks, ETL &amp; AI Agents</a><a href="/pages/databricks-deployment.html" aria-current="page">Databricks Apps Deployment</a><a href="/pages/python.html">Python</a><a href="/pages/rag.html">RAG &amp; Graph RAG</a><a href="/pages/rag-architecture.html">RAG Architecture</a><a href="/pages/llm-architecture.html">LLM Architecture</a><a href="/pages/transformer-moe.html">Transformer &amp; MoE</a><a href="/pages/langchain.html">LangChain &amp; LangGraph</a><a href="/pages/operations.html">Deployment &amp; Ops</a><a href="/pages/interview-theory.html">Interview Theory</a><a href="/pages/interview-practical.html">Interview Practical</a><a href="/pages/work-experience.html">Work Experience</a><a href="/pages/project-evaluation.html">Project Evaluation</a></nav>
+  
+  <main class="reading-layout">
+    <aside class="toc"><p class="eyebrow">ON THIS PAGE</p><a class="toc-level-2" href="#1-application-structure">1. Application structure</a><a class="toc-level-2" href="#2-databricks-apps-deployment">2. Databricks Apps deployment</a><a class="toc-level-2" href="#3-appyaml">3. app.yaml</a><a class="toc-level-2" href="#4-authentication-and-authorization">4. Authentication and authorization</a><a class="toc-level-3" href="#user-authorization">User authorization</a><a class="toc-level-3" href="#app-authorization">App authorization</a><a class="toc-level-2" href="#5-oauth-and-api-authorization">5. OAuth and API authorization</a><a class="toc-level-2" href="#6-deployment-flow">6. Deployment flow</a><a class="toc-level-2" href="#7-security-considerations">7. Security considerations</a><a class="toc-level-2" href="#8-rapid-fire-interview-questions">8. Rapid-fire interview questions</a><a class="toc-level-2" href="#9-60-second-interview-answer">9. 60-second interview answer</a></aside>
+    <article class="article">
+      <a class="back-link" href="/index.html">← All study topics</a>
+      <p class="eyebrow">STUDY GUIDE</p>
+      <h1>Databricks Apps Deployment</h1>
+      <p class="article-intro">Deploy Python AI agents with app.yaml, user authorization, app authorization, and OAuth.</p>
+      <div class="resource-row"><a class="button button-secondary" href="/databricks_deployment.md" download>Download Markdown</a></div>
+      <div class="article-content"><p>Interview-focused notes for deploying Python AI agents with Databricks Apps.</p>
+<h2 id="1-application-structure">1. Application structure</h2>
+<p>We developed the AI agents in Python and kept the application responsibilities in separate modules:</p>
+<ul><li>Agent logic</li><li>Tool implementations</li><li>API or application functionality</li><li>Configuration and deployment files</li><li>Tests and evaluation code</li></ul>
+<p>Keeping agent logic, tools, and application functionality separate makes the code easier to test, maintain, and deploy.</p>
+<p>The application package includes the source code, a dependency file, and an <code>app.yaml</code> file.</p>
+<pre><code class="language-text">application/
+  app.yaml
+  requirements.txt
+  main.py
+  agents/
+  tools/
+  tests/</code></pre>
+<h2 id="2-databricks-apps-deployment">2. Databricks Apps deployment</h2>
+<p>Databricks Apps provides a managed environment for hosting and running Python applications. Databricks handles the application build and runtime environment, so the team does not independently manage the underlying servers or application infrastructure.</p>
+<p>Typical deployment methods are:</p>
+<ul><li>Deploy from the Databricks UI</li><li>Deploy using the Databricks CLI</li><li>Automate deployment through CI/CD</li></ul>
+<p>Docker is not mandatory for a standard Databricks Apps deployment.</p>
+<h2 id="3-appyaml">3. app.yaml</h2>
+<p>The <code>app.yaml</code> file defines how Databricks runs the application. It normally specifies:</p>
+<ul><li>The application entry point</li><li>The startup command</li><li>Environment configuration when required</li></ul>
+<p>Example structure:</p>
+<pre><code class="language-yaml">command:
+  - python
+  - main.py</code></pre>
+<p>The exact command depends on the web framework or application entry point.</p>
+<p><code>requirements.txt</code> contains the Python packages required by the application. Databricks uses it when building or preparing the runtime environment.</p>
+<h2 id="4-authentication-and-authorization">4. Authentication and authorization</h2>
+<p>Databricks Apps supports two main authorization models.</p>
+<h3 id="user-authorization">User authorization</h3>
+<p>In user authorization, the application performs operations using the logged-in user&#x27;s Databricks identity and permissions.</p>
+<p>Use this model when the application should respect each user&#x27;s access rights, for example:</p>
+<ul><li>A user should only access data they are allowed to view</li><li>Tool calls should use the user&#x27;s authorization scope</li><li>Actions should be attributed to the individual requesting them</li></ul>
+<p>The application can access a Databricks resource only if that resource authorizes the user&#x27;s identity.</p>
+<h3 id="app-authorization">App authorization</h3>
+<p>In app authorization, the application uses a service principal identity instead of an individual user&#x27;s identity.</p>
+<p>A service principal is a non-human identity used by an application or automated workload. Required permissions can be granted directly to this identity.</p>
+<p>Use app authorization when the application should operate independently of the logged-in user&#x27;s permissions, for example:</p>
+<ul><li>Scheduled or automated agents</li><li>Background processing</li><li>Shared application resources</li><li>Workflows with explicitly managed application permissions</li></ul>
+<p>Service principals should receive least-privilege permissions for only the resources the application requires.</p>
+<h2 id="5-oauth-and-api-authorization">5. OAuth and API authorization</h2>
+<p>For automated access, a service principal can authenticate using an OAuth access token.</p>
+<p>The token is passed with API requests in the HTTP Authorization header:</p>
+<pre><code class="language-http">Authorization: Bearer &lt;access-token&gt;</code></pre>
+<p>OAuth is a standard authorization framework that allows an application to obtain and use an access token. The token grants limited, authenticated access for the token&#x27;s scope and lifetime.</p>
+<p>The application should:</p>
+<ul><li>Obtain the token through the approved Databricks authentication flow</li><li>Avoid hardcoding credentials or tokens in source code</li><li>Store secrets in an approved secret store or Databricks secret mechanism</li><li>Apply the minimum required permissions</li><li>Handle token expiry and renewal</li><li>Validate responses and log authorization failures safely</li></ul>
+<h2 id="6-deployment-flow">6. Deployment flow</h2>
+<p>A typical deployment flow is:</p>
+<ol><li>Package the Python application and dependencies.</li><li>Define the startup command in <code>app.yaml</code>.</li><li>Configure user authorization or app authorization.</li><li>Grant the required permissions to the user or service principal.</li><li>Deploy the application through the Databricks UI, CLI, or CI/CD.</li><li>Verify startup, authentication, API access, logs, and health.</li><li>Monitor application availability and failures after deployment.</li></ol>
+<h2 id="7-security-considerations">7. Security considerations</h2>
+<ul><li>Use least privilege for tables, functions, model endpoints, and Databricks APIs.</li><li>Use app authorization for automated operations.</li><li>Use user authorization when results or actions should follow individual user permissions.</li><li>Store secrets outside source control.</li><li>Avoid exposing access tokens in logs or responses.</li><li>Enforce authorization again inside tools for consequential operations.</li><li>Add human approval for risky or irreversible actions.</li></ul>
+<h2 id="8-rapid-fire-interview-questions">8. Rapid-fire interview questions</h2>
+<div class="table-wrap"><table><thead><tr><th>Interview question</th><th>Strong short answer</th></tr></thead><tbody><tr><td>Why use Databricks Apps?</td><td>It provides managed hosting and runtime support for deploying Python applications in Databricks.</td></tr><tr><td>What does app.yaml define?</td><td>It defines how the application starts and runs, including the application entry point and startup command.</td></tr><tr><td>Is Docker mandatory?</td><td>No. Docker is not mandatory for standard Databricks Apps deployments.</td></tr><tr><td>What is a service principal?</td><td>It is a non-human identity used by an application or automated workload.</td></tr><tr><td>User authorization vs app authorization?</td><td>User authorization uses the logged-in user&#x27;s permissions; app authorization uses the application&#x27;s service principal permissions.</td></tr><tr><td>What is OAuth?</td><td>It is an authorization framework used to obtain and use scoped access tokens.</td></tr><tr><td>How do you pass an OAuth token?</td><td>Pass it in the <code>Authorization</code> header as <code>Bearer &lt;access-token&gt;</code> for authenticated API requests.</td></tr><tr><td>How do you deploy?</td><td>Use the Databricks UI or CLI, or automate deployment through CI/CD.</td></tr><tr><td>Why use separate Python modules?</td><td>Separate modules make agent logic, tools, configuration, and application functionality easier to test and maintain.</td></tr></tbody></table></div>
+<h2 id="9-60-second-interview-answer">9. 60-second interview answer</h2>
+<blockquote><p>“We developed our Python AI agents with separate modules for agent logic, tools, and application functionality. We deployed the application using Databricks Apps by defining the entry point and startup command in <code>app.yaml</code> and listing dependencies in <code>requirements.txt</code>. Databricks Apps managed the build and runtime environment, so we did not have to manage the underlying infrastructure. For authorization, we used user authorization when operations should follow the logged-in user&#x27;s permissions, and app authorization with a service principal for automated application access. The service principal received only the required permissions and authenticated using OAuth tokens for API calls.”</p></blockquote></div>
+    </article>
+  </main>
+  <footer class="site-footer"><span>AakStudy</span><span>Made for focused review, on any screen.</span></footer>
+</body>
+</html>

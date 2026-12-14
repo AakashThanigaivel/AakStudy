@@ -25,6 +25,13 @@ DOCUMENTS = [
         "pdf": None,
     },
     {
+        "id": "databricks-deployment",
+        "title": "Databricks Apps Deployment",
+        "description": "Deploy Python AI agents with app.yaml, user authorization, app authorization, and OAuth.",
+        "source": "databricks_deployment.md",
+        "pdf": None,
+    },
+    {
         "id": "python",
         "title": "Python",
         "description": "Python foundations, APIs, concurrency, and AI services.",
